@@ -11,7 +11,7 @@
 //! * reading memory: the last candidate chosen for an exact input comes first
 //!   the next time that input is typed, like a Japanese IME.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use crate::dict::Dictionary;
 use crate::phonology::{spellings, SylKey, CHECKED, HIGH};
@@ -106,6 +106,8 @@ pub struct Engine {
     user: HashMap<String, u32>,
     /// Normalised input → last candidate chosen for it.
     readings: HashMap<String, Reading>,
+    /// Words that exist only because the user taught them (not in the base dictionary).
+    learned: HashSet<String>,
     seq: u64,
     pub options: Options,
 }
@@ -127,6 +129,7 @@ impl Engine {
             dict,
             user: HashMap::new(),
             readings: HashMap::new(),
+            learned: HashSet::new(),
             seq: 0,
             options: Options::default(),
         }
@@ -161,7 +164,7 @@ impl Engine {
             let Ok(count) = count.trim().parse::<u32>() else {
                 continue;
             };
-            if self.dict.lookup(word).is_some() || self.dict.add_word(word, 1.0) {
+            if self.dict.lookup(word).is_some() || self.add_learned_word(word) {
                 *self.user.entry(word.to_string()).or_default() += count;
             }
         }
@@ -212,15 +215,36 @@ impl Engine {
             return;
         }
         for s in &segs {
-            if s.source == Source::Spelled {
-                self.dict.add_word(&s.text, 1.0);
+            if s.source == Source::Spelled && self.dict.lookup(&s.text).is_none() {
+                self.add_learned_word(&s.text);
             }
             *self.user.entry(s.text.clone()).or_default() += 1;
         }
-        if segs.len() > 1 && self.dict.add_word(&cand.text, 1.0) {
+        if segs.len() > 1
+            && (self.dict.lookup(&cand.text).is_some() || self.add_learned_word(&cand.text))
+        {
             *self.user.entry(cand.text.clone()).or_default() += 1;
         }
         self.remember(input, &cand.text);
+    }
+
+    /// Undo learning of `text` (the user deleted it from the candidate list):
+    /// a word the user taught is removed entirely, a dictionary word drops
+    /// back to its normal rank, and no input remembers it as its choice.
+    pub fn forget(&mut self, text: &str) {
+        self.user.remove(text);
+        if self.learned.remove(text) {
+            self.dict.remove(text);
+        }
+        self.readings.retain(|_, r| r.text != text);
+    }
+
+    fn add_learned_word(&mut self, text: &str) -> bool {
+        let added = self.dict.add_word(text, 1.0);
+        if added {
+            self.learned.insert(text.to_string());
+        }
+        added
     }
 
     /// Convert romanized `input` into up to `limit` Burmese candidates, best first.
@@ -663,5 +687,42 @@ mod tests {
         let mut e = Engine::new();
         e.load_user_data("ထမင်း\t4\nnot a number\n>\tbroken\n");
         assert!(e.user_data().starts_with("ထမင်း\t4\n"));
+    }
+
+    #[test]
+    fn forgetting_a_learned_word_removes_it() {
+        let mut e = Engine::new();
+        let spelled = e
+            .convert("zoat", 27)
+            .into_iter()
+            .find(|c| c.segments.iter().all(|s| s.source == Source::Spelled))
+            .expect("spelled candidate");
+        e.learn("zoat", &spelled);
+        assert!(e.dictionary().lookup(&spelled.text).is_some());
+        e.forget(&spelled.text);
+        assert!(e.dictionary().lookup(&spelled.text).is_none());
+        assert_eq!(e.user_data(), "");
+        // It can still be spelled out, just not as a learned word.
+        assert!(e
+            .convert("zoat", 27)
+            .iter()
+            .any(|c| c.text == spelled.text && c.segments[0].source == Source::Spelled));
+    }
+
+    #[test]
+    fn forgetting_a_dictionary_word_restores_its_rank() {
+        let mut e = Engine::new();
+        let before: Vec<String> = e.convert("thar", 9).into_iter().map(|c| c.text).collect();
+        let third = e.convert("thar", 9)[2].clone();
+        e.learn("thar", &third);
+        assert_eq!(top(&e, "thar"), third.text);
+        e.forget(&third.text);
+        let after: Vec<String> = e.convert("thar", 9).into_iter().map(|c| c.text).collect();
+        assert_eq!(after, before);
+        assert!(
+            e.dictionary().lookup(&third.text).is_some(),
+            "base words stay"
+        );
+        assert_eq!(e.user_data(), "");
     }
 }

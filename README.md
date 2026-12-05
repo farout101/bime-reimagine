@@ -21,6 +21,7 @@ Download: [Releases](https://github.com/farout101/bime-reimagine/releases/latest
 | Space / ↓ / Tab, ↑ | next / previous candidate |
 | 1–9, Enter | commit that candidate / the selected one |
 | Backspace, Esc | edit / cancel |
+| Ctrl+Delete | forget the highlighted candidate (undo what it learned) |
 | Shift (tap alone) | switch Burmese ↔ English |
 | `.` `:` after a syllable | creaky / high tone (`nay.` → နေ့, `kar:` → ကား) |
 | `,` `.` outside a word | ၊ ။ |

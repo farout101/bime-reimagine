@@ -98,7 +98,7 @@ fn live_loop(engine: &mut Engine) -> io::Result<()> {
     let mut committed = String::new();
     queue!(
         out,
-        Print("Live Burmese IME. Type romanized text. Space/↑↓ choose, 1-9 or Enter commit, Esc cancel, Ctrl-C quit.\r\n\r\n")
+        Print("Live Burmese IME. Type romanized text. Space/↑↓ choose, 1-9 or Enter commit, Esc cancel, Ctrl-Del forget, Ctrl-C quit.\r\n\r\n")
     )?;
     loop {
         render(&mut out, &session, &committed)?;
@@ -118,6 +118,7 @@ fn live_loop(engine: &mut Engine) -> io::Result<()> {
             return Ok(());
         }
         let key = match k.code {
+            KeyCode::Delete if k.modifiers.contains(KeyModifiers::CONTROL) => Key::DeleteCandidate,
             KeyCode::Char(' ') => Key::Space,
             KeyCode::Char(c) => Key::Char(c),
             KeyCode::Enter => Key::Enter,

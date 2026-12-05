@@ -104,6 +104,21 @@ impl Dictionary {
         true
     }
 
+    /// Remove a word: it is no longer found by any reading. Returns false if absent.
+    pub fn remove(&mut self, text: &str) -> bool {
+        let Some(id) = self.by_text.remove(text) else {
+            return false;
+        };
+        let word = &mut self.words[id as usize];
+        self.total -= word.freq;
+        word.freq = 0.0;
+        self.index.retain(|_, entries| {
+            entries.retain(|e| e.word != id);
+            !entries.is_empty()
+        });
+        true
+    }
+
     pub fn len(&self) -> usize {
         self.words.len()
     }

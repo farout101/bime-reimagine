@@ -58,5 +58,6 @@ Edge, Chrome and Win32 password boxes; ARM64; read ACLs for sandboxed apps; code
 1. Large dictionary (20k–50k words with frequencies from a licensed corpus).
 2. Word-pair (bigram) ranking and next-word suggestions.
 3. Segment editing: adjust word boundaries and choose per word.
-4. Learned-word management (delete a candidate, user dictionary, import/export).
+4. Learned-word management: user dictionary editor, import/export
+   (Ctrl+Delete to forget a candidate is done).
 5. Settings UI per platform.

@@ -3,8 +3,9 @@
 use burmese_ime_core::Key;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     GetKeyState, GetKeyboardState, ToUnicode, VIRTUAL_KEY, VK_BACK, VK_CAPITAL, VK_CONTROL,
-    VK_DOWN, VK_ESCAPE, VK_LCONTROL, VK_LMENU, VK_LSHIFT, VK_LWIN, VK_MENU, VK_NEXT, VK_PRIOR,
-    VK_RCONTROL, VK_RETURN, VK_RMENU, VK_RSHIFT, VK_RWIN, VK_SHIFT, VK_SPACE, VK_TAB, VK_UP,
+    VK_DELETE, VK_DOWN, VK_ESCAPE, VK_LCONTROL, VK_LMENU, VK_LSHIFT, VK_LWIN, VK_MENU, VK_NEXT,
+    VK_PRIOR, VK_RCONTROL, VK_RETURN, VK_RMENU, VK_RSHIFT, VK_RWIN, VK_SHIFT, VK_SPACE, VK_TAB,
+    VK_UP,
 };
 
 pub enum Translated {
@@ -40,6 +41,10 @@ pub fn translate(vk: u32, lparam: isize) -> Translated {
             | VK_CAPITAL
     ) {
         return Translated::Pass;
+    }
+    // Ctrl+Delete: forget the highlighted candidate (only taken while composing).
+    if vk == VK_DELETE && down(VK_CONTROL) && !down(VK_MENU) {
+        return Translated::Key(Key::DeleteCandidate);
     }
     // Shortcuts (Ctrl+S, Alt+Tab…) always belong to the app.
     if down(VK_CONTROL) || down(VK_MENU) {

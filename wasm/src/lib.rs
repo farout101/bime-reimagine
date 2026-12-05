@@ -93,7 +93,8 @@ pub extern "C" fn ime_out_ptr() -> *const u8 {
 }
 
 /// Key codes: 0 char, 1 space, 2 enter, 3 backspace, 4 escape, 5 up, 6 down,
-/// 7 tab, 8 page up, 9 page down. `ch` is the Unicode scalar for code 0.
+/// 7 tab, 8 page up, 9 page down, 10 toggle mode, 11 delete candidate.
+/// `ch` is the Unicode scalar for code 0.
 #[no_mangle]
 pub extern "C" fn ime_key(code: u32, ch: u32) -> u32 {
     let key = match code {
@@ -109,7 +110,10 @@ pub extern "C" fn ime_key(code: u32, ch: u32) -> u32 {
         6 => Key::Down,
         7 => Key::Tab,
         8 => Key::PageUp,
-        _ => Key::PageDown,
+        9 => Key::PageDown,
+        10 => Key::ToggleMode,
+        11 => Key::DeleteCandidate,
+        _ => return with_state(|s| emit(s, KeyResult::default())),
     };
     with_state(|s| {
         let r = s.session.process_key(&mut s.engine, key);

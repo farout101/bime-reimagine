@@ -22,6 +22,9 @@ pub enum Key {
     /// Switch between Burmese and plain English input (frontends send this on a
     /// lone Shift tap). Any composition in progress is committed first.
     ToggleMode,
+    /// Forget the highlighted candidate (Ctrl+Delete): undo what was learned
+    /// about it. Only acts while composing.
+    DeleteCandidate,
 }
 
 /// What kind of field has focus. Frontends set it from what the OS reports
@@ -288,6 +291,16 @@ impl Session {
                 }
                 KeyResult::handled()
             }
+            Key::DeleteCandidate => {
+                if let Some(c) = self.candidates.get(self.selected) {
+                    let text = c.text.clone();
+                    engine.forget(&text);
+                    let keep = self.selected;
+                    self.refresh(engine);
+                    self.selected = keep.min(self.candidates.len().saturating_sub(1));
+                }
+                KeyResult::handled()
+            }
             Key::ToggleMode => KeyResult::handled(), // handled above
             Key::Escape => {
                 self.reset();
@@ -456,5 +469,27 @@ mod tests {
         type_str(&mut s, &mut e, "thar");
         s.process_key(&mut e, Key::Enter);
         assert_ne!(e.user_data(), "", "learning resumes in normal fields");
+    }
+
+    #[test]
+    fn ctrl_delete_forgets_the_highlighted_candidate() {
+        let mut e = Engine::new();
+        let mut s = Session::default();
+        type_str(&mut s, &mut e, "thar");
+        let original = s.candidates()[0].text.clone();
+        s.process_key(&mut e, Key::Down);
+        s.process_key(&mut e, Key::Down);
+        let picked = s.preedit().to_string();
+        s.process_key(&mut e, Key::Enter);
+        type_str(&mut s, &mut e, "thar");
+        assert_eq!(s.preedit(), picked, "learned pick comes first");
+        let r = s.process_key(&mut e, Key::DeleteCandidate);
+        assert!(r.handled && r.commit.is_none());
+        assert!(s.is_composing(), "still composing after the delete");
+        assert_eq!(s.candidates()[0].text, original, "back to the normal order");
+        // Not composing: the key is not ours.
+        s.reset();
+        assert!(!s.would_handle(Key::DeleteCandidate));
+        assert!(!s.process_key(&mut e, Key::DeleteCandidate).handled);
     }
 }

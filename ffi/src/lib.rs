@@ -25,6 +25,7 @@ pub const BIME_KEY_TAB: u32 = 7;
 pub const BIME_KEY_PAGE_UP: u32 = 8;
 pub const BIME_KEY_PAGE_DOWN: u32 = 9;
 pub const BIME_KEY_TOGGLE_MODE: u32 = 10;
+pub const BIME_KEY_DELETE_CANDIDATE: u32 = 11;
 
 pub const BIME_HANDLED: u32 = 1;
 pub const BIME_HAS_COMMIT: u32 = 2;
@@ -192,6 +193,7 @@ pub unsafe extern "C" fn bime_session_key(
         BIME_KEY_PAGE_UP => Key::PageUp,
         BIME_KEY_PAGE_DOWN => Key::PageDown,
         BIME_KEY_TOGGLE_MODE => Key::ToggleMode,
+        BIME_KEY_DELETE_CANDIDATE => Key::DeleteCandidate,
         _ => return flags(s, false),
     };
     guard(0, || {

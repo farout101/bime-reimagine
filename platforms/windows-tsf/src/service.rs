@@ -147,7 +147,7 @@ impl TextService_Impl {
         if let (false, Key::Char(c)) = (result.handled, key) {
             commit.get_or_insert_with(String::new).push(c);
         }
-        if commit.is_some() {
+        if commit.is_some() || key == Key::DeleteCandidate {
             crate::save_engine();
         }
         let s = &st.session;

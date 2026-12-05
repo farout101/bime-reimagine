@@ -92,7 +92,7 @@ code{font:600 14px ui-monospace,Menlo,monospace;background:var(--goldbg);padding
         <span class="count" id="count">0 characters</span>
       </div>
       <textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="Start typing… e.g. mingalarpar" aria-label="Text editor"></textarea>
-      <div class="status"><span>Typing: <b id="raw">—</b></span><span id="hint">Space or ↓ next · 1–9 pick · Enter commit · Esc cancel</span></div>
+      <div class="status"><span>Typing: <b id="raw">—</b></span><span id="hint">Space or ↓ next · 1–9 pick · Enter commit · Esc cancel · Ctrl+Del forget</span></div>
       <div class="pop" id="pop" role="listbox" aria-label="Candidates"></div>
     </div>
     <div class="opts">
@@ -241,6 +241,9 @@ function setMode(v) {
 
 ed.addEventListener('keydown', e => {
   if (e.ctrlKey && (e.code === 'Space' || e.key === ' ')) { e.preventDefault(); setMode(!on); return; }
+  if (X && on && comp && e.ctrlKey && e.key === 'Delete') { // forget the highlighted candidate
+    e.preventDefault(); apply(read(X.ime_key(11, 0))); saveLearned(); return;
+  }
   if (!X || !on || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
   let code = -1, ch = 0;
   if (e.key.length === 1 && e.key !== ' ') { code = 0; ch = e.key.codePointAt(0); }

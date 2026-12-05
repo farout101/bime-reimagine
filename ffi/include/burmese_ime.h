@@ -28,7 +28,8 @@ enum {
     BIME_KEY_TAB = 7,
     BIME_KEY_PAGE_UP = 8,
     BIME_KEY_PAGE_DOWN = 9,
-    BIME_KEY_TOGGLE_MODE = 10 /* lone Shift tap: Burmese <-> English */
+    BIME_KEY_TOGGLE_MODE = 10, /* lone Shift tap: Burmese <-> English */
+    BIME_KEY_DELETE_CANDIDATE = 11 /* Ctrl+Delete: forget the highlighted candidate (save afterwards) */
 };
 
 /* Flags returned by bime_session_key / bime_session_select. */

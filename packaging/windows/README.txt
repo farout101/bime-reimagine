@@ -15,6 +15,7 @@ Typing:
   Space / Down / Up   move through candidates
   1-9 or Enter        commit a candidate
   Esc / Backspace     cancel / edit
+  Ctrl+Delete         forget the highlighted candidate
   Tap Shift alone     toggle Burmese / English
   . (in a word)       creaky tone (nay. -> နေ့)
   : (in a word)       high tone (kar: -> ကား)
