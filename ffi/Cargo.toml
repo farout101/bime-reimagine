@@ -1,6 +1,6 @@
 [package]
 name = "burmese-ime-ffi"
-description = "C ABI for native Burmese IME frontends (IBus, Fcitx5, TSF, InputMethodKit)"
+description = "C ABI for Burmese IME frontends not written in Rust (the IBus engine; later Fcitx5, macOS)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

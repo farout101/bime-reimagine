@@ -1,6 +1,6 @@
 //! Platform-independent IME state machine.
 //!
-//! Each platform frontend (Fcitx5, IBus, Android, Windows TSF, web) just forwards
+//! Each platform frontend (IBus, Windows TSF, web, CLI) just forwards
 //! key presses to [`Session::process_key`] and draws [`Session::preedit`] and
 //! [`Session::candidates`]. Every input behaviour lives here, so it is the same
 //! on every platform.

@@ -126,12 +126,6 @@ pub extern "C" fn ime_select(index: u32) -> u32 {
     })
 }
 
-/// Current state without pressing anything.
-#[no_mangle]
-pub extern "C" fn ime_state() -> u32 {
-    with_state(|s| emit(s, KeyResult::default()))
-}
-
 #[no_mangle]
 pub extern "C" fn ime_configure(space_commits: u32, burmese_punctuation: u32, burmese_digits: u32) {
     with_state(|s| {

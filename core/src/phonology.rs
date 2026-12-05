@@ -325,10 +325,6 @@ pub fn split_key(key: SylKey) -> (usize, bool, usize) {
     ((key >> 8) as usize, key & 0x80 != 0, (key & 0x7f) as usize)
 }
 
-pub fn rhyme_is_checked(key: SylKey) -> bool {
-    RHYMES[split_key(key).2].1
-}
-
 /// Onset spelling with medial ွ inserted (it precedes ှ in Unicode storage order).
 pub fn spell_onset(onset: &str, w: bool) -> String {
     if !w {
