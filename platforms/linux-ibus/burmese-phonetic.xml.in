@@ -16,7 +16,8 @@
       <author>Burmese IME contributors</author>
       <icon>/usr/share/ibus-burmese/icon.svg</icon>
       <layout>us</layout>
-      <longname>Burmese (Phonetic)</longname>
+      <!-- GNOME shows "<language> (<longname>)": Burmese (Phonetic) -->
+      <longname>Phonetic</longname>
       <description>Type Burmese by sound in Latin letters, e.g. mingalarpar → မင်္ဂလာပါ</description>
       <rank>80</rank>
       <symbol>မ</symbol>

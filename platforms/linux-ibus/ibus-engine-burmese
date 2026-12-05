@@ -297,7 +297,7 @@ def dev_component():
     component.add_engine(
         IBus.EngineDesc(
             name=ENGINE_NAME,
-            longname="Burmese (Phonetic, dev)",
+            longname="Phonetic (dev)",
             description="Type Burmese by sound",
             language="my",
             license="MIT",

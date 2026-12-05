@@ -178,6 +178,14 @@ pub static ONSET_ROMAN: &[(&str, &str, f32)] = &[
     ("hng", "hng", 0.0),
     ("hw", "hw", 0.0),
     ("hmy", "hmy", 0.0),
+    // Common chat spellings that put the h after the consonant: mhar → မှာ.
+    ("mh", "hm", 0.0),
+    ("nh", "hn", 0.0),
+    ("lh", "hl", 0.0),
+    ("ngh", "hng", 0.2),
+    ("nyh", "hny", 0.2),
+    ("wh", "hw", 0.2),
+    ("mhy", "hmy", 0.0),
 ];
 
 /// Romanized rhymes: `(roman, rhyme id, adds medial w, penalty, tone preference when unmarked)`.
@@ -187,6 +195,9 @@ pub static RHYME_ROMAN: &[(&str, &str, bool, f32, &[u8])] = &[
     ("ah", "a", false, 0.3, LHC),
     ("aa", "a", false, 0.3, LHC),
     ("arr", "a", false, 0.3, HLC),
+    // Vowel-less chat spellings: mhr → မှာ, htrr → ထား (need a consonant before them).
+    ("r", "a", false, 0.4, LHC),
+    ("rr", "a", false, 0.4, HLC),
     ("i", "i", false, 0.0, CLH),
     ("ee", "i", false, 0.0, LHC),
     ("ii", "i", false, 0.5, LHC),

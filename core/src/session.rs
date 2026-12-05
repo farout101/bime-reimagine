@@ -285,7 +285,7 @@ impl Session {
     fn commit_selected(&mut self, engine: &mut Engine) -> String {
         let text = match self.candidates.get(self.selected) {
             Some(c) => {
-                engine.learn(c);
+                engine.learn(&self.buffer, c);
                 c.text.clone()
             }
             None => self.buffer.clone(),

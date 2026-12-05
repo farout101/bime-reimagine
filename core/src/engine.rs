@@ -4,11 +4,17 @@
 //! scored with dictionary words (cost = −log frequency, minus a learned user bonus),
 //! predictive completions, and rule-based spelling for unknown syllables.
 //! A beam search keeps the best paths.
+//!
+//! Learning has two parts:
+//! * word counts: every committed word gets cheaper (and a word the engine had
+//!   to spell out becomes a dictionary word), so choices carry over to new phrases;
+//! * reading memory: the last candidate chosen for an exact input comes first
+//!   the next time that input is typed, like a Japanese IME.
 
 use std::collections::HashMap;
 
 use crate::dict::Dictionary;
-use crate::phonology::{spellings, SylKey, CHECKED};
+use crate::phonology::{spellings, SylKey, CHECKED, HIGH};
 use crate::syllable::{self, is_separator, RSyl};
 
 const WORD_BASE: f32 = 1.0;
@@ -20,6 +26,15 @@ const PREDICT_BASE: f32 = 2.5;
 const PREDICT_PER_SYLLABLE: f32 = 0.7;
 const PREDICT_FROM_NOTHING: f32 = 1.5;
 const USER_WEIGHT: f32 = 3.0;
+/// Cost ceiling for any word the user has chosen before (before the count bonus),
+/// so learned words compete with common dictionary words.
+const LEARNED_BASE: f32 = 8.0;
+/// Extra cost per step down a spelling's tone preference ("ar": low, high, creaky).
+const TONE_PREF_STEP: f32 = 0.5;
+/// The same for spellings that mark the tone themselves ("arr", "rr", "inn" → high).
+const TONE_PREF_STEP_STRONG: f32 = 6.0;
+/// Reading memory size kept on disk (most recent first).
+const MAX_READINGS: usize = 5000;
 const MAX_WORD_SYLLABLES: usize = 12;
 const COMPLETION_SCAN: usize = 400;
 const COMPLETIONS_PER_PREFIX: usize = 4;
@@ -81,9 +96,17 @@ struct Path {
     segments: Vec<Segment>,
 }
 
+struct Reading {
+    text: String,
+    seq: u64,
+}
+
 pub struct Engine {
     dict: Dictionary,
     user: HashMap<String, u32>,
+    /// Normalised input → last candidate chosen for it.
+    readings: HashMap<String, Reading>,
+    seq: u64,
     pub options: Options,
 }
 
@@ -103,6 +126,8 @@ impl Engine {
         Engine {
             dict,
             user: HashMap::new(),
+            readings: HashMap::new(),
+            seq: 0,
             options: Options::default(),
         }
     }
@@ -115,9 +140,20 @@ impl Engine {
         &mut self.dict
     }
 
-    /// Load learned data (`word<TAB>count` lines).
+    /// Load learned data: `word<TAB>count` lines, plus `>input<TAB>word` lines
+    /// for the reading memory (oldest first). Unknown lines are skipped, so
+    /// older versions can still read files written by newer ones.
     pub fn load_user_data(&mut self, src: &str) {
         for line in src.lines() {
+            if let Some(rest) = line.strip_prefix('>') {
+                if let Some((input, text)) = rest.split_once('\t') {
+                    let text = text.trim_end_matches('\r');
+                    if is_learnable(text) {
+                        self.remember(input, text);
+                    }
+                }
+                continue;
+            }
             let mut cols = line.split('\t');
             let (Some(word), Some(count)) = (cols.next(), cols.next()) else {
                 continue;
@@ -135,14 +171,38 @@ impl Engine {
     pub fn user_data(&self) -> String {
         let mut rows: Vec<_> = self.user.iter().collect();
         rows.sort_by(|a, b| b.1.cmp(a.1).then(a.0.cmp(b.0)));
-        rows.into_iter()
+        let mut out: String = rows
+            .into_iter()
             .map(|(w, c)| format!("{w}\t{c}\n"))
-            .collect()
+            .collect();
+        let mut readings: Vec<_> = self.readings.iter().collect();
+        readings.sort_by_key(|(_, r)| std::cmp::Reverse(r.seq));
+        readings.truncate(MAX_READINGS);
+        for (input, r) in readings.into_iter().rev() {
+            out.push_str(&format!(">{input}\t{}\n", r.text));
+        }
+        out
     }
 
-    /// Record that the user chose `cand`, so it ranks higher next time.
+    fn remember(&mut self, input: &str, text: &str) {
+        let key = reading_key(input);
+        if key.is_empty() {
+            return;
+        }
+        self.seq += 1;
+        self.readings.insert(
+            key,
+            Reading {
+                text: text.to_string(),
+                seq: self.seq,
+            },
+        );
+    }
+
+    /// Record that the user chose `cand` for `input`: it comes first the next
+    /// time `input` is typed, and its words rank higher everywhere.
     /// Multi-word choices are also remembered as a phrase.
-    pub fn learn(&mut self, cand: &Candidate) {
+    pub fn learn(&mut self, input: &str, cand: &Candidate) {
         let segs: Vec<&Segment> = cand
             .segments
             .iter()
@@ -160,6 +220,7 @@ impl Engine {
         if segs.len() > 1 && self.dict.add_word(&cand.text, 1.0) {
             *self.user.entry(cand.text.clone()).or_default() += 1;
         }
+        self.remember(input, &cand.text);
     }
 
     /// Convert romanized `input` into up to `limit` Burmese candidates, best first.
@@ -202,7 +263,7 @@ impl Engine {
             }
         }
 
-        beams[n]
+        let mut out: Vec<Candidate> = beams[n]
             .drain(..)
             .take(limit)
             .map(|p| Candidate {
@@ -210,7 +271,28 @@ impl Engine {
                 segments: p.segments,
                 cost: p.cost,
             })
-            .collect()
+            .collect();
+
+        // Reading memory: what the user picked last time for this exact input goes first.
+        if let Some(r) = self.readings.get(&reading_key(input)) {
+            let best = out.first().map_or(0.0, |c| c.cost);
+            let cand = match out.iter().position(|c| c.text == r.text) {
+                Some(i) => out.remove(i),
+                None => Candidate {
+                    text: r.text.clone(),
+                    segments: vec![Segment {
+                        text: r.text.clone(),
+                        start: 0,
+                        end: n,
+                        source: Source::Dictionary,
+                    }],
+                    cost: best,
+                },
+            };
+            out.insert(0, Candidate { cost: best, ..cand });
+            out.truncate(limit);
+        }
+        out
     }
 
     fn user_bonus(&self, text: &str) -> f32 {
@@ -221,7 +303,12 @@ impl Engine {
 
     fn word_cost(&self, id: u32) -> f32 {
         let w = self.dict.word(id);
-        -((w.freq / self.dict.total_freq()).ln() as f32) + WORD_BASE - self.user_bonus(&w.text)
+        let base = -((w.freq / self.dict.total_freq()).ln() as f32) + WORD_BASE;
+        if self.user.get(&w.text).is_some_and(|&c| c > 0) {
+            base.min(LEARNED_BASE) - self.user_bonus(&w.text)
+        } else {
+            base
+        }
     }
 
     fn edges_from(&self, chars: &[char], syls: &[Vec<RSyl>], pos: usize) -> Vec<Edge> {
@@ -235,9 +322,8 @@ impl Engine {
             }];
         }
         let mut out = Vec::new();
-        let mut key = Vec::new();
-        let mut tones = Vec::new();
-        self.dictionary_edges(chars, syls, pos, pos, &mut key, &mut tones, 0.0, &mut out);
+        let mut walk = Walk::default();
+        self.dictionary_edges(chars, syls, pos, pos, &mut walk, 0.0, &mut out);
 
         for s in &syls[pos] {
             let tone_choices: Vec<u8> = match s.tone {
@@ -281,69 +367,73 @@ impl Engine {
         syls: &[Vec<RSyl>],
         start: usize,
         pos: usize,
-        key: &mut Vec<SylKey>,
-        tones: &mut Vec<Option<u8>>,
+        walk: &mut Walk,
         penalty: f32,
         out: &mut Vec<Edge>,
     ) {
         let n = chars.len();
-        if pos >= n || key.len() >= MAX_WORD_SYLLABLES {
+        if pos >= n || walk.key.len() >= MAX_WORD_SYLLABLES {
             return;
         }
         if pos != start && is_separator(chars[pos]) {
             // Let a word span typed spaces: "kyay zu" → ကျေးဇူး.
-            return self.dictionary_edges(chars, syls, start, pos + 1, key, tones, penalty, out);
+            return self.dictionary_edges(chars, syls, start, pos + 1, walk, penalty, out);
         }
         for s in &syls[pos] {
-            key.push(s.key);
-            tones.push(s.tone);
-            if self.dict.has_prefix(key) {
+            walk.push(s);
+            if self.dict.has_prefix(&walk.key) {
                 let p = penalty + s.penalty;
-                if let Some(entries) = self.dict.get(key) {
-                    for e in entries.iter().filter(|e| tones_match(tones, &e.tones)) {
-                        out.push(Edge {
-                            end: s.end,
-                            text: self.dict.word(e.word).text.clone(),
-                            cost: self.word_cost(e.word) + p,
-                            source: Source::Dictionary,
-                        });
+                if let Some(entries) = self.dict.get(&walk.key) {
+                    for e in entries {
+                        if let Some(tc) = walk.tone_cost(&e.tones) {
+                            out.push(Edge {
+                                end: s.end,
+                                text: self.dict.word(e.word).text.clone(),
+                                cost: self.word_cost(e.word) + p + tc,
+                                source: Source::Dictionary,
+                            });
+                        }
                     }
                 }
                 if self.options.prediction && s.end == n {
-                    self.completions(key, tones, None, p, n, out);
+                    self.completions(walk, None, p, n, out);
                 }
-                self.dictionary_edges(chars, syls, start, s.end, key, tones, p, out);
+                self.dictionary_edges(chars, syls, start, s.end, walk, p, out);
             }
-            key.pop();
-            tones.pop();
+            walk.pop();
         }
         if self.options.prediction {
             for (lo, hi, pp) in syllable::partial_at(chars, pos) {
-                let extra = if key.is_empty() {
+                let extra = if walk.key.is_empty() {
                     PREDICT_FROM_NOTHING
                 } else {
                     0.0
                 };
-                self.completions(key, tones, Some((lo, hi)), penalty + pp + extra, n, out);
+                self.completions(walk, Some((lo, hi)), penalty + pp + extra, n, out);
             }
         }
     }
 
     fn completions(
         &self,
-        key: &[SylKey],
-        tones: &[Option<u8>],
+        walk: &Walk,
         next: Option<(SylKey, SylKey)>,
         penalty: f32,
         end: usize,
         out: &mut Vec<Edge>,
     ) {
         let mut found: Vec<(f32, u32)> = Vec::new();
-        for (k, entries) in self.dict.completions(key, next, COMPLETION_SCAN) {
-            let extra = (k.len() - key.len()) as f32;
-            for e in entries.iter().filter(|e| tones_match(tones, &e.tones)) {
-                let cost =
-                    self.word_cost(e.word) + PREDICT_BASE + PREDICT_PER_SYLLABLE * extra + penalty;
+        for (k, entries) in self.dict.completions(&walk.key, next, COMPLETION_SCAN) {
+            let extra = (k.len() - walk.key.len()) as f32;
+            for e in entries {
+                let Some(tc) = walk.tone_cost(&e.tones) else {
+                    continue;
+                };
+                let cost = self.word_cost(e.word)
+                    + PREDICT_BASE
+                    + PREDICT_PER_SYLLABLE * extra
+                    + penalty
+                    + tc;
                 found.push((cost, e.word));
             }
         }
@@ -360,12 +450,67 @@ impl Engine {
     }
 }
 
-/// Typed tones must agree with the word's tones where the user specified them.
-fn tones_match(typed: &[Option<u8>], word: &[u8]) -> bool {
-    typed
-        .iter()
-        .zip(word)
-        .all(|(t, w)| t.is_none_or(|t| t == *w || *w == CHECKED))
+/// The syllables read so far while walking the dictionary.
+#[derive(Default)]
+struct Walk {
+    key: Vec<SylKey>,
+    /// Tone typed with `.` / `:`, if any.
+    tones: Vec<Option<u8>>,
+    /// Tone preference of each syllable's spelling.
+    prefs: Vec<&'static [u8]>,
+}
+
+impl Walk {
+    fn push(&mut self, s: &RSyl) {
+        self.key.push(s.key);
+        self.tones.push(s.tone);
+        self.prefs.push(s.tone_pref);
+    }
+
+    fn pop(&mut self) {
+        self.key.pop();
+        self.tones.pop();
+        self.prefs.pop();
+    }
+
+    /// Extra cost of reading the typed syllables as a word with tones `word`,
+    /// or `None` if a typed tone mark rules it out. Unmarked syllables cost a
+    /// little more the further the word's tone is down the spelling's
+    /// preference, and a lot more when the spelling itself marks the tone
+    /// ("htarr" is ထား, hardly ever ထ).
+    fn tone_cost(&self, word: &[u8]) -> Option<f32> {
+        let mut cost = 0.0;
+        for ((typed, prefs), &w) in self.tones.iter().zip(&self.prefs).zip(word) {
+            match typed {
+                Some(t) if *t != w && w != CHECKED => return None,
+                Some(_) => {}
+                None => {
+                    if let Some(rank) = prefs.iter().position(|&p| p == w) {
+                        let step = if prefs.first() == Some(&HIGH) {
+                            TONE_PREF_STEP_STRONG
+                        } else {
+                            TONE_PREF_STEP
+                        };
+                        cost += rank as f32 * step;
+                    }
+                }
+            }
+        }
+        Some(cost)
+    }
+}
+
+/// Reading-memory key: lower-cased input without separators.
+fn reading_key(input: &str) -> String {
+    input
+        .chars()
+        .flat_map(char::to_lowercase)
+        .filter(|&c| !is_separator(c) && c != '\t' && c != '\n')
+        .collect()
+}
+
+fn is_learnable(text: &str) -> bool {
+    !text.is_empty() && crate::syllable::is_unicode_burmese(text)
 }
 
 fn push_beam(beam: &mut Vec<Path>, path: Path, width: usize) {
@@ -457,11 +602,66 @@ mod tests {
         let cands = e.convert("thar", 9);
         let second = cands[1].clone();
         for _ in 0..3 {
-            e.learn(&second);
+            e.learn("thar", &second);
         }
         assert_eq!(top(&e, "thar"), second.text);
         let mut fresh = Engine::new();
         fresh.load_user_data(&e.user_data());
         assert_eq!(top(&fresh, "thar"), second.text);
+    }
+
+    #[test]
+    fn chat_spellings() {
+        let e = Engine::new();
+        for (input, want) in [
+            ("mhar", "မှာ"),
+            ("hmar", "မှာ"),
+            ("mhr", "မှာ"),
+            ("htarr", "ထား"),
+            ("htrr", "ထား"),
+            ("htar:", "ထား"),
+        ] {
+            assert_eq!(top(&e, input), want, "{input}");
+        }
+    }
+
+    #[test]
+    fn one_choice_is_remembered_for_its_input() {
+        let mut e = Engine::new();
+        let cands = e.convert("thar", 9);
+        let third = cands[2].clone();
+        e.learn("thar", &third);
+        assert_eq!(top(&e, "thar"), third.text);
+        assert_eq!(top(&e, "THAR"), third.text);
+        // Survives a save / load.
+        let mut fresh = Engine::new();
+        fresh.load_user_data(&e.user_data());
+        assert_eq!(top(&fresh, "thar"), third.text);
+        // A later choice replaces it.
+        let first = cands[0].clone();
+        e.learn("thar", &first);
+        assert_eq!(top(&e, "thar"), first.text);
+    }
+
+    #[test]
+    fn learned_new_word_is_used_in_phrases() {
+        let mut e = Engine::new();
+        // A syllable spelled out by rule becomes a word after one use…
+        let spelled = e
+            .convert("zoat", 27)
+            .into_iter()
+            .find(|c| c.segments.iter().all(|s| s.source == Source::Spelled))
+            .expect("spelled candidate");
+        e.learn("zoat", &spelled);
+        // …and is then preferred inside longer input it was never typed in.
+        let phrase = top(&e, "zoatpartal");
+        assert!(phrase.starts_with(&spelled.text), "{phrase}");
+    }
+
+    #[test]
+    fn old_user_files_still_load() {
+        let mut e = Engine::new();
+        e.load_user_data("ထမင်း\t4\nnot a number\n>\tbroken\n");
+        assert!(e.user_data().starts_with("ထမင်း\t4\n"));
     }
 }

@@ -49,6 +49,11 @@ pub fn parse_at(input: &[char], i: usize) -> Vec<RSyl> {
                 if !starts_with(input, k, &r.roman) {
                     continue;
                 }
+                // "r"/"rr" alone are vowel spellings only after a consonant ("mhr");
+                // a bare "r" is never အာ.
+                if o.onset == t.vowel_onset && r.roman[0] == 'r' {
+                    continue;
+                }
                 let mut end = k + r.roman.len();
                 let mut tone = match input.get(end) {
                     Some('.') => Some(CREAKY),
