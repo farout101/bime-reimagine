@@ -1,0 +1,61 @@
+# Burmese IME pipeline.
+#   every push / MR : lint + test + web build
+#   tags vX.Y.Z     : (later) deb, rpm, msi, pkg packaging + GitLab release
+# See docs/PLATFORM_PLAN.md and packaging/README.md.
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+    - if: $CI_COMMIT_TAG
+
+stages: [check, build]
+
+default:
+  image: rust:1
+  interruptible: true
+
+variables:
+  CARGO_HOME: $CI_PROJECT_DIR/.cargo
+  CARGO_TERM_COLOR: always
+
+.cargo_cache: &cargo_cache
+  cache:
+    key:
+      files: [Cargo.lock]
+    paths: [.cargo/registry/, .cargo/git/, target/]
+
+lint:
+  stage: check
+  <<: *cargo_cache
+  script:
+    - rustup component add rustfmt clippy
+    - cargo fmt --all --check
+    - cargo clippy --workspace --all-targets -- -D warnings
+
+test:
+  stage: check
+  <<: *cargo_cache
+  script:
+    - cargo test --workspace
+
+web:
+  stage: build
+  <<: *cargo_cache
+  script:
+    - apt-get update -qq && apt-get install -y -qq python3 >/dev/null
+    - rustup target add wasm32-unknown-unknown
+    - web/build.sh
+  artifacts:
+    name: burmese-ime-web-$CI_COMMIT_SHORT_SHA
+    paths: [web/index.html]
+    expire_in: 30 days
+
+# --- Release packaging (enabled as each platform adapter lands) -------------
+# deb : image ubuntu:24.04  -> packaging/linux/build-deb.sh   -> dist/*.deb
+# rpm : image fedora:latest -> packaging/linux/build-rpm.sh   -> dist/*.rpm
+# msi : tags [windows]      -> packaging/windows/build-msi.ps1 -> dist/*.msi
+# pkg : tags [macos]        -> packaging/macos/build-pkg.sh    -> dist/*.pkg
+# release : release-cli     -> GitLab Release with all four packages + checksums

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Burmese Romaji Keyboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;800&family=Padauk:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool: calm, quick, made for long typing sessions
+   IDEA a writing desk: one big sheet of paper on a green desk, the IME popup floating at the pen
+   PICTURE the live editor itself, with Burmese appearing inline and candidates at the caret
+   COLOUR deep peacock green desk, white paper, saffron gold for the active candidate, flag red for "on"
+   TYPE Noto Sans 800 for titles and UI + Padauk for Burmese script
+   LAYOUT laptop: title row with mode switch, editor fills the screen, guide below; phone: same order, stacked */
+:root{color-scheme:light dark;--desk:light-dark(#0d5c46,#082e24);--deskink:#fff;--bg:light-dark(#ffffff,#0b1512);--paper:light-dark(#ffffff,#10201b);--ink:light-dark(#14201c,#e6efe9);--soft:light-dark(#5b6b65,#9db0a8);--line:light-dark(#dfe6e2,#23362f);--gold:#f5b800;--goldbg:light-dark(#fff1c2,#4a3a05);--red:#e0312b;--sel:light-dark(#ffe38a,#6b5507)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+.desk{background:var(--desk);color:var(--deskink);padding:clamp(20px,3vw,36px) max(4vw,16px) clamp(24px,4vw,48px)}
+.wrap{max-width:1100px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:18px}
+h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.05;letter-spacing:-.02em;font-weight:800;text-wrap:balance}
+h1 span{font-family:Padauk,"Noto Sans Myanmar",sans-serif;font-weight:700}
+.sub{margin:4px 0 0;color:#cfe5dc;font-size:15px}
+.mode{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 16px 6px 8px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.18);color:#fff;font:600 15px "Noto Sans",sans-serif;cursor:pointer}
+.mode:focus-visible,.btn:focus-visible,.opt input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.mode .dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--red);font:700 16px Padauk,sans-serif}
+.mode[aria-pressed=false] .dot{background:#6d7d77}
+.mode kbd{font:12px "Noto Sans",sans-serif;opacity:.75}
+.sheet{position:relative;background:var(--paper);border-radius:14px;box-shadow:0 1px 0 rgba(0,0,0,.08),0 18px 40px -18px rgba(0,0,0,.45);overflow:hidden}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.btn{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:600 14px "Noto Sans",sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn:hover{border-color:var(--soft)}
+.btn.primary{background:var(--desk);border-color:var(--desk);color:#fff}
+.spacer{flex:1}
+.count{color:var(--soft);font-size:13px;white-space:nowrap}
+textarea{display:block;width:100%;min-height:max(320px,52vh);resize:vertical;border:0;outline:0;padding:20px 22px;background:transparent;color:var(--ink);font:22px/1.9 Padauk,"Noto Sans Myanmar","Myanmar Text",sans-serif}
+textarea::selection{background:var(--sel)}
+.status{display:flex;flex-wrap:wrap;gap:6px 16px;padding:8px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--soft)}
+.status b{color:var(--ink);font-weight:600}
+.pop{position:absolute;z-index:5;min-width:200px;max-width:min(360px,calc(100% - 16px));background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 30px -10px rgba(0,0,0,.4);padding:4px;display:none}
+.pop.on{display:block}
+.pop .raw{padding:4px 10px 6px;font:600 13px "Noto Sans",sans-serif;color:var(--soft);border-bottom:1px solid var(--line);margin-bottom:4px;overflow-wrap:anywhere}
+.pop ol{list-style:none;margin:0;padding:0}
+.pop li{display:flex;gap:10px;align-items:baseline;padding:2px 10px;border-radius:6px;cursor:pointer;font:20px/1.8 Padauk,"Noto Sans Myanmar",sans-serif}
+.pop li i{font:600 12px "Noto Sans",sans-serif;font-style:normal;color:var(--soft);width:1em;flex:none}
+.pop li.cur{background:var(--goldbg)}
+.pop li:hover{background:color-mix(in srgb,var(--goldbg) 60%,transparent)}
+.pop .more{padding:2px 10px 4px;font-size:12px;color:var(--soft)}
+.opts{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:14px;color:#dcefe7;font-size:14px}
+.opt{display:flex;gap:8px;align-items:center;min-height:32px;cursor:pointer}
+.opt input{width:18px;height:18px;accent-color:var(--gold)}
+.guide{padding:clamp(28px,4vw,56px) max(4vw,16px)}
+.guide h2{font-size:24px;line-height:1.1;letter-spacing:-.01em;margin:0 0 6px}
+.guide p{margin:0 0 18px;color:var(--soft);max-width:68ch}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--soft);font-weight:600;padding:6px 8px;border-bottom:2px solid var(--line)}
+td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:baseline}
+td.my{font:20px/1.6 Padauk,"Noto Sans Myanmar",sans-serif}
+code{font:600 14px ui-monospace,Menlo,monospace;background:var(--goldbg);padding:1px 6px;border-radius:5px;white-space:nowrap}
+.ex{display:grid;gap:8px}
+.ex button{display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;min-height:44px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer;text-align:left}
+.ex button:hover{border-color:var(--desk)}
+.ex .my{font:20px/1.6 Padauk,"Noto Sans Myanmar",sans-serif}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+@media(max-width:600px){textarea{font-size:20px;padding:16px}.mode kbd{display:none}}
+</style>
+</head>
+<body>
+<section class="desk">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Burmese romaji keyboard <span>မြန်မာ</span></h1>
+        <p class="sub">Type how it sounds, get Unicode Burmese. Everything runs in your browser.</p>
+      </div>
+      <button class="mode" id="mode" aria-pressed="true" title="Toggle Burmese input (Ctrl+Space)"><span class="dot">မ</span><span id="modeLabel">Burmese on</span><kbd>Ctrl+Space</kbd></button>
+    </div>
+    <div class="sheet" id="sheet">
+      <div class="bar">
+        <button class="btn primary" id="copy">Copy</button>
+        <button class="btn" id="save">Save .txt</button>
+        <a class="btn" id="google" href="https://www.google.com/" target="_blank" rel="noopener">Google</a>
+        <button class="btn" id="clear">Clear</button>
+        <span class="spacer"></span>
+        <span class="count" id="count">0 characters</span>
+      </div>
+      <textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="Start typing… e.g. mingalarpar" aria-label="Text editor"></textarea>
+      <div class="status"><span>Typing: <b id="raw">—</b></span><span id="hint">Space or ↓ next · 1–9 pick · Enter commit · Esc cancel</span></div>
+      <div class="pop" id="pop" role="listbox" aria-label="Candidates"></div>
+    </div>
+    <div class="opts">
+      <label class="opt"><input type="checkbox" id="optSpace"> Space commits (pinyin style)</label>
+      <label class="opt"><input type="checkbox" id="optPunct" checked> <span>, . → ၊ ။</span></label>
+      <label class="opt"><input type="checkbox" id="optDigits"> <span>Digits → ၀–၉</span></label>
+    </div>
+  </div>
+</section>
+
+<section class="guide">
+  <div class="wrap">
+    <h2>How to type</h2>
+    <p>Spell each syllable the way it sounds. Spaces between syllables are optional. The engine knows common spellings (<code>par</code>, <code>pa</code>, <code>bar</code> all reach ပါ) and learns the words you pick.</p>
+    <div class="cols">
+      <div>
+        <h3>Try these</h3>
+        <div class="ex" id="examples"></div>
+        <h3>Tones</h3>
+        <div class="scroll"><table>
+          <tr><th>Type</th><th>Tone</th><th>Example</th></tr>
+          <tr><td><code>nay</code></td><td>plain (low)</td><td class="my">နေ</td></tr>
+          <tr><td><code>nay.</code></td><td>creaky, short</td><td class="my">နေ့</td></tr>
+          <tr><td><code>kar:</code></td><td>high</td><td class="my">ကား</td></tr>
+        </table></div>
+        <p class="note">Usually you can skip tone marks: the dictionary picks the right word.</p>
+      </div>
+      <div>
+        <h3>Consonants</h3>
+        <div class="scroll"><table id="onsets"><tr><th>Type</th><th>Burmese</th><th>Type</th><th>Burmese</th></tr></table></div>
+      </div>
+      <div>
+        <h3>Vowels and endings</h3>
+        <div class="scroll"><table id="rhymes"><tr><th>Type</th><th>Ending</th><th>Type</th><th>Ending</th></tr></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const WASM_B64 = "__WASM_BASE64__";
+const $ = id => document.getElementById(id);
+const ed = $('ed'), pop = $('pop'), sheet = $('sheet');
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} }
+};
+
+const examples = [
+  ['mingalarpar', 'မင်္ဂလာပါ'], ['kyay zu tin par tal', 'ကျေးဇူးတင်ပါတယ်'],
+  ['nay kaung lar', 'နေကောင်းလား'], ['sar pyee pyi lar', 'စားပြီးပြီလား'],
+  ['chit tal', 'ချစ်တယ်'], ['myanmar sar', 'မြန်မာစာ']
+];
+const onsets = [['k','က'],['kh','ခ'],['g','ဂ'],['ng','င'],['s','စ'],['hs','ဆ'],['z','ဇ'],['ny','ည'],['t','တ'],['ht','ထ'],['d','ဒ'],['n','န'],['p','ပ'],['hp, ph','ဖ'],['b','ဘ ဗ'],['m','မ'],['y, r','ရ ယ'],['l','လ'],['w','ဝ'],['th','သ'],['h','ဟ'],['ky','ကျ ကြ'],['ch','ချ ခြ'],['gy, j','ဂျ'],['py','ပြ ပျ'],['my','မြ မျ'],['sh','ရှ'],['hm','မှ'],['hn','နှ'],['hl','လှ'],['kw','ကွ'],['shw','ရွှ']];
+const rhymes = [['a','က'],['ar','ကာ'],['ar:','ကား'],['i, ee','ကီ'],['u, oo','ကူ'],['ay','ကေ'],['e, al','ကယ်'],['aw','ကော်'],['o','ကို'],['an','ကန်'],['in','ကင်'],['ein','ကိန်'],['oun, one','ကုန်'],['aing, ine','ကိုင်'],['aung','ကောင်'],['at','ကတ်'],['et','ကက်'],['it','ကစ်'],['eik','ကိတ်'],['ote','ကုတ်'],['aik','ကိုက်'],['auk','ကောက်'],['un','ကွန်'],['ut','ကွတ်']];
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pairs = list => { let h = ''; for (let i = 0; i < list.length; i += 2) { const b = list[i + 1] || ['', '']; h += `<tr><td><code>${esc(list[i][0])}</code></td><td class="my">${esc(list[i][1])}</td><td>${b[0] ? `<code>${esc(b[0])}</code>` : ''}</td><td class="my">${esc(b[1])}</td></tr>`; } return h; };
+$('onsets').insertAdjacentHTML('beforeend', pairs(onsets));
+$('rhymes').insertAdjacentHTML('beforeend', pairs(rhymes));
+$('examples').innerHTML = examples.map(([r, m]) => `<button type="button" data-r="${esc(r)}"><code>${esc(r)}</code><span class="my">${esc(m)}</span></button>`).join('');
+
+let X = null, on = true, comp = null, state = null;
+const enc = new TextEncoder(), dec = new TextDecoder();
+const read = len => JSON.parse(dec.decode(new Uint8Array(X.memory.buffer, X.ime_out_ptr(), len)));
+const KEYS = { ' ': 1, Enter: 2, Backspace: 3, Escape: 4, ArrowUp: 5, ArrowDown: 6, Tab: 7, PageUp: 8, PageDown: 9 };
+
+function configure() {
+  if (!X) return;
+  X.ime_configure(+$('optSpace').checked, +$('optPunct').checked, +$('optDigits').checked);
+  store.set('bime.opts', JSON.stringify([$('optSpace').checked, $('optPunct').checked, $('optDigits').checked]));
+}
+
+function saveLearned() {
+  const len = X.ime_user_data();
+  store.set('bime.user', dec.decode(new Uint8Array(X.memory.buffer, X.ime_out_ptr(), len)));
+}
+
+// Write the engine's answer into the textarea: commit text, then the live preedit.
+function apply(st) {
+  state = st;
+  if (st.commit === null && !st.composing && !comp) { render(); return; }
+  const s = comp ? comp.start : ed.selectionStart;
+  const e = comp ? comp.start + comp.len : ed.selectionEnd;
+  const commit = st.commit || '';
+  const pre = st.composing ? st.preedit : '';
+  ed.setRangeText(commit + pre, s, e, 'end');
+  if (pre) {
+    comp = { start: s + commit.length, len: pre.length };
+    ed.setSelectionRange(comp.start, comp.start + comp.len);
+  } else {
+    comp = null;
+  }
+  if (st.commit) { saveLearned(); }
+  changed();
+  render();
+}
+
+function render() {
+  const st = state;
+  $('raw').textContent = st && st.composing ? st.raw : '—';
+  if (!st || !st.composing || !st.candidates.length) { pop.classList.remove('on'); return; }
+  const rows = st.candidates.map((c, i) => `<li role="option" data-i="${st.pageStart + i}" class="${st.pageStart + i === st.selected ? 'cur' : ''}" aria-selected="${st.pageStart + i === st.selected}"><i>${i + 1}</i>${esc(c)}</li>`).join('');
+  const more = st.total > st.candidates.length ? `<div class="more">${st.selected + 1} / ${st.total} · PgUp PgDn</div>` : '';
+  pop.innerHTML = `<div class="raw">${esc(st.raw)}</div><ol>${rows}</ol>${more}`;
+  pop.classList.add('on');
+  place();
+}
+
+// Position the popup under the composition start using a mirror of the textarea.
+const mirror = document.createElement('div');
+function caretXY(pos) {
+  const cs = getComputedStyle(ed);
+  for (const p of ['fontFamily','fontSize','fontWeight','lineHeight','letterSpacing','paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopWidth','borderLeftWidth','boxSizing','wordSpacing','tabSize'])
+    mirror.style[p] = cs[p];
+  Object.assign(mirror.style, { position: 'absolute', visibility: 'hidden', whiteSpace: 'pre-wrap', overflowWrap: 'break-word', width: ed.clientWidth + 'px', top: '0', left: '0' });
+  mirror.textContent = ed.value.slice(0, pos);
+  const mark = document.createElement('span');
+  mark.textContent = '​';
+  mirror.appendChild(mark);
+  sheet.appendChild(mirror);
+  const xy = { x: mark.offsetLeft, y: mark.offsetTop + mark.offsetHeight };
+  sheet.removeChild(mirror);
+  return xy;
+}
+function place() {
+  if (!comp) return;
+  const { x, y } = caretXY(comp.start);
+  const top = ed.offsetTop + y - ed.scrollTop + 4;
+  const maxLeft = sheet.clientWidth - pop.offsetWidth - 8;
+  pop.style.left = Math.max(8, Math.min(x + ed.offsetLeft, maxLeft)) + 'px';
+  pop.style.top = Math.min(top, ed.offsetTop + ed.clientHeight - 8) + 'px';
+}
+
+function finish() {
+  if (X && comp) apply(read(X.ime_key(2, 0)));
+}
+
+function setMode(v) {
+  finish();
+  on = v;
+  $('mode').setAttribute('aria-pressed', String(on));
+  $('modeLabel').textContent = on ? 'Burmese on' : 'English';
+  ed.focus();
+}
+
+ed.addEventListener('keydown', e => {
+  if (e.ctrlKey && (e.code === 'Space' || e.key === ' ')) { e.preventDefault(); setMode(!on); return; }
+  if (!X || !on || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  let code = -1, ch = 0;
+  if (e.key.length === 1 && e.key !== ' ') { code = 0; ch = e.key.codePointAt(0); }
+  else if (e.key in KEYS) code = KEYS[e.key];
+  if (code < 0) { if (comp) finish(); return; } // arrows, Home, End… commit first
+  if (!comp && code !== 0) return;               // let the browser handle it
+  const st = read(X.ime_key(code, ch));
+  if (st.handled) e.preventDefault();
+  apply(st);
+});
+
+// Touch keyboards often send no usable keydown; take plain text insertions here instead.
+ed.addEventListener('beforeinput', e => {
+  if (!X || !on || e.inputType !== 'insertText' || !e.data || !e.cancelable) return;
+  e.preventDefault();
+  for (const c of e.data) {
+    const st = read(c === ' ' ? X.ime_key(1, 0) : X.ime_key(0, c.codePointAt(0)));
+    if (!st.handled && !st.composing) {
+      apply(st);
+      ed.setRangeText(c, ed.selectionStart, ed.selectionEnd, 'end');
+      changed();
+    } else apply(st);
+  }
+});
+
+ed.addEventListener('mousedown', () => finish());
+ed.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== ed) finish(); }, 0));
+ed.addEventListener('scroll', () => { if (comp) place(); });
+ed.addEventListener('input', changed);
+window.addEventListener('resize', () => { if (comp) place(); });
+
+pop.addEventListener('mousedown', e => {
+  const li = e.target.closest('li');
+  if (!li || !X) return;
+  e.preventDefault();
+  apply(read(X.ime_select(+li.dataset.i)));
+  ed.focus();
+});
+
+function changed() {
+  const n = [...ed.value].length;
+  $('count').textContent = `${n} character${n === 1 ? '' : 's'}`;
+  $('google').href = 'https://www.google.com/search?q=' + encodeURIComponent(ed.value.trim());
+  store.set('bime.text', ed.value);
+}
+
+$('mode').addEventListener('click', () => setMode(!on));
+$('copy').addEventListener('click', async () => {
+  finish();
+  try { await navigator.clipboard.writeText(ed.value); $('copy').textContent = 'Copied'; }
+  catch { ed.select(); $('copy').textContent = 'Press Ctrl+C'; }
+  setTimeout(() => { $('copy').textContent = 'Copy'; }, 1500);
+});
+$('save').addEventListener('click', () => {
+  finish();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ed.value], { type: 'text/plain;charset=utf-8' }));
+  a.download = 'burmese.txt';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+if (window.top !== window.self) $('save').hidden = true; // downloads are blocked inside embedded frames
+$('clear').addEventListener('click', () => {
+  if (X && comp) apply(read(X.ime_key(4, 0)));
+  ed.value = ''; changed(); ed.focus();
+});
+for (const id of ['optSpace', 'optPunct', 'optDigits']) $(id).addEventListener('change', () => { configure(); ed.focus(); });
+$('examples').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || !X) return;
+  finish();
+  ed.focus();
+  ed.setSelectionRange(ed.value.length, ed.value.length);
+  for (const c of b.dataset.r) apply(read(c === ' ' ? X.ime_key(0, 39) : X.ime_key(0, c.codePointAt(0))));
+});
+
+try { const o = JSON.parse(store.get('bime.opts')); if (o) [$('optSpace').checked, $('optPunct').checked, $('optDigits').checked] = o; } catch {}
+const draft = store.get('bime.text');
+ed.value = draft !== null ? draft : 'မင်္ဂလာပါ။ ';
+changed();
+
+const bytes = Uint8Array.from(atob(WASM_B64), c => c.charCodeAt(0));
+WebAssembly.instantiate(bytes, {}).then(({ instance }) => {
+  X = instance.exports;
+  const learned = store.get('bime.user');
+  if (learned) {
+    const b = enc.encode(learned), p = X.ime_alloc(b.length);
+    new Uint8Array(X.memory.buffer, p, b.length).set(b);
+    X.ime_load_user(p, b.length);
+    X.ime_free(p, b.length);
+  }
+  configure();
+  ed.focus();
+  ed.setSelectionRange(ed.value.length, ed.value.length);
+}).catch(err => { $('hint').textContent = 'Could not start the engine: ' + err.message; });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Rust build output
+/target/
+# CI cargo cache
+/.cargo/
+# Generated: web/build.sh embeds the wasm engine into this file
+/web/index.html
+# Built packages
+/dist/

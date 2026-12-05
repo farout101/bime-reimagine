@@ -1,0 +1,233 @@
+//! Syllable parsing in both directions:
+//! romanized input → candidate phonetic syllables, and Burmese text → phonetic syllables.
+
+use crate::phonology::{make_key, tables, SylKey, CREAKY, HIGH, RHYMES};
+
+/// Extra cost for a vowel-initial syllable glued to the previous one ("kaa" → "ka"+"a").
+const VOWEL_INITIAL_PENALTY: f32 = 2.0;
+
+/// One way to read a slice of romanized input as a syllable.
+#[derive(Clone, Debug)]
+pub struct RSyl {
+    /// Index just past the syllable (including any tone mark).
+    pub end: usize,
+    pub key: SylKey,
+    /// Tone explicitly typed with `.` (creaky) or `:` (high); `None` = unspecified.
+    pub tone: Option<u8>,
+    pub penalty: f32,
+    /// Tone guesses, best first, for spelling out an unmarked syllable.
+    pub tone_pref: &'static [u8],
+}
+
+/// Characters that separate syllables without producing output.
+pub fn is_separator(c: char) -> bool {
+    matches!(c, ' ' | '\'' | '-' | '_')
+}
+
+fn starts_with(input: &[char], at: usize, pat: &[char]) -> bool {
+    input.len() >= at + pat.len() && input[at..at + pat.len()] == *pat
+}
+
+/// Every complete syllable reading that starts at `i`.
+pub fn parse_at(input: &[char], i: usize) -> Vec<RSyl> {
+    let t = tables();
+    let mut out: Vec<RSyl> = Vec::new();
+    for o in &t.onset_roman {
+        if !starts_with(input, i, &o.roman) {
+            continue;
+        }
+        let j = i + o.roman.len();
+        let mut starts = vec![(j, false)];
+        if t.onset_takes_w(o.onset) && input.get(j) == Some(&'w') {
+            starts.push((j + 1, true));
+        }
+        for (k, w) in starts {
+            for r in &t.rhyme_roman {
+                if r.adds_w && (w || !t.onset_takes_w(o.onset)) {
+                    continue;
+                }
+                if !starts_with(input, k, &r.roman) {
+                    continue;
+                }
+                let mut end = k + r.roman.len();
+                let mut tone = match input.get(end) {
+                    Some('.') => Some(CREAKY),
+                    Some(':') => Some(HIGH),
+                    _ => None,
+                };
+                if tone.is_some() {
+                    end += 1;
+                }
+                if RHYMES[r.rhyme as usize].1 {
+                    tone = None; // stop finals have no tone contrast; the mark is just swallowed
+                }
+                let mut penalty = o.penalty + r.penalty;
+                if o.onset == t.vowel_onset && i > 0 && !is_separator(input[i - 1]) {
+                    penalty += VOWEL_INITIAL_PENALTY;
+                }
+                let key = make_key(o.onset, w || r.adds_w, r.rhyme);
+                match out
+                    .iter_mut()
+                    .find(|s| s.end == end && s.key == key && s.tone == tone)
+                {
+                    Some(prev) if prev.penalty <= penalty => {}
+                    Some(prev) => {
+                        prev.penalty = penalty;
+                        prev.tone_pref = r.tone_pref;
+                    }
+                    None => out.push(RSyl {
+                        end,
+                        key,
+                        tone,
+                        penalty,
+                        tone_pref: r.tone_pref,
+                    }),
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Readings of an *unfinished* last syllable (`input[i..]` runs to the end of input),
+/// as ranges `[lo, hi)` of syllable keys it could grow into, with a penalty.
+/// Used for predictive completion while the user is still typing.
+pub fn partial_at(input: &[char], i: usize) -> Vec<(SylKey, SylKey, f32)> {
+    let t = tables();
+    let n = input.len();
+    let mut out = Vec::new();
+    for o in &t.onset_roman {
+        if o.onset == t.vowel_onset || !starts_with(input, i, &o.roman) {
+            continue;
+        }
+        let j = i + o.roman.len();
+        let base = (o.onset as u16) << 8;
+        if j == n {
+            // Only the onset so far: any rhyme.
+            out.push((base, base + 0x100, o.penalty + 0.5));
+            continue;
+        }
+        let (k, w) = if t.onset_takes_w(o.onset) && input[j] == 'w' {
+            (j + 1, true)
+        } else {
+            (j, false)
+        };
+        if k == n {
+            out.push((base | 0x80, base + 0x100, o.penalty + 0.5));
+            continue;
+        }
+        // Part of a rhyme typed: every rhyme whose romanization continues it.
+        let typed = &input[k..];
+        for r in &t.rhyme_roman {
+            if r.roman.len() > typed.len() && r.roman.starts_with(typed) && !(r.adds_w && w) {
+                let key = make_key(o.onset, w || r.adds_w, r.rhyme);
+                if !out.iter().any(|(lo, _, _)| *lo == key) {
+                    out.push((key, key + 1, o.penalty + r.penalty));
+                }
+            }
+        }
+    }
+    out
+}
+
+/// True if `s` looks like standard Unicode Burmese rather than Zawgyi.
+/// Zawgyi stores some signs in visual order (ေ / ြ before the consonant) and
+/// uses code points outside the Burmese-language range for stacked/variant glyphs.
+pub fn is_unicode_burmese(s: &str) -> bool {
+    let chars: Vec<char> = s.chars().collect();
+    let pre_base = |c: char| matches!(c, '\u{1031}' | '\u{103C}' | '\u{103B}');
+    let is_letter = |c: char| ('\u{1000}'..='\u{102A}').contains(&c) || c == '\u{103F}';
+    if chars
+        .iter()
+        .any(|&c| ('\u{1050}'..='\u{109F}').contains(&c))
+    {
+        return false;
+    }
+    // A pre-base sign must follow a consonant (or a medial / another sign), never start a syllable.
+    let is_sign = |c: char| ('\u{102B}'..='\u{103E}').contains(&c);
+    chars.iter().enumerate().all(|(i, &c)| {
+        !pre_base(c) || (i > 0 && (is_letter(chars[i - 1]) || is_sign(chars[i - 1])))
+    })
+}
+
+/// Canonicalise Burmese text so stacked consonants read as final + onset.
+pub fn normalize_burmese(s: &str) -> String {
+    s.replace("\u{1004}\u{103A}\u{1039}", "\u{1004}\u{103A}") // kinzi
+        .replace("\u{103A}\u{1037}", "\u{1037}\u{103A}") // dot-below before asat
+        .replace('ဿ', "သ်သ")
+        .chars()
+        .map(|c| if c == '\u{1039}' { '\u{103A}' } else { c }) // virama stacking
+        .filter(|c| !c.is_whitespace() && *c != '\u{200B}')
+        .collect()
+}
+
+/// Split a Burmese word into syllables and give each one's possible phonetic readings.
+/// Returns `None` if some part of the word can't be read.
+pub fn syllabify(word: &str) -> Option<Vec<Vec<(SylKey, u8)>>> {
+    let t = tables();
+    let chars: Vec<char> = normalize_burmese(word).chars().collect();
+    let n = chars.len();
+    if n == 0 {
+        return None;
+    }
+    // Fewest-syllables segmentation: best[i] = (count, previous boundary).
+    let mut best: Vec<Option<(usize, usize)>> = vec![None; n + 1];
+    best[0] = Some((0, 0));
+    for i in 0..n {
+        let Some((count, _)) = best[i] else { continue };
+        for len in 1..=t.max_spelling_chars.min(n - i) {
+            let s: String = chars[i..i + len].iter().collect();
+            if t.reverse.contains_key(&s) && best[i + len].is_none_or(|(c, _)| count + 1 < c) {
+                best[i + len] = Some((count + 1, i));
+            }
+        }
+    }
+    best[n]?;
+    let mut spans = Vec::new();
+    let mut end = n;
+    while end > 0 {
+        let (_, start) = best[end]?;
+        spans.push((start, end));
+        end = start;
+    }
+    spans.reverse();
+    Some(
+        spans
+            .into_iter()
+            .map(|(a, b)| t.reverse[&chars[a..b].iter().collect::<String>()].clone())
+            .collect(),
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn detects_zawgyi() {
+        assert!(is_unicode_burmese("ကျေးဇူးတင်ပါတယ်"));
+        assert!(is_unicode_burmese("မင်္ဂလာပါ"));
+        assert!(!is_unicode_burmese("ေက်းဇူး")); // Zawgyi: ေ first, ျ as U+103A-style glyph order
+        assert!(!is_unicode_burmese("ျမန္မာ")); // Zawgyi "Myanmar"
+        assert!(!is_unicode_burmese("မ\u{1060}")); // Zawgyi stacked glyph code point
+    }
+
+    #[test]
+    fn syllabifies_kinzi_and_stacks() {
+        assert_eq!(syllabify("မင်္ဂလာပါ").unwrap().len(), 4);
+        assert_eq!(syllabify("မန္တလေး").unwrap().len(), 3);
+        assert_eq!(syllabify("ကျွန်တော်").unwrap().len(), 2);
+    }
+
+    #[test]
+    fn romaji_and_burmese_meet_at_same_key() {
+        let input: Vec<char> = "kyay".chars().collect();
+        let from_roman: Vec<SylKey> = parse_at(&input, 0)
+            .into_iter()
+            .filter(|s| s.end == 4)
+            .map(|s| s.key)
+            .collect();
+        let from_burmese = &syllabify("ကျေး").unwrap()[0];
+        assert!(from_burmese.iter().any(|(k, _)| from_roman.contains(k)));
+    }
+}
