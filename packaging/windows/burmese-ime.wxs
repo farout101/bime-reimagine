@@ -37,7 +37,8 @@
           </Component>
           <Component Id="Assets" Guid="7D1E9A42-6C3B-4F8E-A2D5-9B0C1E3F4A5B" Win64="yes">
             <File Id="IconFile" Name="burmese.ico" Source="burmese.ico" KeyPath="yes" />
-            <File Id="License" Name="README.txt" Source="README.txt" />
+            <File Id="Readme" Name="README.txt" Source="README.txt" />
+            <File Id="License" Name="LICENSE.txt" Source="LICENSE.txt" />
           </Component>
         </Directory>
       </Directory>

@@ -28,7 +28,9 @@ Source: https://github.com/farout101/bime-reimagine
 
 Files: *
 Copyright: Burmese IME contributors
-License: MIT
+License: Apache-2.0
+ On Debian systems, the full text of the Apache License 2.0 can be found
+ in /usr/share/common-licenses/Apache-2.0.
 COPYRIGHT
 
 INSTALLED_KB=$(du -sk "$STAGE/usr" | cut -f1)

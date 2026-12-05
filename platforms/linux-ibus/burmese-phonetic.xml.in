@@ -5,14 +5,14 @@
   <exec>/usr/libexec/ibus-engine-burmese --ibus</exec>
   <version>@VERSION@</version>
   <author>Burmese IME contributors</author>
-  <license>MIT</license>
+  <license>Apache-2.0</license>
   <homepage>https://github.com/farout101/bime-reimagine</homepage>
   <textdomain>ibus-burmese</textdomain>
   <engines>
     <engine>
       <name>burmese-phonetic</name>
       <language>my</language>
-      <license>MIT</license>
+      <license>Apache-2.0</license>
       <author>Burmese IME contributors</author>
       <icon>/usr/share/ibus-burmese/icon.svg</icon>
       <layout>us</layout>

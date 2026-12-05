@@ -24,3 +24,4 @@ Learned words are stored in %APPDATA%\BurmeseIME\user.tsv.
 Everything stays on your computer.
 
 Project: https://github.com/farout101/bime-reimagine
+License: Apache License 2.0 (see LICENSE.txt in this folder)

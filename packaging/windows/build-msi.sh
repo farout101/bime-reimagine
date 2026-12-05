@@ -24,6 +24,7 @@ cp target/i686-pc-windows-gnu/release/burmese_ime_tsf.dll "$STAGE/burmese_ime_ts
 x86_64-w64-mingw32-strip "$STAGE/burmese_ime_tsf64.dll"
 i686-w64-mingw32-strip "$STAGE/burmese_ime_tsf32.dll"
 cp packaging/windows/burmese.ico packaging/windows/README.txt packaging/windows/burmese-ime.wxs "$STAGE/"
+cp LICENSE "$STAGE/LICENSE.txt"
 
 sign() {
     [ -n "${WINDOWS_SIGN_PFX:-}" ] || return 0

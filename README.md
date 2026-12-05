@@ -70,3 +70,7 @@ packaging/linux/build-deb.sh                           # → dist/*.deb
 
 Packaging, Windows cross-builds and releases: [`packaging/README.md`](packaging/README.md).
 Platform status and roadmap: [`docs/PLATFORM_PLAN.md`](docs/PLATFORM_PLAN.md).
+
+## License
+
+Apache License 2.0, see [`LICENSE`](LICENSE).
