@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Build dist/ibus-burmese-phonetic-<version>-1.<arch>.rpm (Fedora / RHEL / openSUSE).
+# Needs: cargo, rpmbuild. Easiest in a Fedora container:
+#   docker run --rm -v "$PWD":/src -w /src fedora:latest sh -c \
+#     'dnf -y -q install cargo rpm-build && packaging/linux/build-rpm.sh'
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+cd "$ROOT"
+
+PKG=ibus-burmese-phonetic
+VERSION="$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)"
+TOP="$ROOT/target/rpm"
+STAGE="$TOP/stage"
+
+cargo build --release -p burmese-ime-ffi
+
+rm -rf "$TOP" && mkdir -p "$STAGE" "$TOP"/{BUILD,RPMS,SPECS,SRPMS,SOURCES} dist
+install -Dm755 ${CARGO_TARGET_DIR:-target}/release/libburmese_ime.so "$STAGE/usr/lib/ibus-burmese/libburmese_ime.so"
+strip --strip-unneeded "$STAGE/usr/lib/ibus-burmese/libburmese_ime.so"
+install -Dm755 platforms/linux-ibus/ibus-engine-burmese "$STAGE/usr/libexec/ibus-engine-burmese"
+sed -i "s/@VERSION@/$VERSION/" "$STAGE/usr/libexec/ibus-engine-burmese"
+install -Dm644 platforms/linux-ibus/burmese-phonetic.xml.in "$STAGE/usr/share/ibus/component/burmese-phonetic.xml"
+sed -i "s/@VERSION@/$VERSION/" "$STAGE/usr/share/ibus/component/burmese-phonetic.xml"
+install -Dm644 platforms/linux-ibus/icon.svg "$STAGE/usr/share/ibus-burmese/icon.svg"
+
+cat > "$TOP/SPECS/$PKG.spec" <<SPEC
+# Binary-only package: files are prebuilt by build-rpm.sh and copied in.
+%global debug_package %{nil}
+%global __brp_check_rpaths %{nil}
+
+Name:           $PKG
+Version:        $VERSION
+Release:        1
+Summary:        Burmese phonetic input method for IBus
+License:        MIT
+URL:            https://github.com/farout101/bime-reimagine
+Requires:       ibus >= 1.5.0
+Requires:       python3 >= 3.8
+Requires:       python3-gobject
+
+%description
+Type Burmese the way it sounds in Latin letters and get Unicode Burmese,
+like a Japanese romaji IME: mingalarpar -> မင်္ဂလာပါ. Shows an inline
+preedit and a candidate list, learns the words you choose, and toggles
+Burmese/English with a single Shift tap.
+
+%install
+cp -a $STAGE/. %{buildroot}/
+
+%files
+/usr/lib/ibus-burmese/
+/usr/libexec/ibus-engine-burmese
+/usr/share/ibus/component/burmese-phonetic.xml
+/usr/share/ibus-burmese/
+
+%post
+echo "Burmese (Phonetic) installed. Run 'ibus restart' (or log out and in),"
+echo "then add it in Settings > Keyboard > Input Sources > + > Burmese."
+
+%changelog
+* $(LC_ALL=C date -u +"%a %b %d %Y") Burmese IME contributors - $VERSION-1
+- Release $VERSION
+SPEC
+
+rpmbuild --quiet -bb --define "_topdir $TOP" "$TOP/SPECS/$PKG.spec"
+cp "$TOP"/RPMS/*/*.rpm dist/
+echo "built $(ls dist/$PKG-$VERSION-*.rpm)"

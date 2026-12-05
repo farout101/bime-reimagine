@@ -290,7 +290,7 @@ def dev_component():
         version=VERSION,
         license="MIT",
         author="Burmese IME contributors",
-        homepage="https://gitlab.com/farout101/bime-reimagine",
+        homepage="https://github.com/farout101/bime-reimagine",
         command_line="",
         textdomain="ibus-burmese",
     )

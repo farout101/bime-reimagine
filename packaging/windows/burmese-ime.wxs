@@ -14,12 +14,12 @@
              Compressed="yes"
              InstallScope="perMachine"
              Description="Type Burmese by sound in Latin letters"
-             Comments="https://gitlab.com/farout101/bime-reimagine" />
+             Comments="https://github.com/farout101/bime-reimagine" />
 
     <Media Id="1" Cabinet="ime.cab" EmbedCab="yes" />
     <Icon Id="AppIcon" SourceFile="burmese.ico" />
     <Property Id="ARPPRODUCTICON" Value="AppIcon" />
-    <Property Id="ARPHELPLINK" Value="https://gitlab.com/farout101/bime-reimagine" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/farout101/bime-reimagine" />
 
     <!-- Replace any older version on install. -->
     <Upgrade Id="E9C5EB2D-BFE1-4E7A-AB6C-F2E7F227E3E6">

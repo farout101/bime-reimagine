@@ -23,4 +23,4 @@ Typing:
 Learned words are stored in %APPDATA%\BurmeseIME\user.tsv.
 Everything stays on your computer.
 
-Project: https://gitlab.com/farout101/bime-reimagine
+Project: https://github.com/farout101/bime-reimagine

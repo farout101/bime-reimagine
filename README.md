@@ -56,7 +56,7 @@ CI builds it on every push as a downloadable artifact.
 ## Windows
 
 `platforms/windows-tsf/` is a TSF text service written in Rust on top of the
-same core. Install `BurmesePhoneticIME-<version>-x64.msi` (from CI artifacts
+same core. Install `BurmesePhoneticIME-<version>-x64.msi` (from [Releases](https://github.com/farout101/bime-reimagine/releases/latest), CI artifacts
 or `packaging/windows/build-msi.sh`), then add the keyboard:
 Settings → Time & language → Language & region → add **Burmese** →
 Language options → add keyboard **Burmese (Phonetic)**. Switch with Win+Space.

@@ -24,7 +24,7 @@ install -Dm644 platforms/linux-ibus/icon.svg "$STAGE/usr/share/ibus-burmese/icon
 install -Dm644 /dev/stdin "$STAGE/usr/share/doc/$PKG/copyright" <<COPYRIGHT
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: bime-reimagine
-Source: https://gitlab.com/farout101/bime-reimagine
+Source: https://github.com/farout101/bime-reimagine
 
 Files: *
 Copyright: Burmese IME contributors
@@ -38,12 +38,12 @@ cat > "$STAGE/DEBIAN/control" <<CONTROL
 Package: $PKG
 Version: $VERSION
 Architecture: $ARCH
-Maintainer: farout101 <farout101@users.noreply.gitlab.com>
+Maintainer: farout101 <94994299+farout101@users.noreply.github.com>
 Installed-Size: $INSTALLED_KB
 Depends: ibus (>= 1.5.0), python3 (>= 3.8), python3-gi, gir1.2-ibus-1.0, libc6 (>= $GLIBC_MIN), libgcc-s1
 Section: utils
 Priority: optional
-Homepage: https://gitlab.com/farout101/bime-reimagine
+Homepage: https://github.com/farout101/bime-reimagine
 Description: Burmese phonetic input method for IBus
  Type Burmese the way it sounds in Latin letters and get Unicode Burmese,
  like a Japanese romaji IME: mingalarpar -> မင်္ဂလာပါ. Shows an inline
