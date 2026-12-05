@@ -23,4 +23,4 @@ pub mod syllable;
 
 pub use dict::Dictionary;
 pub use engine::{Candidate, Engine, Segment, Source};
-pub use session::{Config, Key, KeyResult, Session};
+pub use session::{Config, Key, KeyResult, Purpose, Session};

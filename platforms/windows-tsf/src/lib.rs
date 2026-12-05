@@ -19,6 +19,7 @@
 mod candidates;
 mod dll;
 mod keys;
+mod purpose;
 mod service;
 
 use std::sync::Mutex;

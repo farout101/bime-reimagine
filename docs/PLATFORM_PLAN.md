@@ -20,12 +20,14 @@ Rule: **frontends contain no input logic.** They translate OS key events into
 - `platforms/linux-ibus/ibus-engine-burmese`: Python (PyGObject) engine started by
   `ibus-daemon`, calling `libburmese_ime.so` through ctypes.
 - Underlined preedit, lookup table, Shift-tap toggle, Ctrl/Alt/Super pass through.
+- Field purpose from IBus `set_content_type`: password/PIN fields get no IME,
+  `INPUT_HINT_PRIVATE` fields convert but never learn.
 - Registered by `/usr/share/ibus/component/burmese-phonetic.xml`
   (GNOME shows it as "Burmese (Phonetic)").
 - Packages: `.deb` (`packaging/linux/build-deb.sh`), `.rpm` (`build-rpm.sh`).
 
 Open: test in Firefox, Chromium/Electron, LibreOffice, terminals; candidate
-position on Wayland; disable in password fields (IBus input purpose).
+position on Wayland.
 
 ## Windows: TSF (first version, untested on real Windows)
 
@@ -34,13 +36,15 @@ position on Wayland; disable in password fields (IBus input purpose).
   `ITfCompositionSink`; synchronous edit sessions; own candidate popup placed
   with `ITfContextView::GetTextExt`.
 - Registered under LANGID 0x0455 as "Burmese (Phonetic)". x64 + x86 DLLs.
+- Field purpose (`purpose.rs`): keyboard-disabled / empty-context compartments
+  and password/PIN input scopes → no IME; `IS_PRIVATE` → convert, never learn.
 - Built on Linux with MinGW; `.msi` with wixl; the DLL's `MsiRegister` export
   does registration (`packaging/windows/`).
 
 Open: test matrix (Notepad, Word, Chrome, Edge, Firefox, Terminal, a Store app,
 Windows 10 and 11); mouse clicks in the candidate window; display-attribute
-underline; language-bar mode button; disable in password fields (InputScope);
-ARM64; read ACLs for sandboxed apps; code signing (SignPath / Certum).
+underline; language-bar mode button; confirm password/private detection in
+Edge, Chrome and Win32 password boxes; ARM64; read ACLs for sandboxed apps; code signing (SignPath / Certum).
 
 ## Later
 

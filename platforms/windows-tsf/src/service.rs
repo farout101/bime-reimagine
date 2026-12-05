@@ -4,7 +4,7 @@ use std::cell::RefCell;
 use std::mem::ManuallyDrop;
 use std::rc::Rc;
 
-use burmese_ime_core::{Key, Session};
+use burmese_ime_core::{Key, Purpose, Session};
 use windows::core::GUID;
 use windows::core::{implement, Interface, Ref, Result, BOOL};
 use windows::Win32::Foundation::{LPARAM, RECT, WPARAM};
@@ -83,9 +83,27 @@ impl TextService_Impl {
         Ok(())
     }
 
+    /// Re-check what kind of field has focus (password, private, normal)
+    /// before a new word starts. Mid-word the field cannot change.
+    fn refresh_purpose(&self, ctx: &ITfContext) {
+        let (composing, client_id) = {
+            let st = self.state.0.borrow();
+            (st.session.is_composing(), st.client_id)
+        };
+        if !composing {
+            let purpose = crate::purpose::detect(ctx, client_id);
+            self.state.0.borrow_mut().session.set_purpose(purpose);
+        }
+    }
+
     /// Decide whether a key-down is ours. Must not change the document.
-    fn test_key(&self, wparam: WPARAM, lparam: LPARAM) -> bool {
+    fn test_key(&self, ctx: &ITfContext, wparam: WPARAM, lparam: LPARAM) -> bool {
+        self.refresh_purpose(ctx);
         let mut st = self.state.0.borrow_mut();
+        if st.session.purpose() == Purpose::Password {
+            st.shift_alone = false;
+            return false;
+        }
         match translate(wparam.0 as u32, lparam.0) {
             Translated::Shift => {
                 st.shift_alone = true;
@@ -106,6 +124,7 @@ impl TextService_Impl {
         let Translated::Key(key) = translate(wparam.0 as u32, lparam.0) else {
             return Ok(false);
         };
+        self.refresh_purpose(ctx);
         if !self.state.0.borrow().session.would_handle(key) {
             return Ok(false);
         }
@@ -216,10 +235,7 @@ impl TextService_Impl {
             Ok(())
         };
 
-        let session: ITfEditSession = EditSession {
-            f: Sta(RefCell::new(Some(Box::new(edit)))),
-        }
-        .into();
+        let session = edit_session(Box::new(edit));
         let tid = self.state.0.borrow().client_id;
         let hr = unsafe { ctx.RequestEditSession(tid, &session, TF_ES_SYNC | TF_ES_READWRITE)? };
         hr.ok()?;
@@ -284,11 +300,12 @@ impl ITfKeyEventSink_Impl for TextService_Impl {
 
     fn OnTestKeyDown(
         &self,
-        _pic: Ref<'_, ITfContext>,
+        pic: Ref<'_, ITfContext>,
         wparam: WPARAM,
         lparam: LPARAM,
     ) -> Result<BOOL> {
-        Ok(crate::guard(false, || self.test_key(wparam, lparam)).into())
+        let ctx = pic.ok()?;
+        Ok(crate::guard(false, || self.test_key(ctx, wparam, lparam)).into())
     }
 
     fn OnKeyDown(&self, pic: Ref<'_, ITfContext>, wparam: WPARAM, lparam: LPARAM) -> Result<BOOL> {
@@ -353,7 +370,15 @@ impl ITfCompositionSink_Impl for TextService_Impl {
     }
 }
 
-type EditFn = Box<dyn FnOnce(u32) -> Result<()>>;
+pub(crate) type EditFn = Box<dyn FnOnce(u32) -> Result<()>>;
+
+/// Wrap `f` as a TSF edit session (read or read/write, as requested).
+pub(crate) fn edit_session(f: EditFn) -> ITfEditSession {
+    EditSession {
+        f: Sta(RefCell::new(Some(f))),
+    }
+    .into()
+}
 
 #[implement(ITfEditSession)]
 struct EditSession {

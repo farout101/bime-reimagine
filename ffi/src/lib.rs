@@ -12,7 +12,7 @@ use std::fs;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::PathBuf;
 
-use burmese_ime_core::{Engine, Key, Session};
+use burmese_ime_core::{Engine, Key, Purpose, Session};
 
 pub const BIME_KEY_CHAR: u32 = 0;
 pub const BIME_KEY_SPACE: u32 = 1;
@@ -230,6 +230,22 @@ pub unsafe extern "C" fn bime_session_reset(s: *mut BimeSession) {
     if let Some(s) = s.as_mut() {
         s.session.reset();
         s.commit = None;
+    }
+}
+
+/// What kind of field has focus: 0 normal, 1 private (convert, learn nothing),
+/// 2 password (every key passes through untouched). Unknown values mean normal.
+///
+/// # Safety
+/// `s` must be a live session.
+#[no_mangle]
+pub unsafe extern "C" fn bime_session_set_purpose(s: *mut BimeSession, purpose: u32) {
+    if let Some(s) = s.as_mut() {
+        s.session.set_purpose(match purpose {
+            1 => Purpose::Private,
+            2 => Purpose::Password,
+            _ => Purpose::Normal,
+        });
     }
 }
 

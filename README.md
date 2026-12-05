@@ -26,7 +26,8 @@ Download: [Releases](https://github.com/farout101/bime-reimagine/releases/latest
 | `,` `.` outside a word | ၊ ။ |
 
 It learns: the candidate you pick for an input comes first next time, and words you
-use rank higher everywhere. Learned words stay on your computer
+use rank higher everywhere. In password and PIN fields it switches itself off, and in
+private (incognito) windows it converts but learns nothing. Learned words stay on your computer
 (`~/.local/share/burmese-ime/user.tsv` on Linux, `%APPDATA%\BurmeseIME\user.tsv` on Windows).
 
 ## Layout

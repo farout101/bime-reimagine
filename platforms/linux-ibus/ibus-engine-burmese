@@ -56,6 +56,13 @@ PASS_MODIFIERS = (
 )
 
 
+# Field purpose (bime_session_set_purpose).
+PURPOSE_NORMAL, PURPOSE_PRIVATE, PURPOSE_PASSWORD = 0, 1, 2
+PASSWORD_PURPOSES = {int(IBus.InputPurpose.PASSWORD), int(IBus.InputPurpose.PIN)}
+# IBUS_INPUT_HINT_PRIVATE (ibus >= 1.5.24): incognito windows, private fields.
+PRIVATE_HINT = int(getattr(IBus.InputHints, "PRIVATE", 0))
+
+
 def load_library(path):
     lib = ctypes.CDLL(path)
     vp, u32, cp = ctypes.c_void_p, ctypes.c_uint32, ctypes.c_char_p
@@ -67,6 +74,7 @@ def load_library(path):
         "bime_session_key": ([vp, vp, u32, u32], u32),
         "bime_session_select": ([vp, vp, u32], u32),
         "bime_session_reset": ([vp], None),
+        "bime_session_set_purpose": ([vp, u32], None),
         "bime_session_take_commit": ([vp], vp),
         "bime_session_preedit": ([vp], vp),
         "bime_session_raw": ([vp], vp),
@@ -107,6 +115,7 @@ class BurmeseEngine(IBus.Engine):
         self.table.set_orientation(IBus.Orientation.VERTICAL)
         self.shift_alone = False
         self.english = False
+        self.purpose = PURPOSE_NORMAL
         self.mode_prop = IBus.Property(
             key="mode",
             prop_type=IBus.PropType.NORMAL,
@@ -122,6 +131,9 @@ class BurmeseEngine(IBus.Engine):
     # --- key handling ----------------------------------------------------
 
     def do_process_key_event(self, keyval, keycode, state):
+        if self.purpose == PURPOSE_PASSWORD:
+            self.shift_alone = False
+            return False  # password / PIN field: every key goes to the app untouched
         released = bool(state & IBus.ModifierType.RELEASE_MASK)
 
         # A lone Shift tap (press + release, nothing in between) toggles the mode.
@@ -243,6 +255,21 @@ class BurmeseEngine(IBus.Engine):
     def do_property_activate(self, prop_name, state):
         if prop_name == "mode":
             self.feed(KEY_TOGGLE, 0)
+
+    def do_set_content_type(self, purpose, hints):
+        """The focused field says what it is. Password and PIN fields get no
+        input method at all; private fields (incognito windows) convert but
+        never learn. The purpose is kept until the app reports a new one."""
+        if int(purpose) in PASSWORD_PURPOSES:
+            new = PURPOSE_PASSWORD
+        elif PRIVATE_HINT and int(hints) & PRIVATE_HINT:
+            new = PURPOSE_PRIVATE
+        else:
+            new = PURPOSE_NORMAL
+        if new != self.purpose:
+            self.purpose = new
+            LIB.bime_session_set_purpose(self.session, new)
+            self.update_ui()
 
     def do_focus_in(self):
         self.register_properties(self.props)

@@ -24,6 +24,21 @@ pub enum Key {
     ToggleMode,
 }
 
+/// What kind of field has focus. Frontends set it from what the OS reports
+/// (IBus input purpose / hints, Windows TSF input scope).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Purpose {
+    /// Ordinary text: convert and learn.
+    #[default]
+    Normal,
+    /// The app asked for privacy (incognito window, private field): convert as
+    /// usual but learn nothing from what is typed.
+    Private,
+    /// Password or PIN: the IME stays out of the way, every key goes to the app
+    /// untouched, nothing is shown, converted or learned.
+    Password,
+}
+
 /// What the frontend should do after a key press.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct KeyResult {
@@ -89,6 +104,7 @@ pub struct Session {
     candidates: Vec<Candidate>,
     selected: usize,
     english: bool,
+    purpose: Purpose,
 }
 
 impl Session {
@@ -102,6 +118,19 @@ impl Session {
             config,
             ..Default::default()
         }
+    }
+
+    pub fn purpose(&self) -> Purpose {
+        self.purpose
+    }
+
+    /// Tell the session what kind of field has focus. Switching to a password
+    /// field drops any unfinished composition (it is never committed there).
+    pub fn set_purpose(&mut self, purpose: Purpose) {
+        if purpose == Purpose::Password {
+            self.reset();
+        }
+        self.purpose = purpose;
     }
 
     pub fn is_composing(&self) -> bool {
@@ -153,6 +182,9 @@ impl Session {
     /// the word is returned unhandled with a commit, and the frontend then
     /// inserts the word and the character itself.
     pub fn would_handle(&self, key: Key) -> bool {
+        if self.purpose == Purpose::Password {
+            return false;
+        }
         if key == Key::ToggleMode {
             return true;
         }
@@ -169,6 +201,9 @@ impl Session {
     }
 
     pub fn process_key(&mut self, engine: &mut Engine, key: Key) -> KeyResult {
+        if self.purpose == Purpose::Password {
+            return KeyResult::pass();
+        }
         if key == Key::ToggleMode {
             let commit = self.is_composing().then(|| self.commit_selected(engine));
             self.english = !self.english;
@@ -285,7 +320,9 @@ impl Session {
     fn commit_selected(&mut self, engine: &mut Engine) -> String {
         let text = match self.candidates.get(self.selected) {
             Some(c) => {
-                engine.learn(&self.buffer, c);
+                if self.purpose == Purpose::Normal {
+                    engine.learn(&self.buffer, c);
+                }
                 c.text.clone()
             }
             None => self.buffer.clone(),
@@ -373,5 +410,51 @@ mod tests {
         let mut s = Session::default();
         assert!(!s.process_key(&mut e, Key::Enter).handled);
         assert!(!s.process_key(&mut e, Key::Char('?')).handled);
+    }
+
+    #[test]
+    fn password_fields_get_every_key_untouched() {
+        let mut e = Engine::new();
+        let mut s = Session::default();
+        type_str(&mut s, &mut e, "ming");
+        s.set_purpose(Purpose::Password);
+        assert!(
+            !s.is_composing(),
+            "unfinished word is dropped, not committed"
+        );
+        for key in [
+            Key::Char('a'),
+            Key::Char('.'),
+            Key::Space,
+            Key::Enter,
+            Key::Backspace,
+            Key::ToggleMode,
+        ] {
+            assert!(!s.would_handle(key), "{key:?}");
+            assert_eq!(s.process_key(&mut e, key), KeyResult::pass(), "{key:?}");
+        }
+        assert!(
+            !s.is_english(),
+            "Shift tap does not toggle in a password field"
+        );
+        assert_eq!(e.user_data(), "", "nothing learned");
+        s.set_purpose(Purpose::Normal);
+        assert!(s.process_key(&mut e, Key::Char('a')).handled);
+    }
+
+    #[test]
+    fn private_fields_convert_but_learn_nothing() {
+        let mut e = Engine::new();
+        let mut s = Session::default();
+        s.set_purpose(Purpose::Private);
+        type_str(&mut s, &mut e, "thar");
+        s.process_key(&mut e, Key::Down);
+        let r = s.process_key(&mut e, Key::Enter);
+        assert!(r.commit.is_some());
+        assert_eq!(e.user_data(), "", "nothing learned");
+        s.set_purpose(Purpose::Normal);
+        type_str(&mut s, &mut e, "thar");
+        s.process_key(&mut e, Key::Enter);
+        assert_ne!(e.user_data(), "", "learning resumes in normal fields");
     }
 }

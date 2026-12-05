@@ -39,6 +39,13 @@ enum {
     BIME_ENGLISH = 8     /* English (pass-through) mode is on */
 };
 
+/* Field purpose, from the OS (IBus input purpose/hints, TSF input scope). */
+enum {
+    BIME_PURPOSE_NORMAL = 0,
+    BIME_PURPOSE_PRIVATE = 1,  /* convert as usual, learn nothing */
+    BIME_PURPOSE_PASSWORD = 2  /* every key passes through untouched */
+};
+
 BimeEngine *bime_engine_new(const char *user_data_path /* nullable */);
 void bime_engine_free(BimeEngine *engine);
 int32_t bime_engine_load_dictionary(BimeEngine *engine, const char *tsv_path);
@@ -49,6 +56,7 @@ void bime_session_free(BimeSession *session);
 uint32_t bime_session_key(BimeEngine *engine, BimeSession *session, uint32_t key, uint32_t codepoint);
 uint32_t bime_session_select(BimeEngine *engine, BimeSession *session, uint32_t index);
 void bime_session_reset(BimeSession *session);
+void bime_session_set_purpose(BimeSession *session, uint32_t purpose);
 void bime_session_configure(BimeSession *session, bool space_commits, bool punctuation, bool digits);
 
 char *bime_session_take_commit(BimeSession *session);
