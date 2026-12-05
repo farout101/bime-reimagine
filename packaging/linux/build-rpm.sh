@@ -25,6 +25,7 @@ install -Dm644 platforms/linux-ibus/burmese-phonetic.xml.in "$STAGE/usr/share/ib
 sed -i "s/@VERSION@/$VERSION/" "$STAGE/usr/share/ibus/component/burmese-phonetic.xml"
 install -Dm644 platforms/linux-ibus/icon.svg "$STAGE/usr/share/ibus-burmese/icon.svg"
 install -Dm644 LICENSE "$STAGE/usr/share/licenses/$PKG/LICENSE"
+install -Dm644 THIRD_PARTY_NOTICES.txt "$STAGE/usr/share/licenses/$PKG/THIRD_PARTY_NOTICES.txt"
 
 cat > "$TOP/SPECS/$PKG.spec" <<SPEC
 # Binary-only package: files are prebuilt by build-rpm.sh and copied in.
@@ -35,7 +36,7 @@ Name:           $PKG
 Version:        $VERSION
 Release:        1
 Summary:        Burmese phonetic input method for IBus
-License:        Apache-2.0
+License:        Apache-2.0 AND MIT
 URL:            https://github.com/farout101/bime-reimagine
 Requires:       ibus >= 1.5.0
 Requires:       python3 >= 3.8
@@ -61,6 +62,7 @@ cp -a $STAGE/. %{buildroot}/
 /usr/share/ibus/component/burmese-phonetic.xml
 /usr/share/ibus-burmese/
 %license /usr/share/licenses/%{name}/LICENSE
+%license /usr/share/licenses/%{name}/THIRD_PARTY_NOTICES.txt
 
 %post
 echo "Burmese (Phonetic) installed. Run 'ibus restart' (or log out and in),"

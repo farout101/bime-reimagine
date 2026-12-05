@@ -5,7 +5,7 @@
 //! [`Session::candidates`]. Every input behaviour lives here, so it is the same
 //! on every platform.
 
-use crate::engine::{Candidate, Engine};
+use crate::engine::{Candidate, Engine, Source};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Key {
@@ -111,6 +111,9 @@ pub struct Session {
     selected: usize,
     english: bool,
     purpose: Purpose,
+    /// The word just committed, used to rank the next one. Dropped when
+    /// anything else is typed in between or the session is reset.
+    context: Option<String>,
 }
 
 impl Session {
@@ -177,6 +180,11 @@ impl Session {
     }
 
     pub fn reset(&mut self) {
+        self.clear_composition();
+        self.context = None;
+    }
+
+    fn clear_composition(&mut self) {
         self.buffer.clear();
         self.candidates.clear();
         self.selected = 0;
@@ -222,6 +230,10 @@ impl Session {
             return KeyResult::pass();
         }
         if !self.is_composing() {
+            if !matches!(key, Key::Char(c) if c.is_ascii_alphabetic()) {
+                // Space, punctuation, Enter…: the next word is not a continuation.
+                self.context = None;
+            }
             return match key {
                 Key::Char(c) if c.is_ascii_alphabetic() => {
                     self.buffer.push(c.to_ascii_lowercase());
@@ -254,6 +266,7 @@ impl Session {
             Key::Char(c) => {
                 // Any other character ends the composition first.
                 let mut text = self.commit_selected(engine);
+                self.context = None;
                 match self.direct(c) {
                     Some(d) => {
                         text.push_str(&d);
@@ -322,7 +335,11 @@ impl Session {
     }
 
     fn refresh(&mut self, engine: &Engine) {
-        self.candidates = engine.convert(&self.buffer, self.config.max_candidates);
+        self.candidates = engine.convert_after(
+            self.context.as_deref(),
+            &self.buffer,
+            self.config.max_candidates,
+        );
         self.selected = 0;
     }
 
@@ -334,16 +351,21 @@ impl Session {
     }
 
     fn commit_selected(&mut self, engine: &mut Engine) -> String {
-        let text = match self.candidates.get(self.selected) {
+        let (text, context) = match self.candidates.get(self.selected) {
             Some(c) => {
                 if self.purpose == Purpose::Normal && self.config.learn {
                     engine.learn(&self.buffer, c);
                 }
-                c.text.clone()
+                let last = c
+                    .segments
+                    .last()
+                    .filter(|s| matches!(s.source, Source::Dictionary | Source::Prediction));
+                (c.text.clone(), last.map(|s| s.text.clone()))
             }
-            None => self.buffer.clone(),
+            None => (self.buffer.clone(), None),
         };
-        self.reset();
+        self.clear_composition();
+        self.context = context;
         text
     }
 
@@ -494,5 +516,26 @@ mod tests {
         s.reset();
         assert!(!s.would_handle(Key::DeleteCandidate));
         assert!(!s.process_key(&mut e, Key::DeleteCandidate).handled);
+    }
+
+    #[test]
+    fn the_word_just_committed_ranks_the_next() {
+        let mut e = Engine::new();
+        let mut s = Session::default();
+        type_str(&mut s, &mut e, "pyi");
+        let alone = s.candidates()[0].text.clone();
+        s.reset();
+        type_str(&mut s, &mut e, "myanmar");
+        s.process_key(&mut e, Key::Enter);
+        type_str(&mut s, &mut e, "pyi");
+        assert_eq!(s.candidates()[0].text, "ပြည်", "after မြန်မာ");
+        assert_ne!(alone, "ပြည်", "without context something else wins");
+        // A space in between ends the context.
+        s.process_key(&mut e, Key::Escape);
+        type_str(&mut s, &mut e, "myanmar");
+        s.process_key(&mut e, Key::Enter);
+        s.process_key(&mut e, Key::Space);
+        type_str(&mut s, &mut e, "pyi");
+        assert_eq!(s.candidates()[0].text, alone);
     }
 }

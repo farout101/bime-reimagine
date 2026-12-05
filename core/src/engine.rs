@@ -12,8 +12,10 @@
 //!   the next time that input is typed, like a Japanese IME.
 
 use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
 
-use crate::dict::Dictionary;
+use crate::bigram::Bigrams;
+use crate::dict::{Dictionary, Tones};
 use crate::phonology::{spellings, SylKey, CHECKED, HIGH};
 use crate::syllable::{self, is_separator, RSyl};
 
@@ -35,6 +37,8 @@ const TONE_PREF_STEP: f32 = 0.5;
 const TONE_PREF_STEP_STRONG: f32 = 6.0;
 /// Reading memory size kept on disk (most recent first).
 const MAX_READINGS: usize = 5000;
+/// Cost removed per nat of word-pair association (see `bigram.rs`).
+const BIGRAM_WEIGHT: f32 = 0.7;
 const MAX_WORD_SYLLABLES: usize = 12;
 const COMPLETION_SCAN: usize = 400;
 const COMPLETIONS_PER_PREFIX: usize = 4;
@@ -94,6 +98,8 @@ struct Path {
     cost: f32,
     text: String,
     segments: Vec<Segment>,
+    /// Dictionary word that ends the path (or the context word), for pair scores.
+    last: Option<u32>,
 }
 
 struct Reading {
@@ -103,6 +109,7 @@ struct Reading {
 
 pub struct Engine {
     dict: Dictionary,
+    bigrams: Arc<Bigrams>,
     user: HashMap<String, u32>,
     /// Normalised input → last candidate chosen for it.
     readings: HashMap<String, Reading>,
@@ -121,12 +128,18 @@ impl Default for Engine {
 impl Engine {
     /// Engine with the built-in dictionary.
     pub fn new() -> Self {
-        Self::with_dictionary(Dictionary::builtin())
+        let dict = Dictionary::builtin();
+        Engine {
+            bigrams: Bigrams::builtin(&dict),
+            ..Self::with_dictionary(dict)
+        }
     }
 
+    /// Engine over `dict`, without word-pair statistics.
     pub fn with_dictionary(dict: Dictionary) -> Self {
         Engine {
             dict,
+            bigrams: Arc::default(),
             user: HashMap::new(),
             readings: HashMap::new(),
             learned: HashSet::new(),
@@ -249,6 +262,12 @@ impl Engine {
 
     /// Convert romanized `input` into up to `limit` Burmese candidates, best first.
     pub fn convert(&self, input: &str, limit: usize) -> Vec<Candidate> {
+        self.convert_after(None, input, limit)
+    }
+
+    /// Like [`Engine::convert`], with `prev` (the word just before the
+    /// input, e.g. the last one committed) used to rank what usually follows it.
+    pub fn convert_after(&self, prev: Option<&str>, input: &str, limit: usize) -> Vec<Candidate> {
         let chars: Vec<char> = input.chars().flat_map(char::to_lowercase).collect();
         let n = chars.len();
         if n == 0 || limit == 0 {
@@ -262,6 +281,7 @@ impl Engine {
             cost: 0.0,
             text: String::new(),
             segments: Vec::new(),
+            last: prev.and_then(|w| self.dict.lookup(w)),
         });
         for pos in 0..n {
             if beams[pos].is_empty() {
@@ -274,6 +294,13 @@ impl Engine {
                     let mut next = path.clone();
                     next.cost += e.cost;
                     if !e.text.is_empty() {
+                        next.last = match e.source {
+                            Source::Dictionary | Source::Prediction => self.dict.lookup(&e.text),
+                            Source::Spelled | Source::Raw => None,
+                        };
+                        if let (Some(a), Some(b)) = (path.last, next.last) {
+                            next.cost -= BIGRAM_WEIGHT * self.bigrams.score(a, b);
+                        }
                         next.text.push_str(&e.text);
                         next.segments.push(Segment {
                             text: e.text.clone(),
@@ -409,7 +436,7 @@ impl Engine {
                 let p = penalty + s.penalty;
                 if let Some(entries) = self.dict.get(&walk.key) {
                     for e in entries {
-                        if let Some(tc) = walk.tone_cost(&e.tones) {
+                        if let Some(tc) = walk.tone_cost(e.tones) {
                             out.push(Edge {
                                 end: s.end,
                                 text: self.dict.word(e.word).text.clone(),
@@ -450,7 +477,7 @@ impl Engine {
         for (k, entries) in self.dict.completions(&walk.key, next, COMPLETION_SCAN) {
             let extra = (k.len() - walk.key.len()) as f32;
             for e in entries {
-                let Some(tc) = walk.tone_cost(&e.tones) else {
+                let Some(tc) = walk.tone_cost(e.tones) else {
                     continue;
                 };
                 let cost = self.word_cost(e.word)
@@ -502,9 +529,10 @@ impl Walk {
     /// little more the further the word's tone is down the spelling's
     /// preference, and a lot more when the spelling itself marks the tone
     /// ("htarr" is ထား, hardly ever ထ).
-    fn tone_cost(&self, word: &[u8]) -> Option<f32> {
+    fn tone_cost(&self, word: Tones) -> Option<f32> {
         let mut cost = 0.0;
-        for ((typed, prefs), &w) in self.tones.iter().zip(&self.prefs).zip(word) {
+        for (i, (typed, prefs)) in self.tones.iter().zip(&self.prefs).enumerate() {
+            let w = word.get(i);
             match typed {
                 Some(t) if *t != w && w != CHECKED => return None,
                 Some(_) => {}

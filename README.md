@@ -48,7 +48,8 @@ core/            burmese-ime-core: the engine, pure Rust, no dependencies
   engine.rs        beam search: dictionary words, prediction, spelled fallback, learning
   session.rs       keystroke state machine every frontend drives
   settings.rs      the settings file shared by all frontends
-  data/base.tsv    dictionary: plain Burmese words + frequencies
+  bigram.rs        word-pair scores for phrases and the next word
+  data/            corpus words + word pairs (from myWord), curated base.tsv
 cli/             bime: terminal frontend for testing
 wasm/ + web/     WebAssembly build and a single-file web editor
 ffi/             C ABI (libburmese_ime.so + burmese_ime.h) for non-Rust frontends
@@ -84,4 +85,7 @@ Platform status and roadmap: [`docs/PLATFORM_PLAN.md`](docs/PLATFORM_PLAN.md).
 
 ## License
 
-Apache License 2.0, see [`LICENSE`](LICENSE).
+Apache License 2.0, see [`LICENSE`](LICENSE). The dictionary is built from the
+[myWord](https://github.com/ye-kyaw-thu/myWord) word lists by Ye Kyaw Thu (MIT),
+see [`THIRD_PARTY_NOTICES.txt`](THIRD_PARTY_NOTICES.txt) and
+[`core/data/README.md`](core/data/README.md).

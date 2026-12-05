@@ -157,13 +157,32 @@ pub fn is_unicode_burmese(s: &str) -> bool {
 
 /// Canonicalise Burmese text so stacked consonants read as final + onset.
 pub fn normalize_burmese(s: &str) -> String {
-    s.replace("\u{1004}\u{103A}\u{1039}", "\u{1004}\u{103A}") // kinzi
+    let chars: Vec<char> = s
+        .replace("\u{1004}\u{103A}\u{1039}", "\u{1004}\u{103A}") // kinzi
         .replace("\u{103A}\u{1037}", "\u{1037}\u{103A}") // dot-below before asat
+        .replace("\u{1025}\u{102E}", "\u{1026}") // ဥ + ီ = ဦ
         .replace('ဿ', "သ်သ")
         .chars()
         .map(|c| if c == '\u{1039}' { '\u{103A}' } else { c }) // virama stacking
-        .filter(|c| !c.is_whitespace() && *c != '\u{200B}')
-        .collect()
+        .filter(|c| !c.is_whitespace() && *c != '\u{200B}' && *c != '\u{200C}')
+        .collect();
+    let is_consonant = |c: char| ('\u{1000}'..='\u{1021}').contains(&c);
+    // A vowel sign or medial straight after a final (ကျွန်ုပ်, ယောက်ျား) belongs
+    // to a new syllable that reuses the final consonant as its onset.
+    let attaches =
+        |c: char| ('\u{102B}'..='\u{1032}').contains(&c) || ('\u{103B}'..='\u{103E}').contains(&c);
+    let mut out = String::with_capacity(s.len() + 4);
+    for (i, &c) in chars.iter().enumerate() {
+        out.push(c);
+        if c == '\u{103A}'
+            && i > 0
+            && is_consonant(chars[i - 1])
+            && chars.get(i + 1).is_some_and(|&n| attaches(n))
+        {
+            out.push(chars[i - 1]);
+        }
+    }
+    out
 }
 
 /// Split a Burmese word into syllables and give each one's possible phonetic readings.
@@ -222,6 +241,34 @@ mod tests {
         assert_eq!(syllabify("မင်္ဂလာပါ").unwrap().len(), 4);
         assert_eq!(syllabify("မန္တလေး").unwrap().len(), 3);
         assert_eq!(syllabify("ကျွန်တော်").unwrap().len(), 2);
+    }
+
+    #[test]
+    fn syllabifies_pali_finals_and_variants() {
+        for (word, n) in [
+            ("ကိစ္စ", 2),
+            ("ဗုဒ္ဓ", 2),
+            ("ဒုက္ခ", 2),
+            ("ခေတ်", 1),
+            ("ဓာတ်ပုံ", 2),
+            ("ဉာဏ်", 1),
+            ("ဘဏ်", 1),
+            ("သူ့", 1),
+            ("ငါ့", 1),
+            ("ကိုယ်", 1),
+            ("ကိုယ့်", 1),
+            ("မယ့်", 1),
+            ("ငြိမ်းချမ်း", 2),
+            ("ကျွန်ုပ်", 2),
+            ("ယောက်ျား", 2),
+            ("ပြဿနာ", 3),
+            ("အန္တရာယ်", 3),
+            ("ဥက္ကဋ္ဌ", 3),
+            ("လှူဒါန်း", 2),
+            ("ဂြိုဟ်", 1),
+        ] {
+            assert_eq!(syllabify(word).map(|s| s.len()), Some(n), "{word}");
+        }
     }
 
     #[test]

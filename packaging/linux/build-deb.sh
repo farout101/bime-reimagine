@@ -33,6 +33,13 @@ Copyright: Burmese IME contributors
 License: Apache-2.0
  On Debian systems, the full text of the Apache License 2.0 can be found
  in /usr/share/common-licenses/Apache-2.0.
+
+Files: core/data/corpus.tsv core/data/bigrams.tsv
+Copyright: 2021 Ye Kyaw Thu
+Comment: Word and word-pair lists derived from myWord
+ (https://github.com/ye-kyaw-thu/myWord), built into libburmese_ime.so.
+License: MIT
+$(sed -n '/^MIT License/,$p' THIRD_PARTY_NOTICES.txt | tail -n +2 | sed 's/^$/./; s/^/ /')
 COPYRIGHT
 
 INSTALLED_KB=$(du -sk "$STAGE/usr" | cut -f1)

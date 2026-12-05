@@ -29,4 +29,6 @@ Learned words are stored in %APPDATA%\BurmeseIME\user.tsv, settings in
 %APPDATA%\BurmeseIME\settings.toml. Everything stays on your computer.
 
 Project: https://github.com/farout101/bime-reimagine
-License: Apache License 2.0 (see LICENSE.txt in this folder)
+License: Apache License 2.0 (see LICENSE.txt in this folder). The dictionary
+is built from the myWord word lists by Ye Kyaw Thu (MIT License), see
+THIRD_PARTY_NOTICES.txt.

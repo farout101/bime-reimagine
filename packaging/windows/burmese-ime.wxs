@@ -48,6 +48,7 @@
             <File Id="IconFile" Name="burmese.ico" Source="burmese.ico" KeyPath="yes" />
             <File Id="Readme" Name="README.txt" Source="README.txt" />
             <File Id="License" Name="LICENSE.txt" Source="LICENSE.txt" />
+            <File Id="Notices" Name="THIRD_PARTY_NOTICES.txt" Source="THIRD_PARTY_NOTICES.txt" />
           </Component>
         </Directory>
       </Directory>

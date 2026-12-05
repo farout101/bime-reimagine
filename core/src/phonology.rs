@@ -34,8 +34,8 @@ pub static ONSETS: &[(&str, &[&str])] = &[
     ("ng", &["င"]),
     ("s", &["စ"]),
     ("hs", &["ဆ"]),
-    ("z", &["ဇ", "ဈ"]),
-    ("ny", &["ည", "ဉ"]),
+    ("z", &["ဇ", "ဈ", "စျ"]),
+    ("ny", &["ည", "ဉ", "ငြ"]),
     ("t", &["တ", "ဋ"]),
     ("ht", &["ထ", "ဌ"]),
     ("d", &["ဒ", "ဍ", "ဓ", "ဎ"]),
@@ -44,7 +44,7 @@ pub static ONSETS: &[(&str, &[&str])] = &[
     ("hp", &["ဖ"]),
     ("b", &["ဘ", "ဗ"]),
     ("m", &["မ"]),
-    ("y", &["ရ", "ယ"]),
+    ("y", &["ရ", "ယ", "ယျ"]),
     ("l", &["လ", "ဠ"]),
     ("w", &["ဝ"]),
     ("th", &["သ"]),
@@ -103,6 +103,88 @@ pub static RHYMES: &[(&str, bool, [&[&str]; 3])] = &[
     ("aik", true, [&["ိုက်"], &[], &[]]),
     ("auk", true, [&["ောက်"], &[], &[]]),
 ];
+
+/// Stop-final consonant classes (any of them closes a syllable the same way).
+const T_FINALS: &[&str] = &[
+    "တ", "ထ", "ဒ", "ဓ", "ဋ", "ဌ", "ဍ", "ဎ", "ပ", "ဖ", "ဗ", "ဘ", "သ",
+];
+const K_FINALS: &[&str] = &["က", "ခ", "ဂ", "ဃ"];
+const C_FINALS: &[&str] = &["စ", "ဆ", "ဇ", "ဈ"];
+const N_FINALS: &[&str] = &["န", "ဏ", "မ"];
+
+/// Spellings read but never written (Pali/loan finals, variant creaky marks):
+/// `(rhyme id, tone, spelling after the onset)`. Output uses `RHYMES` only.
+/// Final consonants and, per preceding vowel sign, the rhyme they make.
+type StopClass = (
+    &'static [&'static str],
+    &'static [(&'static str, &'static str)],
+);
+
+fn extra_rhymes() -> Vec<(&'static str, u8, String)> {
+    let mut v: Vec<(&'static str, u8, String)> = Vec::new();
+    let stops: [StopClass; 3] = [
+        (
+            T_FINALS,
+            &[
+                ("", "at"),
+                ("ာ", "at"),
+                ("ိ", "eik"),
+                ("ု", "oat"),
+                ("ေ", "it"),
+                ("ို", "aik"),
+            ],
+        ),
+        (
+            K_FINALS,
+            &[
+                ("", "et"),
+                ("ိ", "eik"),
+                ("ု", "oat"),
+                ("ို", "aik"),
+                ("ော", "auk"),
+            ],
+        ),
+        (C_FINALS, &[("", "it"), ("ိ", "eik")]),
+    ];
+    for (finals, vowels) in stops {
+        for f in finals {
+            for (vowel, rhyme) in vowels {
+                v.push((rhyme, CHECKED, format!("{vowel}{f}\u{103A}")));
+            }
+        }
+    }
+    for f in N_FINALS {
+        for (vowel, rhyme) in [
+            ("", "an"),
+            ("ာ", "an"),
+            ("ိ", "ein"),
+            ("ု", "oun"),
+            ("ို", "aing"),
+        ] {
+            v.push((rhyme, CREAKY, format!("{vowel}{f}\u{1037}\u{103A}")));
+            v.push((rhyme, LOW, format!("{vowel}{f}\u{103A}")));
+            v.push((rhyme, HIGH, format!("{vowel}{f}\u{103A}\u{1038}")));
+        }
+    }
+    for (rhyme, tone, s) in [
+        ("a", CREAKY, "ာ့"),
+        ("i", CREAKY, "ီ့"),
+        ("u", CREAKY, "ူ့"),
+        ("u", CREAKY, "ု့"),
+        ("aw", CREAKY, "ော့်"),
+        ("in", CREAKY, "ိင့်"),
+        ("ein", LOW, "ိင်"),
+        ("ein", HIGH, "ိင်း"),
+        ("e", CREAKY, "ယ့်"),
+        ("e", LOW, "ာယ်"),
+        ("o", LOW, "ိုယ်"),
+        ("o", CREAKY, "ိုယ့်"),
+        ("o", LOW, "ိုဟ်"),
+    ] {
+        v.push((rhyme, tone, s.to_string()));
+    }
+    v
+}
 
 /// Romanized onsets: `(roman, onset id, penalty)`. Penalised rows are "fuzzy"
 /// readings (voicing / aspiration confusions common in casual romanization).
@@ -395,11 +477,17 @@ impl Tables {
         let vowel_onset = onset_index("");
         let w_onset = onset_index("w");
         let hw_onset = onset_index("hw");
+        let extra = extra_rhymes();
         let mut reverse: HashMap<String, Vec<(SylKey, u8)>> = HashMap::new();
         let mut insert = |s: String, key: SylKey, tone: u8| {
-            let v = reverse.entry(s).or_default();
-            if !v.contains(&(key, tone)) {
-                v.push((key, tone));
+            // Real text mixes the round and tall aa (ဓါတ်, ဖေါ်): read both.
+            let mut forms = vec![s.replace('ါ', "ာ"), s.replace('ာ', "ါ")];
+            forms.dedup();
+            for f in forms {
+                let v = reverse.entry(f).or_default();
+                if !v.contains(&(key, tone)) {
+                    v.push((key, tone));
+                }
             }
         };
 
@@ -411,6 +499,11 @@ impl Tables {
                 }
                 for os in onset_spellings.iter() {
                     let onset = spell_onset(os, w);
+                    for (ri, tone, f) in &extra {
+                        let key = make_key(oi, w, rhyme_index(ri));
+                        insert(format!("{onset}{f}"), key, *tone);
+                        insert(join(&onset, f), key, *tone);
+                    }
                     for (ri, (_, checked, forms)) in RHYMES.iter().enumerate() {
                         let key = make_key(oi, w, ri as u8);
                         let tones: &[u8] = if *checked { STOP } else { CLH };
@@ -438,6 +531,13 @@ impl Tables {
             ("ဧ", "ay", LOW),
             ("ဩ", "aw", HIGH),
             ("ဪ", "aw", LOW),
+            ("ဥက်", "oat", CHECKED),
+            ("ဥစ်", "oat", CHECKED),
+            ("ဧည့်", "ay", CREAKY),
+            ("ဧည်", "ay", LOW),
+            ("ဥတ်", "oat", CHECKED),
+            ("ဥဒ်", "oat", CHECKED),
+            ("ဥပ်", "oat", CHECKED),
         ] {
             insert(s.to_string(), make_key(v, false, rhyme_index(rhyme)), tone);
         }

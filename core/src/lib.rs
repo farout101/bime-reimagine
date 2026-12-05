@@ -12,10 +12,12 @@
 //! * [`phonology`]: syllable tables shared by both conversion directions
 //! * [`syllable`]: parsing romanized input and Burmese text into syllables
 //! * [`dict`]: dictionary indexed by phonetic keys
+//! * [`bigram`]: word-pair statistics for phrase and next-word ranking
 //! * [`engine`]: lattice + beam search conversion, prediction, learning
 //! * [`session`]: the keystroke-level IME state machine that frontends drive
 //! * [`settings`]: the user settings file shared by all frontends
 
+pub mod bigram;
 pub mod dict;
 pub mod engine;
 pub mod phonology;

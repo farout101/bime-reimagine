@@ -28,6 +28,7 @@ cp target/x86_64-pc-windows-gnu/release/bime-settings.exe "$STAGE/"
 x86_64-w64-mingw32-strip "$STAGE/bime-settings.exe"
 cp packaging/windows/burmese.ico packaging/windows/README.txt packaging/windows/burmese-ime.wxs "$STAGE/"
 cp LICENSE "$STAGE/LICENSE.txt"
+cp THIRD_PARTY_NOTICES.txt "$STAGE/"
 
 sign() {
     [ -n "${WINDOWS_SIGN_PFX:-}" ] || return 0
