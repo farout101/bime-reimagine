@@ -86,6 +86,8 @@ pub struct Config {
     pub burmese_punctuation: bool,
     /// When not composing, 0-9 → ၀-၉
     pub burmese_digits: bool,
+    /// Learn from committed candidates.
+    pub learn: bool,
 }
 
 impl Default for Config {
@@ -96,6 +98,7 @@ impl Default for Config {
             space_commits: false,
             burmese_punctuation: true,
             burmese_digits: false,
+            learn: true,
         }
     }
 }
@@ -333,7 +336,7 @@ impl Session {
     fn commit_selected(&mut self, engine: &mut Engine) -> String {
         let text = match self.candidates.get(self.selected) {
             Some(c) => {
-                if self.purpose == Purpose::Normal {
+                if self.purpose == Purpose::Normal && self.config.learn {
                     engine.learn(&self.buffer, c);
                 }
                 c.text.clone()

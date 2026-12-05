@@ -12,7 +12,7 @@ use std::fs;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::PathBuf;
 
-use burmese_ime_core::{Engine, Key, Purpose, Session};
+use burmese_ime_core::{Engine, Key, Purpose, Session, Settings, ToggleKey};
 
 pub const BIME_KEY_CHAR: u32 = 0;
 pub const BIME_KEY_SPACE: u32 = 1;
@@ -233,6 +233,40 @@ pub unsafe extern "C" fn bime_session_reset(s: *mut BimeSession) {
         s.session.reset();
         s.commit = None;
     }
+}
+
+/// Result bits of `bime_session_apply_settings`: the parts the frontend draws itself.
+pub const BIME_SETTINGS_TOGGLE_SHIFT: u32 = 1;
+pub const BIME_SETTINGS_TOGGLE_CTRL: u32 = 2;
+pub const BIME_SETTINGS_HORIZONTAL: u32 = 4;
+
+/// Load the settings file at `path` (NULL: the default location) and apply it
+/// to the session. A missing file means defaults. Returns `BIME_SETTINGS_*`
+/// bits for the toggle key and candidate list layout; the page size is then
+/// available from `bime_session_page_size`.
+///
+/// # Safety
+/// `s` must be a live session; `path` NULL or a valid NUL-terminated string.
+#[no_mangle]
+pub unsafe extern "C" fn bime_session_apply_settings(
+    s: *mut BimeSession,
+    path: *const c_char,
+) -> u32 {
+    let path = path_arg(path).or_else(Settings::default_path);
+    let Some(s) = s.as_mut() else { return 0 };
+    guard(0, || {
+        let settings = path.map(|p| Settings::load(&p)).unwrap_or_default();
+        s.session.config = settings.config();
+        let mut bits = match settings.toggle_key {
+            ToggleKey::Shift => BIME_SETTINGS_TOGGLE_SHIFT,
+            ToggleKey::Ctrl => BIME_SETTINGS_TOGGLE_CTRL,
+            ToggleKey::None => 0,
+        };
+        if settings.horizontal {
+            bits |= BIME_SETTINGS_HORIZONTAL;
+        }
+        bits
+    })
 }
 
 /// What kind of field has focus: 0 normal, 1 private (convert, learn nothing),

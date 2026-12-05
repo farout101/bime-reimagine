@@ -1,6 +1,6 @@
 //! Translate Windows virtual keys into engine keys.
 
-use burmese_ime_core::Key;
+use burmese_ime_core::{Key, ToggleKey};
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     GetKeyState, GetKeyboardState, ToUnicode, VIRTUAL_KEY, VK_BACK, VK_CAPITAL, VK_CONTROL,
     VK_DELETE, VK_DOWN, VK_ESCAPE, VK_LCONTROL, VK_LMENU, VK_LSHIFT, VK_LWIN, VK_MENU, VK_NEXT,
@@ -11,8 +11,9 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
 pub enum Translated {
     /// A key the engine understands.
     Key(Key),
-    /// Shift on its own (a lone tap toggles Burmese/English).
-    Shift,
+    /// Shift or Ctrl on its own (a lone tap of the chosen one toggles
+    /// Burmese/English).
+    Modifier(ToggleKey),
     /// Anything else (modifiers, navigation, shortcuts, function keys):
     /// never eaten, the app handles it.
     Pass,
@@ -26,19 +27,14 @@ fn down(vk: VIRTUAL_KEY) -> bool {
 pub fn translate(vk: u32, lparam: isize) -> Translated {
     let vk = VIRTUAL_KEY(vk as u16);
     if matches!(vk, VK_SHIFT | VK_LSHIFT | VK_RSHIFT) {
-        return Translated::Shift;
+        return Translated::Modifier(ToggleKey::Shift);
+    }
+    if matches!(vk, VK_CONTROL | VK_LCONTROL | VK_RCONTROL) {
+        return Translated::Modifier(ToggleKey::Ctrl);
     }
     if matches!(
         vk,
-        VK_CONTROL
-            | VK_LCONTROL
-            | VK_RCONTROL
-            | VK_MENU
-            | VK_LMENU
-            | VK_RMENU
-            | VK_LWIN
-            | VK_RWIN
-            | VK_CAPITAL
+        VK_MENU | VK_LMENU | VK_RMENU | VK_LWIN | VK_RWIN | VK_CAPITAL
     ) {
         return Translated::Pass;
     }

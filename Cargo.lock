@@ -28,6 +28,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "burmese-ime-settings"
+version = "0.1.0"
+dependencies = [
+ "burmese-ime-core",
+ "windows",
+]
+
+[[package]]
 name = "burmese-ime-tsf"
 version = "0.1.0"
 dependencies = [

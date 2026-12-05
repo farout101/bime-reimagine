@@ -22,6 +22,8 @@ Rule: **frontends contain no input logic.** They translate OS key events into
 - Underlined preedit, lookup table, Shift-tap toggle, Ctrl/Alt/Super pass through.
 - Field purpose from IBus `set_content_type`: password/PIN fields get no IME,
   `INPUT_HINT_PRIVATE` fields convert but never learn.
+- Settings window `ibus-setup-burmese` (GTK 4 + libadwaita), opened from the
+  engine's Preferences in GNOME; the engine re-reads `settings.toml` on focus.
 - Registered by `/usr/share/ibus/component/burmese-phonetic.xml`
   (GNOME shows it as "Burmese (Phonetic)").
 - Packages: `.deb` (`packaging/linux/build-deb.sh`), `.rpm` (`build-rpm.sh`).
@@ -38,10 +40,15 @@ position on Wayland.
 - Registered under LANGID 0x0455 as "Burmese (Phonetic)". x64 + x86 DLLs.
 - Field purpose (`purpose.rs`): keyboard-disabled / empty-context compartments
   and password/PIN input scopes → no IME; `IS_PRIVATE` → convert, never learn.
+- `platforms/windows-settings`: Win32 settings app (Start menu shortcut, and the
+  text service's `ITfFnConfigure` opens it from Windows' keyboard options); the
+  DLL re-reads `settings.toml` before each new word. Candidate window honours
+  text size, light/dark/system colours and horizontal layout.
 - Built on Linux with MinGW; `.msi` with wixl; the DLL's `MsiRegister` export
   does registration (`packaging/windows/`).
 
-Open: test matrix (Notepad, Word, Chrome, Edge, Firefox, Terminal, a Store app,
+Open: confirm the keyboard's Options/Properties entry (`ITfFnConfigure`, starts
+the settings app) shows up in Windows 10 and 11 language settings; test matrix (Notepad, Word, Chrome, Edge, Firefox, Terminal, a Store app,
 Windows 10 and 11); mouse clicks in the candidate window; display-attribute
 underline; language-bar mode button; confirm password/private detection in
 Edge, Chrome and Win32 password boxes; ARM64; read ACLs for sandboxed apps; code signing (SignPath / Certum).
@@ -60,4 +67,3 @@ Edge, Chrome and Win32 password boxes; ARM64; read ACLs for sandboxed apps; code
 3. Segment editing: adjust word boundaries and choose per word.
 4. Learned-word management: user dictionary editor, import/export
    (Ctrl+Delete to forget a candidate is done).
-5. Settings UI per platform.

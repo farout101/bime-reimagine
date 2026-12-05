@@ -4,20 +4,21 @@ use std::cell::RefCell;
 use std::mem::ManuallyDrop;
 use std::rc::Rc;
 
-use burmese_ime_core::{Key, Purpose, Session};
+use burmese_ime_core::{Key, Purpose, Session, ToggleKey};
 use windows::core::GUID;
 use windows::core::{implement, Interface, Ref, Result, BOOL};
-use windows::Win32::Foundation::{LPARAM, RECT, WPARAM};
+use windows::Win32::Foundation::{HWND, LPARAM, RECT, WPARAM};
 use windows::Win32::UI::TextServices::{
     ITfComposition, ITfCompositionSink, ITfCompositionSink_Impl, ITfContext, ITfContextComposition,
-    ITfEditSession, ITfEditSession_Impl, ITfInsertAtSelection, ITfKeyEventSink,
-    ITfKeyEventSink_Impl, ITfKeystrokeMgr, ITfRange, ITfTextInputProcessorEx,
-    ITfTextInputProcessorEx_Impl, ITfTextInputProcessor_Impl, ITfThreadMgr, TF_AE_NONE,
-    TF_ANCHOR_END, TF_ES_READWRITE, TF_ES_SYNC, TF_IAS_QUERYONLY, TF_SELECTION, TF_SELECTIONSTYLE,
+    ITfEditSession, ITfEditSession_Impl, ITfFnConfigure, ITfFnConfigure_Impl, ITfFunction_Impl,
+    ITfInsertAtSelection, ITfKeyEventSink, ITfKeyEventSink_Impl, ITfKeystrokeMgr, ITfRange,
+    ITfTextInputProcessorEx, ITfTextInputProcessorEx_Impl, ITfTextInputProcessor_Impl,
+    ITfThreadMgr, TF_AE_NONE, TF_ANCHOR_END, TF_ES_READWRITE, TF_ES_SYNC, TF_IAS_QUERYONLY,
+    TF_SELECTION, TF_SELECTIONSTYLE,
 };
 use windows_core::IUnknownImpl;
 
-use crate::candidates::{CandidateWindow, View};
+use crate::candidates::{CandidateWindow, Style, View};
 use crate::keys::{translate, Translated};
 use crate::Sta;
 
@@ -27,11 +28,19 @@ struct State {
     client_id: u32,
     composition: Option<ITfComposition>,
     session: Session,
-    shift_alone: bool,
+    tap_alone: bool,
+    /// The key whose lone tap switches Burmese/English (from settings).
+    toggle: Option<ToggleKey>,
+    style: Style,
     window: Option<CandidateWindow>,
 }
 
-#[implement(ITfTextInputProcessorEx, ITfKeyEventSink, ITfCompositionSink)]
+#[implement(
+    ITfTextInputProcessorEx,
+    ITfKeyEventSink,
+    ITfCompositionSink,
+    ITfFnConfigure
+)]
 pub struct TextService {
     state: Sta<Rc<RefCell<State>>>,
 }
@@ -83,38 +92,49 @@ impl TextService_Impl {
         Ok(())
     }
 
-    /// Re-check what kind of field has focus (password, private, normal)
-    /// before a new word starts. Mid-word the field cannot change.
-    fn refresh_purpose(&self, ctx: &ITfContext) {
+    /// Before a new word starts, re-check what kind of field has focus
+    /// (password, private, normal) and pick up changed settings. Mid-word
+    /// neither can change.
+    fn refresh(&self, ctx: &ITfContext) {
         let (composing, client_id) = {
             let st = self.state.0.borrow();
             (st.session.is_composing(), st.client_id)
         };
-        if !composing {
-            let purpose = crate::purpose::detect(ctx, client_id);
-            self.state.0.borrow_mut().session.set_purpose(purpose);
+        if composing {
+            return;
         }
+        let purpose = crate::purpose::detect(ctx, client_id);
+        let settings = crate::settings();
+        let mut st = self.state.0.borrow_mut();
+        st.session.set_purpose(purpose);
+        st.session.config = settings.config();
+        st.toggle = Some(settings.toggle_key);
+        st.style = Style::from_settings(&settings);
+    }
+
+    fn is_toggle(&self, key: ToggleKey) -> bool {
+        self.state.0.borrow().toggle.unwrap_or(ToggleKey::Shift) == key
     }
 
     /// Decide whether a key-down is ours. Must not change the document.
     fn test_key(&self, ctx: &ITfContext, wparam: WPARAM, lparam: LPARAM) -> bool {
-        self.refresh_purpose(ctx);
+        self.refresh(ctx);
         let mut st = self.state.0.borrow_mut();
         if st.session.purpose() == Purpose::Password {
-            st.shift_alone = false;
+            st.tap_alone = false;
             return false;
         }
         match translate(wparam.0 as u32, lparam.0) {
-            Translated::Shift => {
-                st.shift_alone = true;
+            Translated::Modifier(m) => {
+                st.tap_alone = st.toggle.unwrap_or(ToggleKey::Shift) == m;
                 false
             }
             Translated::Pass => {
-                st.shift_alone = false;
+                st.tap_alone = false;
                 false
             }
             Translated::Key(key) => {
-                st.shift_alone = false;
+                st.tap_alone = false;
                 st.session.would_handle(key)
             }
         }
@@ -124,7 +144,7 @@ impl TextService_Impl {
         let Translated::Key(key) = translate(wparam.0 as u32, lparam.0) else {
             return Ok(false);
         };
-        self.refresh_purpose(ctx);
+        self.refresh(ctx);
         if !self.state.0.borrow().session.would_handle(key) {
             return Ok(false);
         }
@@ -133,8 +153,9 @@ impl TextService_Impl {
         Ok(true)
     }
 
-    /// Lone Shift tap: toggle Burmese/English, committing any word in progress.
-    fn shift_up(&self, ctx: &ITfContext) -> Result<()> {
+    /// Lone tap of the toggle key: switch Burmese/English, committing any
+    /// word in progress.
+    fn toggle_up(&self, ctx: &ITfContext) -> Result<()> {
         let out = self.run_key(Key::ToggleMode);
         self.apply(ctx, out)
     }
@@ -243,7 +264,9 @@ impl TextService_Impl {
         let st = self.state.0.borrow();
         if let Some(window) = &st.window {
             match (view, *anchor.borrow()) {
-                (Some(view), Some(rect)) if !view.items.is_empty() => window.show(view, rect),
+                (Some(view), Some(rect)) if !view.items.is_empty() => {
+                    window.show(view, st.style, rect)
+                }
                 _ => window.hide(),
             }
         }
@@ -321,10 +344,11 @@ impl ITfKeyEventSink_Impl for TextService_Impl {
         wparam: WPARAM,
         lparam: LPARAM,
     ) -> Result<BOOL> {
-        // Eat the Shift release only for a lone tap; OnKeyUp then toggles the mode.
+        // Eat the toggle key's release only for a lone tap; OnKeyUp then
+        // switches the mode.
         let tap = crate::guard(false, || {
-            matches!(translate(wparam.0 as u32, lparam.0), Translated::Shift)
-                && self.state.0.borrow().shift_alone
+            matches!(translate(wparam.0 as u32, lparam.0), Translated::Modifier(m) if self.is_toggle(m))
+                && self.state.0.borrow().tap_alone
         });
         Ok(tap.into())
     }
@@ -332,10 +356,10 @@ impl ITfKeyEventSink_Impl for TextService_Impl {
     fn OnKeyUp(&self, pic: Ref<'_, ITfContext>, wparam: WPARAM, lparam: LPARAM) -> Result<BOOL> {
         let ctx = pic.ok()?;
         crate::guard(Ok(false.into()), || {
-            let tap = matches!(translate(wparam.0 as u32, lparam.0), Translated::Shift)
-                && std::mem::take(&mut self.state.0.borrow_mut().shift_alone);
+            let tap = matches!(translate(wparam.0 as u32, lparam.0), Translated::Modifier(m) if self.is_toggle(m))
+                && std::mem::take(&mut self.state.0.borrow_mut().tap_alone);
             if tap {
-                self.shift_up(ctx)?;
+                self.toggle_up(ctx)?;
             }
             Ok(tap.into())
         })
@@ -343,6 +367,27 @@ impl ITfKeyEventSink_Impl for TextService_Impl {
 
     fn OnPreservedKey(&self, _pic: Ref<'_, ITfContext>, _rguid: *const GUID) -> Result<BOOL> {
         Ok(false.into())
+    }
+}
+
+impl ITfFunction_Impl for TextService_Impl {
+    fn GetDisplayName(&self) -> Result<windows::core::BSTR> {
+        Ok(windows::core::BSTR::from("Burmese (Phonetic) Settings"))
+    }
+}
+
+/// The keyboard's "Options" / "Properties" in Windows' language settings:
+/// start the settings app installed next to this DLL.
+impl ITfFnConfigure_Impl for TextService_Impl {
+    fn Show(&self, _parent: HWND, _langid: u16, _profile: *const GUID) -> Result<()> {
+        crate::guard(Err(windows::Win32::Foundation::E_FAIL.into()), || {
+            let dll = std::path::PathBuf::from(crate::dll::module_path());
+            let exe = dll.with_file_name("bime-settings.exe");
+            std::process::Command::new(exe)
+                .spawn()
+                .map(drop)
+                .map_err(|_| windows::Win32::Foundation::E_FAIL.into())
+        })
     }
 }
 

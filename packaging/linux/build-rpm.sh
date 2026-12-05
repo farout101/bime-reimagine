@@ -19,6 +19,8 @@ install -Dm755 ${CARGO_TARGET_DIR:-target}/release/libburmese_ime.so "$STAGE/usr
 strip --strip-unneeded "$STAGE/usr/lib/ibus-burmese/libburmese_ime.so"
 install -Dm755 platforms/linux-ibus/ibus-engine-burmese "$STAGE/usr/libexec/ibus-engine-burmese"
 sed -i "s/@VERSION@/$VERSION/" "$STAGE/usr/libexec/ibus-engine-burmese"
+install -Dm755 platforms/linux-ibus/ibus-setup-burmese "$STAGE/usr/libexec/ibus-setup-burmese"
+install -Dm644 platforms/linux-ibus/burmese-ime-setup.desktop "$STAGE/usr/share/applications/burmese-ime-setup.desktop"
 install -Dm644 platforms/linux-ibus/burmese-phonetic.xml.in "$STAGE/usr/share/ibus/component/burmese-phonetic.xml"
 sed -i "s/@VERSION@/$VERSION/" "$STAGE/usr/share/ibus/component/burmese-phonetic.xml"
 install -Dm644 platforms/linux-ibus/icon.svg "$STAGE/usr/share/ibus-burmese/icon.svg"
@@ -38,12 +40,15 @@ URL:            https://github.com/farout101/bime-reimagine
 Requires:       ibus >= 1.5.0
 Requires:       python3 >= 3.8
 Requires:       python3-gobject
+# For the settings window only.
+Recommends:     gtk4
+Recommends:     libadwaita >= 1.4
 
 %description
 Type Burmese the way it sounds in Latin letters and get Unicode Burmese,
 like a Japanese romaji IME: mingalarpar -> မင်္ဂလာပါ. Shows an inline
 preedit and a candidate list, learns the words you choose, and toggles
-Burmese/English with a single Shift tap.
+Burmese/English with a single Shift tap. A settings window is included.
 
 %install
 cp -a $STAGE/. %{buildroot}/
@@ -51,6 +56,8 @@ cp -a $STAGE/. %{buildroot}/
 %files
 /usr/lib/ibus-burmese/
 /usr/libexec/ibus-engine-burmese
+/usr/libexec/ibus-setup-burmese
+/usr/share/applications/burmese-ime-setup.desktop
 /usr/share/ibus/component/burmese-phonetic.xml
 /usr/share/ibus-burmese/
 %license /usr/share/licenses/%{name}/LICENSE

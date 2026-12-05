@@ -16,13 +16,17 @@ Typing:
   1-9 or Enter        commit a candidate
   Esc / Backspace     cancel / edit
   Ctrl+Delete         forget the highlighted candidate
-  Tap Shift alone     toggle Burmese / English
+  Tap Shift alone     toggle Burmese / English (key can be changed)
   . (in a word)       creaky tone (nay. -> နေ့)
   : (in a word)       high tone (kar: -> ကား)
   , and . otherwise   ၊ and ။
 
-Learned words are stored in %APPDATA%\BurmeseIME\user.tsv.
-Everything stays on your computer.
+Settings: Start menu > "Burmese (Phonetic) Settings" (Space key, toggle key,
+Burmese digits/punctuation, candidates per page, layout, text size, colours,
+learning). Changes apply from the next word you type.
+
+Learned words are stored in %APPDATA%\BurmeseIME\user.tsv, settings in
+%APPDATA%\BurmeseIME\settings.toml. Everything stays on your computer.
 
 Project: https://github.com/farout101/bime-reimagine
 License: Apache License 2.0 (see LICENSE.txt in this folder)

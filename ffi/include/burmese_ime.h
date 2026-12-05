@@ -58,6 +58,15 @@ uint32_t bime_session_key(BimeEngine *engine, BimeSession *session, uint32_t key
 uint32_t bime_session_select(BimeEngine *engine, BimeSession *session, uint32_t index);
 void bime_session_reset(BimeSession *session);
 void bime_session_set_purpose(BimeSession *session, uint32_t purpose);
+
+/* Settings file (NULL path: ~/.config/burmese-ime/settings.toml or
+   %APPDATA%\BurmeseIME\settings.toml). Returns BIME_SETTINGS_* bits. */
+enum {
+    BIME_SETTINGS_TOGGLE_SHIFT = 1, /* lone Shift tap switches Burmese/English */
+    BIME_SETTINGS_TOGGLE_CTRL = 2,  /* lone Ctrl tap switches Burmese/English */
+    BIME_SETTINGS_HORIZONTAL = 4    /* lay the candidate list out horizontally */
+};
+uint32_t bime_session_apply_settings(BimeSession *session, const char *path /* nullable */);
 void bime_session_configure(BimeSession *session, bool space_commits, bool punctuation, bool digits);
 
 char *bime_session_take_commit(BimeSession *session);

@@ -18,6 +18,8 @@ install -Dm644 target/release/libburmese_ime.so "$STAGE/usr/lib/ibus-burmese/lib
 strip --strip-unneeded "$STAGE/usr/lib/ibus-burmese/libburmese_ime.so"
 install -Dm755 platforms/linux-ibus/ibus-engine-burmese "$STAGE/usr/libexec/ibus-engine-burmese"
 sed -i "s/@VERSION@/$VERSION/" "$STAGE/usr/libexec/ibus-engine-burmese"
+install -Dm755 platforms/linux-ibus/ibus-setup-burmese "$STAGE/usr/libexec/ibus-setup-burmese"
+install -Dm644 platforms/linux-ibus/burmese-ime-setup.desktop "$STAGE/usr/share/applications/burmese-ime-setup.desktop"
 install -Dm644 platforms/linux-ibus/burmese-phonetic.xml.in "$STAGE/usr/share/ibus/component/burmese-phonetic.xml"
 sed -i "s/@VERSION@/$VERSION/" "$STAGE/usr/share/ibus/component/burmese-phonetic.xml"
 install -Dm644 platforms/linux-ibus/icon.svg "$STAGE/usr/share/ibus-burmese/icon.svg"
@@ -43,6 +45,7 @@ Architecture: $ARCH
 Maintainer: farout101 <94994299+farout101@users.noreply.github.com>
 Installed-Size: $INSTALLED_KB
 Depends: ibus (>= 1.5.0), python3 (>= 3.8), python3-gi, gir1.2-ibus-1.0, libc6 (>= $GLIBC_MIN), libgcc-s1
+Recommends: gir1.2-gtk-4.0, gir1.2-adw-1 (>= 1.4)
 Section: utils
 Priority: optional
 Homepage: https://github.com/farout101/bime-reimagine
@@ -50,7 +53,7 @@ Description: Burmese phonetic input method for IBus
  Type Burmese the way it sounds in Latin letters and get Unicode Burmese,
  like a Japanese romaji IME: mingalarpar -> မင်္ဂလာပါ. Shows an inline
  preedit and a candidate list, learns the words you choose, and toggles
- Burmese/English with a single Shift tap.
+ Burmese/English with a single Shift tap. A settings window is included.
 CONTROL
 cat > "$STAGE/DEBIAN/postinst" <<'POSTINST'
 #!/bin/sh

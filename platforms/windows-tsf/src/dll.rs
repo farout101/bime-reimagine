@@ -169,7 +169,7 @@ fn with_com(f: impl FnOnce() -> Result<()>) -> Result<()> {
     result
 }
 
-fn module_path() -> String {
+pub(crate) fn module_path() -> String {
     let mut buf = vec![0u16; 1024];
     let n = unsafe { GetModuleFileNameW(Some(hinstance().into()), &mut buf) } as usize;
     String::from_utf16_lossy(&buf[..n])

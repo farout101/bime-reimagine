@@ -24,7 +24,7 @@ mod service;
 
 use std::sync::Mutex;
 
-use burmese_ime_core::Engine;
+use burmese_ime_core::{Engine, Settings};
 use windows::core::GUID;
 
 /// COM class of the text service.
@@ -56,6 +56,28 @@ pub(crate) fn with_engine<R>(f: impl FnOnce(&mut Engine) -> R) -> R {
         e
     });
     f(engine)
+}
+
+/// The settings file, re-read whenever its modification time changes.
+static SETTINGS: Mutex<Option<(Option<std::time::SystemTime>, Settings)>> = Mutex::new(None);
+
+/// Current settings (`%APPDATA%\BurmeseIME\settings.toml`). Cheap: one file
+/// stat, and a read only after the settings app saved a change.
+pub(crate) fn settings() -> Settings {
+    let path = Settings::default_path();
+    let stamp = path
+        .as_ref()
+        .and_then(|p| std::fs::metadata(p).ok())
+        .and_then(|m| m.modified().ok());
+    let mut cache = SETTINGS.lock().unwrap_or_else(|e| e.into_inner());
+    match &*cache {
+        Some((seen, s)) if *seen == stamp => s.clone(),
+        _ => {
+            let s = path.map(|p| Settings::load(&p)).unwrap_or_default();
+            *cache = Some((stamp, s.clone()));
+            s
+        }
+    }
 }
 
 /// Persist learned words. Fails silently in sandboxed apps that can't write %APPDATA%.

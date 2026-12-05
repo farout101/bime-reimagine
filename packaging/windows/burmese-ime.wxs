@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Windows installer for the Burmese phonetic IME. Built on Linux with wixl
      (packaging/windows/build-msi.sh). Installs the 64-bit and 32-bit TSF DLLs
-     and registers both (COM class + TSF profile under Burmese + keyboard
+     and the settings app (Start menu: "Burmese (Phonetic) Settings"), and
+     registers both DLLs (COM class + TSF profile under Burmese + keyboard
      categories) through their exported MsiRegister custom action. -->
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
   <Product Id="*"
@@ -35,6 +36,14 @@
           <Component Id="Ime32" Guid="5A8B2C17-9F4E-4D3A-8B6C-1E2F3A4B5C6D" Win64="yes">
             <File Id="Dll32" Name="burmese_ime_tsf32.dll" Source="burmese_ime_tsf32.dll" KeyPath="yes" />
           </Component>
+          <Component Id="SettingsApp" Guid="3E6A1F0B-58C2-4A9D-9E7B-2C4D6F8A1B3C" Win64="yes">
+            <File Id="SettingsExe" Name="bime-settings.exe" Source="bime-settings.exe" KeyPath="yes">
+              <Shortcut Id="SettingsShortcut" Directory="ProgramMenuFolder"
+                        Name="Burmese (Phonetic) Settings" WorkingDirectory="INSTALLDIR"
+                        Description="Settings for the Burmese phonetic input method"
+                        Icon="AppIcon" IconIndex="0" />
+            </File>
+          </Component>
           <Component Id="Assets" Guid="7D1E9A42-6C3B-4F8E-A2D5-9B0C1E3F4A5B" Win64="yes">
             <File Id="IconFile" Name="burmese.ico" Source="burmese.ico" KeyPath="yes" />
             <File Id="Readme" Name="README.txt" Source="README.txt" />
@@ -42,11 +51,13 @@
           </Component>
         </Directory>
       </Directory>
+      <Directory Id="ProgramMenuFolder" />
     </Directory>
 
     <Feature Id="Complete" Title="Burmese Phonetic IME" Level="1">
       <ComponentRef Id="Ime64" />
       <ComponentRef Id="Ime32" />
+      <ComponentRef Id="SettingsApp" />
       <ComponentRef Id="Assets" />
     </Feature>
 

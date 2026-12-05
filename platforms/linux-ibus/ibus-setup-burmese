@@ -1,0 +1,165 @@
+#!/usr/bin/python3
+# Settings window for the Burmese phonetic IME (GTK 4 + libadwaita).
+#
+# GNOME opens it from Settings > Keyboard > Input Sources > Burmese (Phonetic)
+# > Preferences (the component file names it as the engine's <setup>).
+# Every change is written to ~/.config/burmese-ime/settings.toml at once; the
+# input method picks it up the next time a text field gets focus.
+#
+# The file format is defined by core/src/settings.rs; this writes the same keys.
+
+import os
+import sys
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gtk  # noqa: E402
+
+CONFIG_HOME = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+SETTINGS = os.path.join(CONFIG_HOME, "burmese-ime", "settings.toml")
+
+DEFAULTS = {
+    "page_size": 9,
+    "orientation": "vertical",
+    "space": "next",
+    "burmese_punctuation": True,
+    "burmese_digits": False,
+    "toggle_key": "shift",
+    "learn": True,
+    "font_size": 14,
+    "theme": "system",
+}
+CHOICES = {
+    "orientation": [("vertical", "Vertical"), ("horizontal", "Horizontal")],
+    "space": [("next", "Next candidate"), ("commit", "Commit the word")],
+    "toggle_key": [("shift", "Shift"), ("ctrl", "Ctrl"), ("none", "None")],
+}
+
+
+def load():
+    values = dict(DEFAULTS)
+    try:
+        with open(SETTINGS, encoding="utf-8") as f:
+            lines = f.read().splitlines()
+    except OSError:
+        return values
+    for line in lines:
+        line = line.split("#", 1)[0].strip()
+        if "=" not in line:
+            continue
+        key, value = (part.strip() for part in line.split("=", 1))
+        value = value.strip('"')
+        if key not in DEFAULTS:
+            continue
+        default = DEFAULTS[key]
+        if isinstance(default, bool):
+            if value in ("true", "false"):
+                values[key] = value == "true"
+        elif isinstance(default, int):
+            if value.isdigit():
+                values[key] = int(value)
+        elif key not in CHOICES or value in dict(CHOICES[key]):
+            values[key] = value
+    return values
+
+
+def save(values):
+    def fmt(v):
+        if isinstance(v, bool):
+            return "true" if v else "false"
+        return str(v) if isinstance(v, int) else f'"{v}"'
+
+    text = "# Burmese Phonetic IME settings (written by the settings window).\n"
+    text += "".join(f"{k} = {fmt(values[k])}\n" for k in DEFAULTS)
+    os.makedirs(os.path.dirname(SETTINGS), exist_ok=True)
+    tmp = SETTINGS + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(text)
+    os.replace(tmp, SETTINGS)
+
+
+class SettingsWindow(Adw.ApplicationWindow):
+    def __init__(self, app):
+        super().__init__(application=app, title="Burmese (Phonetic) Settings")
+        self.set_default_size(560, 640)
+        self.values = load()
+
+        page = Adw.PreferencesPage()
+
+        typing = Adw.PreferencesGroup(title="Typing")
+        typing.add(self.combo("Space key", "What Space does while choosing a word", "space"))
+        typing.add(
+            self.combo(
+                "Switch to English",
+                "Tap this key on its own to switch between Burmese and English",
+                "toggle_key",
+            )
+        )
+        typing.add(self.switch("Burmese punctuation", "Type , and . as ၊ and ။", "burmese_punctuation"))
+        typing.add(self.switch("Burmese digits", "Type 0–9 as ၀–၉", "burmese_digits"))
+        page.add(typing)
+
+        cands = Adw.PreferencesGroup(title="Candidate list")
+        cands.add(self.spin("Candidates per page", "1–9; number keys pick from the page", "page_size", 1, 9))
+        cands.add(self.combo("Layout", None, "orientation"))
+        page.add(cands)
+
+        learning = Adw.PreferencesGroup(
+            title="Learning",
+            description="Learned words stay on this computer. Password fields and "
+            "private windows are never learned from.",
+        )
+        learning.add(
+            self.switch(
+                "Learn from typing",
+                "Put the words you choose first next time",
+                "learn",
+            )
+        )
+        page.add(learning)
+
+        view = Adw.ToolbarView()
+        view.add_top_bar(Adw.HeaderBar())
+        view.set_content(page)
+        self.set_content(view)
+
+    # Each row writes its value as soon as it changes.
+    def changed(self, key, value):
+        if self.values.get(key) != value:
+            self.values[key] = value
+            save(self.values)
+
+    def switch(self, title, subtitle, key):
+        row = Adw.SwitchRow(title=title, subtitle=subtitle or "")
+        row.set_active(self.values[key])
+        row.connect("notify::active", lambda r, _p: self.changed(key, r.get_active()))
+        return row
+
+    def spin(self, title, subtitle, key, lo, hi):
+        row = Adw.SpinRow.new_with_range(lo, hi, 1)
+        row.set_title(title)
+        row.set_subtitle(subtitle or "")
+        row.set_value(max(lo, min(hi, self.values[key])))
+        row.connect("notify::value", lambda r, _p: self.changed(key, int(r.get_value())))
+        return row
+
+    def combo(self, title, subtitle, key):
+        options = CHOICES[key]
+        row = Adw.ComboRow(title=title, subtitle=subtitle or "")
+        row.set_model(Gtk.StringList.new([label for _, label in options]))
+        ids = [value for value, _ in options]
+        row.set_selected(ids.index(self.values[key]) if self.values[key] in ids else 0)
+        row.connect("notify::selected", lambda r, _p: self.changed(key, ids[r.get_selected()]))
+        return row
+
+
+def main():
+    app = Adw.Application(application_id="org.freedesktop.IBus.BurmesePhonetic.Setup")
+    app.connect("activate", lambda a: (a.get_active_window() or SettingsWindow(a)).present())
+    return app.run(sys.argv[:1])
+
+
+if __name__ == "__main__":
+    sys.exit(main())

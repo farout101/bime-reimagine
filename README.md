@@ -22,9 +22,16 @@ Download: [Releases](https://github.com/farout101/bime-reimagine/releases/latest
 | 1–9, Enter | commit that candidate / the selected one |
 | Backspace, Esc | edit / cancel |
 | Ctrl+Delete | forget the highlighted candidate (undo what it learned) |
-| Shift (tap alone) | switch Burmese ↔ English |
+| Shift (tap alone) | switch Burmese ↔ English (can be Ctrl or off) |
 | `.` `:` after a syllable | creaky / high tone (`nay.` → နေ့, `kar:` → ကား) |
 | `,` `.` outside a word | ၊ ။ |
+
+**Settings:** on Linux, GNOME Settings → Keyboard → Burmese (Phonetic) → Preferences
+(or "Burmese (Phonetic) Settings" in the app list); on Windows, "Burmese (Phonetic)
+Settings" in the Start menu. They cover the Space key, the toggle key, Burmese
+digits and punctuation, candidates per page, list layout, learning on/off, and on
+Windows the candidate text size and colours. Stored in
+`~/.config/burmese-ime/settings.toml` / `%APPDATA%\BurmeseIME\settings.toml`.
 
 It learns: the candidate you pick for an input comes first next time, and words you
 use rank higher everywhere. In password and PIN fields it switches itself off, and in
@@ -40,13 +47,15 @@ core/            burmese-ime-core: the engine, pure Rust, no dependencies
   dict.rs          dictionary indexed by phonetic syllable keys
   engine.rs        beam search: dictionary words, prediction, spelled fallback, learning
   session.rs       keystroke state machine every frontend drives
+  settings.rs      the settings file shared by all frontends
   data/base.tsv    dictionary: plain Burmese words + frequencies
 cli/             bime: terminal frontend for testing
 wasm/ + web/     WebAssembly build and a single-file web editor
 ffi/             C ABI (libburmese_ime.so + burmese_ime.h) for non-Rust frontends
 platforms/
-  linux-ibus/      IBus engine (Python + ffi)
+  linux-ibus/      IBus engine (Python + ffi) and GTK settings window
   windows-tsf/     Windows TSF text service (Rust, cross-built on Linux)
+  windows-settings/ Windows settings app (Rust, Win32)
 packaging/       .deb / .rpm / .msi build scripts and the release script
 docs/            platform status and roadmap
 ```

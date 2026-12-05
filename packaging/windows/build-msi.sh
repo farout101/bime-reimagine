@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build dist/BurmesePhoneticIME-<version>-x64.msi (contains 64-bit + 32-bit DLLs).
+# Build dist/BurmesePhoneticIME-<version>-x64.msi (64-bit + 32-bit DLLs, settings app).
 # Needs: cargo with x86_64/i686-pc-windows-gnu targets, mingw-w64, wixl.
 # Easiest: run inside the builder image (packaging/windows/Dockerfile):
 #   docker build -t bime-win-builder packaging/windows
@@ -17,12 +17,15 @@ OUT="$ROOT/dist/BurmesePhoneticIME-$VERSION-x64.msi"
 for target in x86_64-pc-windows-gnu i686-pc-windows-gnu; do
     cargo build --release -p burmese-ime-tsf --target "$target"
 done
+cargo build --release -p burmese-ime-settings --target x86_64-pc-windows-gnu
 
 rm -rf "$STAGE" && mkdir -p "$STAGE" dist
 cp target/x86_64-pc-windows-gnu/release/burmese_ime_tsf.dll "$STAGE/burmese_ime_tsf64.dll"
 cp target/i686-pc-windows-gnu/release/burmese_ime_tsf.dll "$STAGE/burmese_ime_tsf32.dll"
 x86_64-w64-mingw32-strip "$STAGE/burmese_ime_tsf64.dll"
 i686-w64-mingw32-strip "$STAGE/burmese_ime_tsf32.dll"
+cp target/x86_64-pc-windows-gnu/release/bime-settings.exe "$STAGE/"
+x86_64-w64-mingw32-strip "$STAGE/bime-settings.exe"
 cp packaging/windows/burmese.ico packaging/windows/README.txt packaging/windows/burmese-ime.wxs "$STAGE/"
 cp LICENSE "$STAGE/LICENSE.txt"
 
@@ -34,6 +37,7 @@ sign() {
 }
 sign "$STAGE/burmese_ime_tsf64.dll"
 sign "$STAGE/burmese_ime_tsf32.dll"
+sign "$STAGE/bime-settings.exe"
 
 (cd "$STAGE" && wixl -a x64 -D Version="$VERSION" -o "$OUT" burmese-ime.wxs)
 sign "$OUT"

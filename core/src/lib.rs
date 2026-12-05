@@ -14,13 +14,16 @@
 //! * [`dict`]: dictionary indexed by phonetic keys
 //! * [`engine`]: lattice + beam search conversion, prediction, learning
 //! * [`session`]: the keystroke-level IME state machine that frontends drive
+//! * [`settings`]: the user settings file shared by all frontends
 
 pub mod dict;
 pub mod engine;
 pub mod phonology;
 pub mod session;
+pub mod settings;
 pub mod syllable;
 
 pub use dict::Dictionary;
 pub use engine::{Candidate, Engine, Segment, Source};
 pub use session::{Config, Key, KeyResult, Purpose, Session};
+pub use settings::{Settings, Theme, ToggleKey};
