@@ -672,9 +672,16 @@ mod tests {
             ("htarr", "ထား"),
             ("htrr", "ထား"),
             ("htar:", "ထား"),
+            ("bhone", "ဘုန်း"),
+            ("mon", "မွန်"),
+            ("monee", "မုန်း"),
+            ("eik", "အိပ်"),
+            ("thone", "သုံး"), // "one" must keep meaning high-tone words too
         ] {
             assert_eq!(top(&e, input), want, "{input}");
         }
+        // The plain-tone spelling is offered for "mone" (and remembered once picked).
+        assert!(e.convert("mone", 9).iter().any(|c| c.text == "မုန်"));
     }
 
     #[test]

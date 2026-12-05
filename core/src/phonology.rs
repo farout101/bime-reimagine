@@ -222,6 +222,7 @@ pub static ONSET_ROMAN: &[(&str, &str, f32)] = &[
     ("ph", "hp", 0.0),
     ("f", "hp", 0.5),
     ("b", "b", 0.0),
+    ("bh", "b", 0.0), // bhone → ဘုန်း
     ("b", "p", 1.5),
     ("v", "b", 1.0),
     ("m", "m", 0.0),
@@ -314,8 +315,11 @@ pub static RHYME_ROMAN: &[(&str, &str, bool, f32, &[u8])] = &[
     ("ain", "ein", false, 0.5, LHC),
     ("ayn", "ein", false, 0.5, LHC),
     ("oun", "oun", false, 0.0, LHC),
-    ("on", "oun", false, 0.2, LHC),
+    // "on" is ွန် (mon → မွန်) first, ုန် second; "one" is ုန်.
+    ("on", "an", true, 0.0, LHC),
+    ("on", "oun", false, 3.0, LHC),
     ("one", "oun", false, 0.2, LHC),
+    ("onee", "oun", false, 0.2, HLC), // monee → မုန်း
     ("ohn", "oun", false, 0.3, LHC),
     ("own", "oun", false, 0.5, LHC),
     ("ome", "oun", false, 0.5, LHC),
