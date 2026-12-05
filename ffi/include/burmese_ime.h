@@ -29,7 +29,11 @@ enum {
     BIME_KEY_PAGE_UP = 8,
     BIME_KEY_PAGE_DOWN = 9,
     BIME_KEY_TOGGLE_MODE = 10, /* lone Shift tap: Burmese <-> English */
-    BIME_KEY_DELETE_CANDIDATE = 11 /* Ctrl+Delete: forget the highlighted candidate (save afterwards) */
+    BIME_KEY_DELETE_CANDIDATE = 11, /* Ctrl+Delete: forget the highlighted candidate (save afterwards) */
+    BIME_KEY_LEFT = 12,        /* while composing: edit word by word, focus previous word */
+    BIME_KEY_RIGHT = 13,       /* ... focus next word */
+    BIME_KEY_SHIFT_LEFT = 14,  /* ... focused word one input letter shorter */
+    BIME_KEY_SHIFT_RIGHT = 15  /* ... focused word one input letter longer */
 };
 
 /* Flags returned by bime_session_key / bime_session_select. */
@@ -75,6 +79,9 @@ char *bime_session_raw(const BimeSession *session);
 uint32_t bime_session_candidate_count(const BimeSession *session);
 char *bime_session_candidate(const BimeSession *session, uint32_t index);
 uint32_t bime_session_selected(const BimeSession *session);
+/* Word-by-word editing: focused word's range in the preedit (code points).
+   Returns 0 in normal mode. */
+uint32_t bime_session_focus(const BimeSession *session, uint32_t *start, uint32_t *end);
 uint32_t bime_session_page_size(const BimeSession *session);
 
 void bime_string_free(char *s);

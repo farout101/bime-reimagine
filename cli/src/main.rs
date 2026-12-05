@@ -98,7 +98,7 @@ fn live_loop(engine: &mut Engine) -> io::Result<()> {
     let mut committed = String::new();
     queue!(
         out,
-        Print("Live Burmese IME. Type romanized text. Space/↑↓ choose, 1-9 or Enter commit, Esc cancel, Ctrl-Del forget, Ctrl-C quit.\r\n\r\n")
+        Print("Live Burmese IME. Type romanized text. Space/↑↓ choose, 1-9 or Enter commit, Esc cancel, ←→ edit word by word, Ctrl-Del forget, Ctrl-C quit.\r\n\r\n")
     )?;
     loop {
         render(&mut out, &session, &committed)?;
@@ -129,6 +129,10 @@ fn live_loop(engine: &mut Engine) -> io::Result<()> {
             KeyCode::Tab => Key::Tab,
             KeyCode::PageUp => Key::PageUp,
             KeyCode::PageDown => Key::PageDown,
+            KeyCode::Left if k.modifiers.contains(KeyModifiers::SHIFT) => Key::ShiftLeft,
+            KeyCode::Right if k.modifiers.contains(KeyModifiers::SHIFT) => Key::ShiftRight,
+            KeyCode::Left => Key::Left,
+            KeyCode::Right => Key::Right,
             _ => continue,
         };
         let result = session.process_key(engine, key);
@@ -165,14 +169,21 @@ fn render(out: &mut impl Write, session: &Session, committed: &str) -> io::Resul
         terminal::Clear(ClearType::FromCursorDown)
     )?;
     queue!(out, Print("> "), Print(committed))?;
+    let preedit: Vec<char> = session.preedit().chars().collect();
+    let (a, b) = session.focus_range().unwrap_or((0, 0));
+    let part = |r: std::ops::Range<usize>| preedit[r].iter().collect::<String>();
     queue!(
         out,
         SetAttribute(Attribute::Underlined),
-        Print(session.preedit()),
+        Print(part(0..a)),
+        SetAttribute(Attribute::Reverse),
+        Print(part(a..b)),
+        SetAttribute(Attribute::NoReverse),
+        Print(part(b..preedit.len())),
         SetAttribute(Attribute::Reset)
     )?;
     if session.is_composing() {
-        let mut line = format!("\r\n  [{}]  ", session.raw_input());
+        let mut line = format!("\r\n  [{}]  ", session.focus_input());
         let start = session.page_start();
         for (i, c) in session.page().iter().enumerate() {
             let mark = if start + i == session.selected() {

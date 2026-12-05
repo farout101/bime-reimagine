@@ -26,6 +26,10 @@ pub const BIME_KEY_PAGE_UP: u32 = 8;
 pub const BIME_KEY_PAGE_DOWN: u32 = 9;
 pub const BIME_KEY_TOGGLE_MODE: u32 = 10;
 pub const BIME_KEY_DELETE_CANDIDATE: u32 = 11;
+pub const BIME_KEY_LEFT: u32 = 12;
+pub const BIME_KEY_RIGHT: u32 = 13;
+pub const BIME_KEY_SHIFT_LEFT: u32 = 14;
+pub const BIME_KEY_SHIFT_RIGHT: u32 = 15;
 
 pub const BIME_HANDLED: u32 = 1;
 pub const BIME_HAS_COMMIT: u32 = 2;
@@ -194,6 +198,10 @@ pub unsafe extern "C" fn bime_session_key(
         BIME_KEY_PAGE_DOWN => Key::PageDown,
         BIME_KEY_TOGGLE_MODE => Key::ToggleMode,
         BIME_KEY_DELETE_CANDIDATE => Key::DeleteCandidate,
+        BIME_KEY_LEFT => Key::Left,
+        BIME_KEY_RIGHT => Key::Right,
+        BIME_KEY_SHIFT_LEFT => Key::ShiftLeft,
+        BIME_KEY_SHIFT_RIGHT => Key::ShiftRight,
         _ => return flags(s, false),
     };
     guard(0, || {
@@ -345,6 +353,30 @@ pub unsafe extern "C" fn bime_session_candidate(s: *const BimeSession, index: u3
 #[no_mangle]
 pub unsafe extern "C" fn bime_session_selected(s: *const BimeSession) -> u32 {
     s.as_ref().map_or(0, |s| s.session.selected() as u32)
+}
+
+/// While editing word by word: the focused word's range in the preedit, in
+/// Unicode code points, as `start` and `end`. Returns 0 (and leaves them
+/// alone) in normal mode.
+///
+/// # Safety
+/// `s` must be a live session; `start` / `end` valid pointers or NULL.
+#[no_mangle]
+pub unsafe extern "C" fn bime_session_focus(
+    s: *const BimeSession,
+    start: *mut u32,
+    end: *mut u32,
+) -> u32 {
+    let Some((a, b)) = s.as_ref().and_then(|s| s.session.focus_range()) else {
+        return 0;
+    };
+    if let Some(p) = start.as_mut() {
+        *p = a as u32;
+    }
+    if let Some(p) = end.as_mut() {
+        *p = b as u32;
+    }
+    1
 }
 
 /// # Safety

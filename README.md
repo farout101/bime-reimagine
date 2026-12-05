@@ -21,6 +21,8 @@ Download: [Releases](https://github.com/farout101/bime-reimagine/releases/latest
 | Space / ↓ / Tab, ↑ | next / previous candidate |
 | 1–9, Enter | commit that candidate / the selected one |
 | Backspace, Esc | edit / cancel |
+| ← / → while typing | edit word by word: focus a word, then Space / ↓ / 1–9 choose for it |
+| Shift+← / Shift+→ | make the focused word one letter shorter / longer |
 | Ctrl+Delete | forget the highlighted candidate (undo what it learned) |
 | Shift (tap alone) | switch Burmese ↔ English (can be Ctrl or off) |
 | `.` `:` after a syllable | creaky / high tone (`nay.` → နေ့, `kar:` → ကား) |
@@ -34,7 +36,8 @@ Windows the candidate text size and colours. Stored in
 `~/.config/burmese-ime/settings.toml` / `%APPDATA%\BurmeseIME\settings.toml`.
 
 It learns: the candidate you pick for an input comes first next time, and words you
-use rank higher everywhere. In password and PIN fields it switches itself off, and in
+use rank higher everywhere. The dictionary has ~30k words, and word-pair statistics
+rank phrases and the word after the one you just typed (`myanmar` then `pyi` → ပြည်). In password and PIN fields it switches itself off, and in
 private (incognito) windows it converts but learns nothing. Learned words stay on your computer
 (`~/.local/share/burmese-ime/user.tsv` on Linux, `%APPDATA%\BurmeseIME\user.tsv` on Windows).
 

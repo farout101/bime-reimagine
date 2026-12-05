@@ -5,7 +5,7 @@
 //! [`Session::candidates`]. Every input behaviour lives here, so it is the same
 //! on every platform.
 
-use crate::engine::{Candidate, Engine, Source};
+use crate::engine::{Candidate, Engine, Segment, Source};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Key {
@@ -25,6 +25,12 @@ pub enum Key {
     /// Forget the highlighted candidate (Ctrl+Delete): undo what was learned
     /// about it. Only acts while composing.
     DeleteCandidate,
+    /// ← / →: edit the conversion word by word (focus the previous / next word).
+    Left,
+    Right,
+    /// Shift+← / Shift+→: make the focused word one letter of input shorter / longer.
+    ShiftLeft,
+    ShiftRight,
 }
 
 /// What kind of field has focus. Frontends set it from what the OS reports
@@ -114,6 +120,22 @@ pub struct Session {
     /// The word just committed, used to rank the next one. Dropped when
     /// anything else is typed in between or the session is reset.
     context: Option<String>,
+    /// Word-by-word editing (after ← / →): the input split into parts, each
+    /// with its chosen conversion. Empty in normal mode. While set,
+    /// `candidates` are the alternatives for `parts[focus]`.
+    parts: Vec<Part>,
+    focus: usize,
+    /// The parts' texts joined (the preedit while editing word by word).
+    composed: String,
+}
+
+/// One word of the input while editing word by word.
+#[derive(Clone, Debug)]
+struct Part {
+    /// Byte range in the (ASCII) input buffer.
+    start: usize,
+    end: usize,
+    choice: Candidate,
 }
 
 impl Session {
@@ -151,11 +173,34 @@ impl Session {
         &self.buffer
     }
 
-    /// Text to show inline at the cursor: the highlighted candidate (live conversion).
+    /// Text to show inline at the cursor: the highlighted candidate (live
+    /// conversion), or while editing word by word, every word's choice.
     pub fn preedit(&self) -> &str {
+        if !self.parts.is_empty() {
+            return &self.composed;
+        }
         self.candidates
             .get(self.selected)
             .map_or(self.buffer.as_str(), |c| c.text.as_str())
+    }
+
+    /// While editing word by word: the focused word's range in
+    /// [`Session::preedit`], in chars (`start..end`), for highlighting.
+    pub fn focus_range(&self) -> Option<(usize, usize)> {
+        if self.parts.is_empty() {
+            return None;
+        }
+        let len = |p: &Part| p.choice.text.chars().count();
+        let start: usize = self.parts[..self.focus].iter().map(len).sum();
+        Some((start, start + len(&self.parts[self.focus])))
+    }
+
+    /// The romanized input of the focused word (or all of it in normal mode).
+    pub fn focus_input(&self) -> &str {
+        match self.parts.get(self.focus) {
+            Some(p) => &self.buffer[p.start..p.end],
+            None => &self.buffer,
+        }
     }
 
     pub fn candidates(&self) -> &[Candidate] {
@@ -188,6 +233,9 @@ impl Session {
         self.buffer.clear();
         self.candidates.clear();
         self.selected = 0;
+        self.parts.clear();
+        self.focus = 0;
+        self.composed.clear();
     }
 
     /// Whether [`Session::process_key`] would consume `key`, without changing
@@ -247,7 +295,19 @@ impl Session {
             };
         }
 
+        if !self.parts.is_empty() {
+            return self.segment_key(engine, key);
+        }
         match key {
+            Key::Left | Key::Right | Key::ShiftLeft | Key::ShiftRight => {
+                // Shift+arrows start by resizing the first word.
+                if self.start_segments(engine, key != Key::Left)
+                    && matches!(key, Key::ShiftLeft | Key::ShiftRight)
+                {
+                    return self.segment_key(engine, key);
+                }
+                KeyResult::handled()
+            }
             Key::Char(c) if c.is_ascii_alphabetic() || matches!(c, '.' | ':' | '\'' | '-') => {
                 self.buffer.push(c.to_ascii_lowercase());
                 self.refresh(engine);
@@ -326,12 +386,245 @@ impl Session {
     }
 
     /// Commit candidate `index` (e.g. clicked with the mouse or tapped).
+    /// While editing word by word it chooses that word instead.
     pub fn select(&mut self, engine: &mut Engine, index: usize) -> KeyResult {
         if index >= self.candidates.len() {
             return KeyResult::pass();
         }
         self.selected = index;
+        if !self.parts.is_empty() {
+            self.choose_and_advance(engine);
+            return KeyResult::handled();
+        }
         KeyResult::commit(self.commit_selected(engine))
+    }
+
+    // --- word-by-word editing ---------------------------------------------
+
+    /// Split the highlighted conversion into its words and focus the first
+    /// (`first`) or last one. False if there is nothing to split.
+    fn start_segments(&mut self, engine: &Engine, first: bool) -> bool {
+        let Some(c) = self.candidates.get(self.selected) else {
+            return false;
+        };
+        let segs = &c.segments;
+        if segs.is_empty() {
+            return false;
+        }
+        let n = self.buffer.len();
+        self.parts = segs
+            .iter()
+            .enumerate()
+            .map(|(i, s)| {
+                // Parts tile the input: separators belong to the word before.
+                let start = if i == 0 { 0 } else { s.start };
+                let end = segs.get(i + 1).map_or(n, |next| next.start);
+                Part {
+                    start,
+                    end,
+                    choice: Candidate {
+                        text: s.text.clone(),
+                        segments: vec![Segment {
+                            start: s.start - start,
+                            end: s.end - start,
+                            ..s.clone()
+                        }],
+                        cost: 0.0,
+                    },
+                }
+            })
+            .collect();
+        self.focus = if first { 0 } else { self.parts.len() - 1 };
+        self.load_focus(engine);
+        true
+    }
+
+    /// The word before part `i` (for ranking part `i`).
+    fn word_before(&self, i: usize) -> Option<String> {
+        match i.checked_sub(1) {
+            Some(prev) => self.parts[prev]
+                .choice
+                .segments
+                .last()
+                .filter(|s| matches!(s.source, Source::Dictionary | Source::Prediction))
+                .map(|s| s.text.clone()),
+            None => self.context.clone(),
+        }
+    }
+
+    /// Fill `candidates` with alternatives for the focused part, its current
+    /// choice first.
+    fn load_focus(&mut self, engine: &Engine) {
+        let part = &self.parts[self.focus];
+        let input = &self.buffer[part.start..part.end];
+        let mut list = engine.convert_after(
+            self.word_before(self.focus).as_deref(),
+            input,
+            self.config.max_candidates,
+        );
+        let current = part.choice.clone();
+        match list.iter().position(|c| c.text == current.text) {
+            Some(i) => {
+                let c = list.remove(i);
+                list.insert(0, c);
+            }
+            None => list.insert(0, current),
+        }
+        self.candidates = list;
+        self.selected = 0;
+        self.compose();
+    }
+
+    /// Best conversion of part `i` as it stands.
+    fn reconvert(&mut self, engine: &Engine, i: usize) {
+        let prev = self.word_before(i);
+        let p = &self.parts[i];
+        let input = &self.buffer[p.start..p.end];
+        let best = engine
+            .convert_after(prev.as_deref(), input, 1)
+            .into_iter()
+            .next();
+        self.parts[i].choice = best.unwrap_or_else(|| Candidate {
+            text: input.to_string(),
+            segments: vec![Segment {
+                text: input.to_string(),
+                start: 0,
+                end: input.len(),
+                source: Source::Raw,
+            }],
+            cost: 0.0,
+        });
+    }
+
+    fn compose(&mut self) {
+        self.composed = self.parts.iter().map(|p| p.choice.text.as_str()).collect();
+    }
+
+    /// The highlighted alternative becomes the focused word's choice.
+    fn sync_choice(&mut self) {
+        if let Some(c) = self.candidates.get(self.selected) {
+            self.parts[self.focus].choice = c.clone();
+            self.compose();
+        }
+    }
+
+    fn choose_and_advance(&mut self, engine: &Engine) {
+        self.sync_choice();
+        if self.focus + 1 < self.parts.len() {
+            self.focus += 1;
+            self.load_focus(engine);
+        }
+    }
+
+    /// Move the boundary after the focused word by `delta` letters of input.
+    fn resize_focus(&mut self, engine: &Engine, grow: bool) {
+        let f = self.focus;
+        let (start, end) = (self.parts[f].start, self.parts[f].end);
+        if grow {
+            let Some(next) = self.parts.get_mut(f + 1) else {
+                return;
+            };
+            next.start += 1;
+            self.parts[f].end += 1;
+            if self.parts[f + 1].start >= self.parts[f + 1].end {
+                self.parts.remove(f + 1);
+            } else {
+                self.reconvert(engine, f + 1);
+            }
+        } else {
+            if end - start <= 1 {
+                return;
+            }
+            self.parts[f].end -= 1;
+            match self.parts.get_mut(f + 1) {
+                Some(next) => next.start -= 1,
+                None => self.parts.push(Part {
+                    start: end - 1,
+                    end,
+                    choice: Candidate {
+                        text: String::new(),
+                        segments: Vec::new(),
+                        cost: 0.0,
+                    },
+                }),
+            }
+            self.reconvert(engine, f + 1);
+        }
+        self.reconvert(engine, f);
+        self.load_focus(engine);
+    }
+
+    fn segment_key(&mut self, engine: &mut Engine, key: Key) -> KeyResult {
+        match key {
+            Key::Left => {
+                if self.focus > 0 {
+                    self.focus -= 1;
+                    self.load_focus(engine);
+                }
+                KeyResult::handled()
+            }
+            Key::Right => {
+                if self.focus + 1 < self.parts.len() {
+                    self.focus += 1;
+                    self.load_focus(engine);
+                }
+                KeyResult::handled()
+            }
+            Key::ShiftLeft | Key::ShiftRight => {
+                self.resize_focus(engine, key == Key::ShiftRight);
+                KeyResult::handled()
+            }
+            Key::Space if self.config.space_commits => {
+                KeyResult::commit(self.commit_selected(engine))
+            }
+            Key::Space | Key::Tab | Key::Down | Key::Up | Key::PageDown | Key::PageUp => {
+                let page = self.config.page_size as isize;
+                self.move_selection(match key {
+                    Key::Up => -1,
+                    Key::PageDown => page,
+                    Key::PageUp => -page,
+                    _ => 1,
+                });
+                self.sync_choice();
+                KeyResult::handled()
+            }
+            Key::Char(c @ '1'..='9') => {
+                let idx = self.page_start() + (c as usize - '1' as usize);
+                if (c as usize - '1' as usize) < self.config.page_size
+                    && idx < self.candidates.len()
+                {
+                    self.selected = idx;
+                    self.choose_and_advance(engine);
+                }
+                KeyResult::handled()
+            }
+            Key::Enter => KeyResult::commit(self.commit_selected(engine)),
+            Key::Escape => {
+                // Back to converting the input as a whole.
+                self.parts.clear();
+                self.composed.clear();
+                self.refresh(engine);
+                KeyResult::handled()
+            }
+            Key::DeleteCandidate => {
+                if let Some(c) = self.candidates.get(self.selected) {
+                    let text = c.text.clone();
+                    engine.forget(&text);
+                    let keep = self.selected;
+                    self.reconvert(engine, self.focus);
+                    self.load_focus(engine);
+                    self.selected = keep.min(self.candidates.len().saturating_sub(1));
+                    self.sync_choice();
+                }
+                KeyResult::handled()
+            }
+            // Typing or deleting input leaves word-by-word editing.
+            Key::Char(_) | Key::Backspace | Key::ToggleMode => {
+                self.parts.clear();
+                self.composed.clear();
+                self.process_key(engine, key)
+            }
+        }
     }
 
     fn refresh(&mut self, engine: &Engine) {
@@ -351,6 +644,9 @@ impl Session {
     }
 
     fn commit_selected(&mut self, engine: &mut Engine) -> String {
+        if !self.parts.is_empty() {
+            return self.commit_parts(engine);
+        }
         let (text, context) = match self.candidates.get(self.selected) {
             Some(c) => {
                 if self.purpose == Purpose::Normal && self.config.learn {
@@ -364,6 +660,33 @@ impl Session {
             }
             None => (self.buffer.clone(), None),
         };
+        self.clear_composition();
+        self.context = context;
+        text
+    }
+
+    /// Commit every word's choice; learn each word and the whole phrase.
+    fn commit_parts(&mut self, engine: &mut Engine) -> String {
+        self.sync_choice();
+        let text = self.composed.clone();
+        if self.purpose == Purpose::Normal && self.config.learn {
+            let mut segments = Vec::new();
+            for p in &self.parts {
+                engine.learn(&self.buffer[p.start..p.end], &p.choice);
+                segments.extend(p.choice.segments.iter().map(|s| Segment {
+                    start: s.start + p.start,
+                    end: s.end + p.start,
+                    ..s.clone()
+                }));
+            }
+            let whole = Candidate {
+                text: text.clone(),
+                segments,
+                cost: 0.0,
+            };
+            engine.learn(&self.buffer, &whole);
+        }
+        let context = self.word_before(self.parts.len());
         self.clear_composition();
         self.context = context;
         text
@@ -537,5 +860,81 @@ mod tests {
         s.process_key(&mut e, Key::Space);
         type_str(&mut s, &mut e, "pyi");
         assert_eq!(s.candidates()[0].text, alone);
+    }
+
+    #[test]
+    fn word_by_word_editing() {
+        let mut e = Engine::new();
+        let mut s = Session::default();
+        type_str(&mut s, &mut e, "thwarmalnaw");
+        let whole = s.preedit().to_string();
+        assert_eq!(whole, "သွားမယ်နော်");
+        assert_eq!(s.focus_range(), None);
+
+        // → focuses the first word; the list now offers alternatives for it.
+        s.process_key(&mut e, Key::Right);
+        assert_eq!(s.focus_input(), "thwar");
+        assert_eq!(s.focus_range(), Some((0, "သွား".chars().count())));
+        assert_eq!(s.preedit(), whole, "nothing changes by moving the focus");
+        s.process_key(&mut e, Key::Right);
+        assert_eq!(s.focus_input(), "mal");
+        // Choose another reading of the middle word only.
+        s.process_key(&mut e, Key::Down);
+        let changed = s.preedit().to_string();
+        assert!(
+            changed.starts_with("သွား") && changed.ends_with("နော်"),
+            "{changed}"
+        );
+        assert_ne!(changed, whole);
+
+        // Esc goes back to the whole-input list.
+        s.process_key(&mut e, Key::Escape);
+        assert_eq!(s.focus_range(), None);
+        assert_eq!(s.preedit(), whole);
+
+        // Pick per word, then commit: that is what gets typed and learned.
+        s.process_key(&mut e, Key::Left); // focus the last word
+        assert_eq!(s.focus_input(), "naw");
+        s.process_key(&mut e, Key::Left);
+        s.process_key(&mut e, Key::Down);
+        let picked = s.preedit().to_string();
+        let r = s.process_key(&mut e, Key::Enter);
+        assert_eq!(r.commit.as_deref(), Some(picked.as_str()));
+        assert!(!s.is_composing());
+        type_str(&mut s, &mut e, "thwarmalnaw");
+        assert_eq!(s.preedit(), picked, "the edited phrase is remembered");
+    }
+
+    #[test]
+    fn resizing_words() {
+        let mut e = Engine::new();
+        let mut s = Session::default();
+        type_str(&mut s, &mut e, "sarthwarmal");
+        s.process_key(&mut e, Key::Right);
+        assert_eq!(s.focus_input(), "sar");
+        s.process_key(&mut e, Key::ShiftRight);
+        assert_eq!(s.focus_input(), "sart");
+        s.process_key(&mut e, Key::ShiftLeft);
+        s.process_key(&mut e, Key::ShiftLeft);
+        assert_eq!(s.focus_input(), "sa");
+        // The neighbour got the letters back; all input is still covered.
+        s.process_key(&mut e, Key::Right);
+        assert_eq!(s.focus_input(), "rthwar");
+        // A single word can be split from its end.
+        let mut s = Session::default();
+        type_str(&mut s, &mut e, "naykaunglar");
+        s.process_key(&mut e, Key::Right);
+        assert_eq!(s.focus_input(), "naykaunglar");
+        for _ in 0.."kaunglar".len() {
+            s.process_key(&mut e, Key::ShiftLeft);
+        }
+        assert_eq!(s.focus_input(), "nay");
+        s.process_key(&mut e, Key::Right);
+        assert_eq!(s.focus_input(), "kaunglar");
+        assert!(s.preedit().starts_with(['န']));
+        // Typing leaves word mode and extends the input.
+        s.process_key(&mut e, Key::Char('s'));
+        assert_eq!(s.focus_range(), None);
+        assert_eq!(s.raw_input(), "naykaunglars");
     }
 }

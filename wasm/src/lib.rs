@@ -55,6 +55,10 @@ fn emit(state: &mut State, result: KeyResult) -> u32 {
     json_str(&mut j, s.raw_input());
     j.push_str(",\"preedit\":");
     json_str(&mut j, if s.is_composing() { s.preedit() } else { "" });
+    match s.focus_range() {
+        Some((a, b)) => j.push_str(&format!(",\"focus\":[{a},{b}]")),
+        None => j.push_str(",\"focus\":null"),
+    }
     j.push_str(&format!(
         ",\"selected\":{},\"pageStart\":{},\"total\":{},\"candidates\":[",
         s.selected(),
@@ -93,7 +97,8 @@ pub extern "C" fn ime_out_ptr() -> *const u8 {
 }
 
 /// Key codes: 0 char, 1 space, 2 enter, 3 backspace, 4 escape, 5 up, 6 down,
-/// 7 tab, 8 page up, 9 page down, 10 toggle mode, 11 delete candidate.
+/// 7 tab, 8 page up, 9 page down, 10 toggle mode, 11 delete candidate,
+/// 12 left, 13 right, 14 shift+left, 15 shift+right (word-by-word editing).
 /// `ch` is the Unicode scalar for code 0.
 #[no_mangle]
 pub extern "C" fn ime_key(code: u32, ch: u32) -> u32 {
@@ -113,6 +118,10 @@ pub extern "C" fn ime_key(code: u32, ch: u32) -> u32 {
         9 => Key::PageDown,
         10 => Key::ToggleMode,
         11 => Key::DeleteCandidate,
+        12 => Key::Left,
+        13 => Key::Right,
+        14 => Key::ShiftLeft,
+        15 => Key::ShiftRight,
         _ => return with_state(|s| emit(s, KeyResult::default())),
     };
     with_state(|s| {

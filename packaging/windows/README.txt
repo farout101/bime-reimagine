@@ -15,6 +15,8 @@ Typing:
   Space / Down / Up   move through candidates
   1-9 or Enter        commit a candidate
   Esc / Backspace     cancel / edit
+  Left / Right        edit word by word (then Space / Down / 1-9 choose for
+                      the focused word; Shift+Left/Right resize it)
   Ctrl+Delete         forget the highlighted candidate
   Tap Shift alone     toggle Burmese / English (key can be changed)
   . (in a word)       creaky tone (nay. -> နေ့)

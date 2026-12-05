@@ -32,6 +32,14 @@ SETTINGS = os.path.join(CONFIG_HOME, "burmese-ime", "settings.toml")  # see ibus
 KEY_CHAR, KEY_SPACE, KEY_ENTER, KEY_BACKSPACE, KEY_ESCAPE = 0, 1, 2, 3, 4
 KEY_UP, KEY_DOWN, KEY_TAB, KEY_PAGE_UP, KEY_PAGE_DOWN, KEY_TOGGLE = 5, 6, 7, 8, 9, 10
 KEY_DELETE_CANDIDATE = 11
+KEY_LEFT, KEY_RIGHT, KEY_SHIFT_LEFT, KEY_SHIFT_RIGHT = 12, 13, 14, 15
+# While composing, ← / → edit the conversion word by word (Shift resizes a word).
+ARROWS = {
+    IBus.KEY_Left: (KEY_LEFT, KEY_SHIFT_LEFT),
+    IBus.KEY_KP_Left: (KEY_LEFT, KEY_SHIFT_LEFT),
+    IBus.KEY_Right: (KEY_RIGHT, KEY_SHIFT_RIGHT),
+    IBus.KEY_KP_Right: (KEY_RIGHT, KEY_SHIFT_RIGHT),
+}
 HANDLED, HAS_COMMIT, COMPOSING, ENGLISH = 1, 2, 4, 8
 SETTINGS_TOGGLE_SHIFT, SETTINGS_TOGGLE_CTRL, SETTINGS_HORIZONTAL = 1, 2, 4
 
@@ -81,6 +89,7 @@ PRIVATE_HINT = int(getattr(IBus.InputHints, "PRIVATE", 0))
 def load_library(path):
     lib = ctypes.CDLL(path)
     vp, u32, cp = ctypes.c_void_p, ctypes.c_uint32, ctypes.c_char_p
+    u32p = ctypes.POINTER(u32)
     sigs = {
         "bime_engine_new": ([cp], vp),
         "bime_engine_save": ([vp], ctypes.c_bool),
@@ -97,6 +106,7 @@ def load_library(path):
         "bime_session_candidate_count": ([vp], u32),
         "bime_session_candidate": ([vp, u32], vp),
         "bime_session_selected": ([vp], u32),
+        "bime_session_focus": ([vp, u32p, u32p], u32),
         "bime_session_page_size": ([vp], u32),
         "bime_string_free": ([vp], None),
     }
@@ -199,6 +209,10 @@ class BurmeseEngine(IBus.Engine):
             self.feed(KEY_DELETE_CANDIDATE, 0)
             LIB.bime_engine_save(ENGINE)
             return True
+        if composing and keyval in ARROWS and not state & PASS_MODIFIERS:
+            plain, shifted = ARROWS[keyval]
+            self.feed(shifted if state & IBus.ModifierType.SHIFT_MASK else plain, 0)
+            return True
         if state & PASS_MODIFIERS:
             if composing:  # e.g. Ctrl+S mid-word: keep the word, then let the shortcut through
                 self.feed(KEY_ENTER, 0)
@@ -254,8 +268,22 @@ class BurmeseEngine(IBus.Engine):
             return
         preedit = take_str(LIB.bime_session_preedit(self.session)) or raw
         text = IBus.Text.new_from_string(preedit)
-        text.append_attribute(IBus.AttrType.UNDERLINE, IBus.AttrUnderline.SINGLE, 0, len(preedit))
-        self.update_preedit_text_with_mode(text, len(preedit), True, IBus.PreeditFocusMode.COMMIT)
+        start, end = ctypes.c_uint32(), ctypes.c_uint32()
+        if LIB.bime_session_focus(self.session, ctypes.byref(start), ctypes.byref(end)):
+            # Word-by-word editing: the focused word stands out.
+            a, b = start.value, end.value
+            if a:
+                text.append_attribute(IBus.AttrType.UNDERLINE, IBus.AttrUnderline.SINGLE, 0, a)
+            text.append_attribute(IBus.AttrType.UNDERLINE, IBus.AttrUnderline.DOUBLE, a, b)
+            text.append_attribute(IBus.AttrType.BACKGROUND, 0xC8D8F0, a, b)
+            text.append_attribute(IBus.AttrType.FOREGROUND, 0x000000, a, b)
+            if b < len(preedit):
+                text.append_attribute(IBus.AttrType.UNDERLINE, IBus.AttrUnderline.SINGLE, b, len(preedit))
+            cursor = b
+        else:
+            text.append_attribute(IBus.AttrType.UNDERLINE, IBus.AttrUnderline.SINGLE, 0, len(preedit))
+            cursor = len(preedit)
+        self.update_preedit_text_with_mode(text, cursor, True, IBus.PreeditFocusMode.COMMIT)
 
         self.table.clear()
         for i in range(LIB.bime_session_candidate_count(self.session)):

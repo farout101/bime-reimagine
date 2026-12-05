@@ -3,9 +3,9 @@
 use burmese_ime_core::{Key, ToggleKey};
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     GetKeyState, GetKeyboardState, ToUnicode, VIRTUAL_KEY, VK_BACK, VK_CAPITAL, VK_CONTROL,
-    VK_DELETE, VK_DOWN, VK_ESCAPE, VK_LCONTROL, VK_LMENU, VK_LSHIFT, VK_LWIN, VK_MENU, VK_NEXT,
-    VK_PRIOR, VK_RCONTROL, VK_RETURN, VK_RMENU, VK_RSHIFT, VK_RWIN, VK_SHIFT, VK_SPACE, VK_TAB,
-    VK_UP,
+    VK_DELETE, VK_DOWN, VK_ESCAPE, VK_LCONTROL, VK_LEFT, VK_LMENU, VK_LSHIFT, VK_LWIN, VK_MENU,
+    VK_NEXT, VK_PRIOR, VK_RCONTROL, VK_RETURN, VK_RIGHT, VK_RMENU, VK_RSHIFT, VK_RWIN, VK_SHIFT,
+    VK_SPACE, VK_TAB, VK_UP,
 };
 
 pub enum Translated {
@@ -56,6 +56,11 @@ pub fn translate(vk: u32, lparam: isize) -> Translated {
         VK_TAB => Key::Tab,
         VK_PRIOR => Key::PageUp,
         VK_NEXT => Key::PageDown,
+        // Word-by-word editing (only taken while composing).
+        VK_LEFT if down(VK_SHIFT) => Key::ShiftLeft,
+        VK_RIGHT if down(VK_SHIFT) => Key::ShiftRight,
+        VK_LEFT => Key::Left,
+        VK_RIGHT => Key::Right,
         _ => match to_char(vk, lparam) {
             Some(c) => Key::Char(c),
             None => return Translated::Pass,

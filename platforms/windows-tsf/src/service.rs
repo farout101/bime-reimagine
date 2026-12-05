@@ -174,7 +174,8 @@ impl TextService_Impl {
         let s = &st.session;
         let preedit = s.is_composing().then(|| s.preedit().to_string());
         let view = s.is_composing().then(|| View {
-            raw: s.raw_input().to_string(),
+            // While editing word by word: the focused word's input.
+            raw: s.focus_input().to_string(),
             items: s.page().iter().map(|c| c.text.clone()).collect(),
             selected: s.selected() - s.page_start(),
         });

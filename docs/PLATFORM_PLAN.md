@@ -66,6 +66,8 @@ Edge, Chrome and Win32 password boxes; ARM64; read ACLs for sandboxed apps; code
    Next: user-pair learning, a tool to report words the syllable reader rejects.
 2. Word-pair ranking of phrases and of the word after the last commit — done.
    Open: a prediction list shown before typing (needs per-platform UI).
-3. Segment editing: adjust word boundaries and choose per word.
+3. Segment editing (← → focus a word, Shift+← → resize it) — done. Open:
+   highlight the focused word inline on Windows (TSF display attributes; the
+   candidate window shows the focused word's input meanwhile).
 4. Learned-word management: user dictionary editor, import/export
    (Ctrl+Delete to forget a candidate is done).
