@@ -1,6 +1,7 @@
 # Burmese IME pipeline.
 #   every push / MR : lint + test + web build
-#   tags vX.Y.Z     : (later) deb, rpm, msi, pkg packaging + GitLab release
+#   every push      : deb + msi packages as job artifacts
+#   tags vX.Y.Z     : (later) rpm + GitLab release
 # See docs/PLATFORM_PLAN.md and packaging/README.md.
 
 workflow:
@@ -65,8 +66,21 @@ deb:
     paths: [dist/*.deb]
     expire_in: 30 days
 
-# --- Release packaging (enabled as each platform adapter lands) -------------
-# rpm : image fedora:latest -> packaging/linux/build-rpm.sh   -> dist/*.rpm
-# msi : tags [windows]      -> packaging/windows/build-msi.ps1 -> dist/*.msi
-# pkg : tags [macos]        -> packaging/macos/build-pkg.sh    -> dist/*.pkg
-# release : release-cli     -> GitLab Release with all four packages + checksums
+# Windows input method, cross-built on Linux (MinGW + wixl): no Windows runner.
+# Signing: set WINDOWS_SIGN_PFX (file variable) + WINDOWS_SIGN_PASSWORD.
+msi:
+  stage: build
+  <<: *cargo_cache
+  script:
+    - apt-get update -qq
+    - apt-get install -y -qq --no-install-recommends mingw-w64 msitools wixl osslsigncode >/dev/null
+    - rustup target add x86_64-pc-windows-gnu i686-pc-windows-gnu
+    - packaging/windows/build-msi.sh
+  artifacts:
+    name: burmese-phonetic-ime-windows-$CI_COMMIT_SHORT_SHA
+    paths: [dist/*.msi]
+    expire_in: 30 days
+
+# --- Still to come ------------------------------------------------------------
+# rpm : image fedora:latest -> packaging/linux/build-rpm.sh -> dist/*.rpm
+# release : release-cli     -> GitLab Release with packages + checksums (on tags)

@@ -88,7 +88,8 @@ Flatpak/Snap don't fit: input methods must be installed on the host system.
 ## Windows
 
 - **How it plugs in:** **TSF (Text Services Framework).** A "text service" is a COM in-process DLL that Windows loads *into every app* that receives text.
-- **Language:** C++, starting from Microsoft's open-source **SampleIME** (Windows classic samples), linked to the Rust static library. Rust with the `windows` crate is possible, but SampleIME is the well-trodden path through TSF's many interfaces.
+- **Language:** **Rust**, using Microsoft's `windows` crate (`Win32::UI::TextServices`) and its `#[implement]` macro for COM objects. The DLL calls `burmese_ime_core` directly (no C layer), and the whole project stays in one memory-safe language, which matters for code loaded into every app. Microsoft's open-source **SampleIME** (C++) is the structural reference we translate interface by interface. TSF is the only viable route: IMM32 `.ime` is deprecated, keyboard-layout DLLs can't compose, and global hooks are fragile.
+- **First step: spike (~3–5 days).** A minimal Rust TSF DLL that registers, appears in the keyboard list and types a fixed word, cross-built on Linux and tested in a Windows VM. It proves Rust COM, cross-building and registration before the full adapter.
 - **Interfaces:**
   - `ITfTextInputProcessorEx` (activate/deactivate)
   - `ITfKeyEventSink` (keys → engine)
@@ -108,10 +109,11 @@ Flatpak/Snap don't fit: input methods must be installed on the host system.
 
 | Item | Tool |
 |---|---|
-| Installer | **WiX Toolset** `.msi` (per-machine, admin): installs DLLs + dictionary to Program Files, registers COM for each architecture, registers the TSF profile, sets ACLs; clean uninstall unregisters everything |
-| Signing | Authenticode code-signing certificate (or Azure Trusted Signing). Unsigned IME DLLs trigger SmartScreen warnings and are distrusted by some apps |
+| Compile | **`cargo-xwin`** cross-compiles to `x86_64` / `i686` / `aarch64-pc-windows-msvc` **on Linux CI** |
+| Installer | `.msi` (per-machine, admin): installs DLLs + dictionary to Program Files, registers COM for each architecture, registers the TSF profile, sets ACLs; clean uninstall unregisters everything. Build with **`wixl`** (msitools) on Linux; fall back to full WiX on a Windows runner if registration needs features `wixl` lacks |
+| Signing | Authenticode, on Linux with **`jsign`** / **`osslsigncode`**. Public release: SignPath Foundation (free for OSS), Certum Open Source, or Azure Trusted Signing (check eligibility). Unsigned = SmartScreen warnings |
 | Test matrix | Notepad, Word, Chrome, Edge, Firefox, Windows Terminal, a Store app, Windows 10 and 11 |
-| Build | GitHub Actions `windows-latest` (MSVC); testing in a Windows VM |
+| Build vs test | Build on Linux CI (no Windows runner needed if `wixl` suffices); **testing still needs real Windows**: a VM is enough |
 
 ---
 
@@ -152,7 +154,7 @@ Estimates are for one developer, including testing.
 | 1 | **IBus engine + .deb** | ~1–2 weeks | this machine |
 | 2 | Fcitx5 add-on + packages | ~1 week | a Fcitx5 test setup |
 | 3 | macOS IMK + signed .pkg | ~2–3 weeks | a Mac, Apple developer account |
-| 4 | Windows TSF + signed .msi | ~3–4 weeks | a Windows PC/VM, signing certificate |
+| 4 | Windows TSF in Rust (spike first) + signed .msi | ~3–4 weeks | a Windows VM for testing, signing certificate |
 | 5 | Settings UI per OS (space style, punctuation, digits, clear learned words) | ~1 week | — |
 
 Release v0.1 after step 1 (Linux), then add macOS and Windows as they land.

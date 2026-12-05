@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Windows installer for the Burmese phonetic IME. Built on Linux with wixl
+     (packaging/windows/build-msi.sh). Installs the 64-bit and 32-bit TSF DLLs
+     and registers both (COM class + TSF profile under Burmese + keyboard
+     categories) through their exported MsiRegister custom action. -->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*"
+           Name="Burmese Phonetic IME"
+           Language="1033"
+           Version="$(var.Version)"
+           Manufacturer="Burmese IME contributors"
+           UpgradeCode="E9C5EB2D-BFE1-4E7A-AB6C-F2E7F227E3E6">
+    <Package InstallerVersion="500"
+             Compressed="yes"
+             InstallScope="perMachine"
+             Description="Type Burmese by sound in Latin letters"
+             Comments="https://gitlab.com/farout101/bime-reimagine" />
+
+    <Media Id="1" Cabinet="ime.cab" EmbedCab="yes" />
+    <Icon Id="AppIcon" SourceFile="burmese.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <Property Id="ARPHELPLINK" Value="https://gitlab.com/farout101/bime-reimagine" />
+
+    <!-- Replace any older version on install. -->
+    <Upgrade Id="E9C5EB2D-BFE1-4E7A-AB6C-F2E7F227E3E6">
+      <UpgradeVersion Minimum="0.0.0" Maximum="$(var.Version)" IncludeMinimum="yes" IncludeMaximum="no" Property="OLDERFOUND" />
+    </Upgrade>
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLDIR" Name="Burmese Phonetic IME">
+          <Component Id="Ime64" Guid="0C3F5E59-2E6D-4C4B-9C8A-3B1E6D2A7F41" Win64="yes">
+            <File Id="Dll64" Name="burmese_ime_tsf64.dll" Source="burmese_ime_tsf64.dll" KeyPath="yes" />
+          </Component>
+          <Component Id="Ime32" Guid="5A8B2C17-9F4E-4D3A-8B6C-1E2F3A4B5C6D" Win64="yes">
+            <File Id="Dll32" Name="burmese_ime_tsf32.dll" Source="burmese_ime_tsf32.dll" KeyPath="yes" />
+          </Component>
+          <Component Id="Assets" Guid="7D1E9A42-6C3B-4F8E-A2D5-9B0C1E3F4A5B" Win64="yes">
+            <File Id="IconFile" Name="burmese.ico" Source="burmese.ico" KeyPath="yes" />
+            <File Id="License" Name="README.txt" Source="README.txt" />
+          </Component>
+        </Directory>
+      </Directory>
+    </Directory>
+
+    <Feature Id="Complete" Title="Burmese Phonetic IME" Level="1">
+      <ComponentRef Id="Ime64" />
+      <ComponentRef Id="Ime32" />
+      <ComponentRef Id="Assets" />
+    </Feature>
+
+    <!-- Registration: Windows Installer runs a copy of each DLL from the
+         Binary table (in a process of matching bitness) and calls its
+         MsiRegister / MsiUnregister export. The installed DLL's path arrives
+         as CustomActionData via the property-setting actions (type 51).
+         Deferred actions sit between InstallInitialize (1500) and
+         InstallFinalize. -->
+    <Binary Id="Helper64" SourceFile="burmese_ime_tsf64.dll" />
+    <Binary Id="Helper32" SourceFile="burmese_ime_tsf32.dll" />
+
+    <CustomAction Id="SetRegister64Data" Property="Register64" Value="[INSTALLDIR]burmese_ime_tsf64.dll" />
+    <CustomAction Id="SetRegister32Data" Property="Register32" Value="[INSTALLDIR]burmese_ime_tsf32.dll" />
+    <CustomAction Id="Register64" BinaryKey="Helper64" DllEntry="MsiRegister" Execute="deferred" Impersonate="no" Return="check" />
+    <CustomAction Id="Register32" BinaryKey="Helper32" DllEntry="MsiRegister" Execute="deferred" Impersonate="no" Return="check" />
+    <CustomAction Id="Unregister64" BinaryKey="Helper64" DllEntry="MsiUnregister" Execute="deferred" Impersonate="no" Return="ignore" />
+    <CustomAction Id="Unregister32" BinaryKey="Helper32" DllEntry="MsiUnregister" Execute="deferred" Impersonate="no" Return="ignore" />
+
+    <InstallExecuteSequence>
+      <!-- Explicit numbers: wixl does not resolve Before/After reliably.
+           1450: remove an older version completely (including its
+           unregistration) before this one installs. 3400: unregister before
+           RemoveFiles (3500). 4010+: register after InstallFiles (4000). -->
+      <RemoveExistingProducts Sequence="1450" />
+      <Custom Action="Unregister64" Sequence="3400">REMOVE="ALL"</Custom>
+      <Custom Action="Unregister32" Sequence="3401">REMOVE="ALL"</Custom>
+      <Custom Action="SetRegister64Data" Sequence="1010">NOT REMOVE</Custom>
+      <Custom Action="SetRegister32Data" Sequence="1011">NOT REMOVE</Custom>
+      <Custom Action="Register64" Sequence="4010">NOT REMOVE</Custom>
+      <Custom Action="Register32" Sequence="4011">NOT REMOVE</Custom>
+    </InstallExecuteSequence>
+  </Product>
+</Wix>

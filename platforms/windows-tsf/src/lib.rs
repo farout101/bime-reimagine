@@ -1,0 +1,94 @@
+//! Windows input method (TSF text service) for the Burmese phonetic IME.
+//!
+//! Windows loads this DLL into every app that receives text. It translates
+//! TSF key events into calls to `burmese_ime_core::Session`, shows the
+//! highlighted candidate as an inline composition, and draws a candidate
+//! window. All input behaviour lives in `core`.
+//!
+//! Layout:
+//! * `dll`        – DLL entry points, class factory, (un)registration
+//! * `service`    – the text service: activation, key handling, composition
+//! * `candidates` – the candidate popup window
+//! * `keys`       – virtual-key → engine key translation
+//!
+//! On non-Windows targets this crate is empty, so `cargo test --workspace`
+//! still works on Linux.
+#![cfg(windows)]
+#![allow(non_snake_case)]
+
+mod candidates;
+mod dll;
+mod keys;
+mod service;
+
+use std::sync::Mutex;
+
+use burmese_ime_core::Engine;
+use windows::core::GUID;
+
+/// COM class of the text service.
+pub const CLSID_TEXT_SERVICE: GUID = GUID::from_u128(0x4B12B5DC_EA9E_49DD_91E4_B503FBA309BD);
+/// TSF language profile under Burmese.
+pub const GUID_PROFILE: GUID = GUID::from_u128(0x8BF9E0DA_8649_4EC8_B421_D9DFDCD593F2);
+/// Burmese (Myanmar): MAKELANGID(LANG_BURMESE, SUBLANG_DEFAULT).
+pub const LANGID_BURMESE: u16 = 0x0455;
+pub const DESCRIPTION: &str = "Burmese (Phonetic)";
+
+/// One engine (dictionary + learned words) per process, shared by every text field.
+static ENGINE: Mutex<Option<Engine>> = Mutex::new(None);
+
+fn user_data_path() -> Option<std::path::PathBuf> {
+    std::env::var_os("APPDATA").map(|d| {
+        std::path::PathBuf::from(d)
+            .join("BurmeseIME")
+            .join("user.tsv")
+    })
+}
+
+pub(crate) fn with_engine<R>(f: impl FnOnce(&mut Engine) -> R) -> R {
+    let mut guard = ENGINE.lock().unwrap_or_else(|e| e.into_inner());
+    let engine = guard.get_or_insert_with(|| {
+        let mut e = Engine::new();
+        if let Some(text) = user_data_path().and_then(|p| std::fs::read_to_string(p).ok()) {
+            e.load_user_data(&text);
+        }
+        e
+    });
+    f(engine)
+}
+
+/// Persist learned words. Fails silently in sandboxed apps that can't write %APPDATA%.
+pub(crate) fn save_engine() {
+    let Some(path) = user_data_path() else { return };
+    let data = with_engine(|e| e.user_data());
+    if let Some(dir) = path.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let tmp = path.with_extension("tmp");
+    if std::fs::write(&tmp, data).is_ok() {
+        let _ = std::fs::rename(&tmp, &path);
+    }
+}
+
+/// Run `f`, turning a panic into `fallback`. A panic must never unwind into
+/// the host application.
+pub(crate) fn guard<T>(fallback: T, f: impl FnOnce() -> T) -> T {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).unwrap_or(fallback)
+}
+
+/// Marks state owned by an apartment-threaded (STA) COM object. TSF creates
+/// text services, edit sessions and sinks on an app's UI thread and only ever
+/// calls them on that thread, so this state is never actually shared across
+/// threads. `windows` requires `Send + Sync` for every COM object, which plain
+/// `Rc`/`RefCell` can't provide; this wrapper states the STA guarantee instead.
+pub(crate) struct Sta<T>(pub T);
+unsafe impl<T> Send for Sta<T> {}
+unsafe impl<T> Sync for Sta<T> {}
+
+pub(crate) fn wide(s: &str) -> Vec<u16> {
+    s.encode_utf16().collect()
+}
+
+pub(crate) fn wide_z(s: &str) -> Vec<u16> {
+    s.encode_utf16().chain(std::iter::once(0)).collect()
+}

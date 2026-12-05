@@ -147,6 +147,27 @@ impl Session {
         self.selected = 0;
     }
 
+    /// Whether [`Session::process_key`] would consume `key`, without changing
+    /// anything. Frontends whose OS asks first (Windows TSF `OnTestKeyDown`)
+    /// use this. While composing every key is consumed: a character that ends
+    /// the word is returned unhandled with a commit, and the frontend then
+    /// inserts the word and the character itself.
+    pub fn would_handle(&self, key: Key) -> bool {
+        if key == Key::ToggleMode {
+            return true;
+        }
+        if self.english {
+            return false;
+        }
+        if self.is_composing() {
+            return true;
+        }
+        match key {
+            Key::Char(c) => c.is_ascii_alphabetic() || self.direct(c).is_some(),
+            _ => false,
+        }
+    }
+
     pub fn process_key(&mut self, engine: &mut Engine, key: Key) -> KeyResult {
         if key == Key::ToggleMode {
             let commit = self.is_composing().then(|| self.commit_selected(engine));
@@ -326,6 +347,24 @@ mod tests {
         assert!(!s.process_key(&mut e, Key::Char('a')).handled);
         s.process_key(&mut e, Key::ToggleMode);
         assert!(s.process_key(&mut e, Key::Char('a')).handled);
+    }
+
+    #[test]
+    fn would_handle_matches_process_key_when_idle() {
+        let mut e = Engine::new();
+        for key in [
+            Key::Char('k'),
+            Key::Char(','),
+            Key::Char('?'),
+            Key::Char('5'),
+            Key::Enter,
+            Key::Space,
+        ] {
+            let s = Session::default();
+            let predicted = s.would_handle(key);
+            let mut s2 = Session::default();
+            assert_eq!(predicted, s2.process_key(&mut e, key).handled, "{key:?}");
+        }
     }
 
     #[test]

@@ -53,6 +53,15 @@ Learned words are saved to `~/.local/share/burmese-ime/user.tsv`.
 `web/index.html` (a romaji editor with inline conversion and a candidate popup).
 CI builds it on every push as a downloadable artifact.
 
+## Windows
+
+`platforms/windows-tsf/` is a TSF text service written in Rust on top of the
+same core. Install `BurmesePhoneticIME-<version>-x64.msi` (from CI artifacts
+or `packaging/windows/build-msi.sh`), then add the keyboard:
+Settings → Time & language → Language & region → add **Burmese** →
+Language options → add keyboard **Burmese (Phonetic)**. Switch with Win+Space.
+Learned words go to `%APPDATA%\BurmeseIME\user.tsv`.
+
 ## Roadmap
 
 Targets: **Linux, Windows, macOS** as native input methods. Details in
@@ -61,4 +70,4 @@ Targets: **Linux, Windows, macOS** as native input methods. Details in
 1. C ABI crate (`ffi/`), Shift toggle, larger dictionary + bigram ranking
 2. Linux: IBus engine (`.deb`, `.rpm`), then Fcitx5
 3. macOS: InputMethodKit (`.pkg`)
-4. Windows: TSF text service (`.msi`)
+4. Windows: TSF text service (`.msi`) — first version done; needs testing on real Windows

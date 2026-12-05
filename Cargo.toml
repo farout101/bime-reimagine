@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["core", "cli", "wasm", "ffi"]
+members = ["core", "cli", "wasm", "ffi", "platforms/windows-tsf"]
 
 [workspace.package]
 version = "0.1.0"
