@@ -13,6 +13,9 @@ mhar / htarr         → မှာ / ထား
 Download: [Releases](https://github.com/farout101/bime-reimagine/releases/latest)
 (Windows `.msi`, Ubuntu/Debian `.deb`, Fedora `.rpm`).
 
+**[User guide](docs/USER_GUIDE.md)**: installing, every key, how to type every
+Burmese sound, word-by-word editing, settings and troubleshooting.
+
 ## Typing
 
 | Key | Action |
@@ -85,6 +88,22 @@ packaging/linux/build-deb.sh                           # → dist/*.deb
 
 Packaging, Windows cross-builds and releases: [`packaging/README.md`](packaging/README.md).
 Platform status and roadmap: [`docs/PLATFORM_PLAN.md`](docs/PLATFORM_PLAN.md).
+
+## Acknowledgements
+
+This input method stands on the work of **Sayar Ye Kyaw Thu** (NLP researcher, and
+leader of the [myWord](https://github.com/ye-kyaw-thu/myWord) project). The
+30,000-word dictionary and the word-pair statistics that rank its suggestions come
+from the myWord word-segmentation dictionaries, built from a corpus of about
+12 million words that he and his students and colleagues (the NLP Lab., UTYCC, and
+the other contributors listed in the myWord README) segmented by hand over several
+years. ဆရာ့ကို အထူးကျေးဇူးတင်ပါတယ်။
+
+If you use this project's dictionary in research, please cite myWord as its author asks:
+
+```
+myWord: Syllable, Word and Phrase Segmenter for Burmese, Ye Kyaw Thu, Sept 2021, GitHub Link: https://github.com/ye-kyaw-thu/myWord
+```
 
 ## License
 

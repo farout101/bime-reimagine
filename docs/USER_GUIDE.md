@@ -1,0 +1,561 @@
+# Burmese (Phonetic) user guide
+
+Type Burmese the way it sounds, in Latin letters, and get standard Unicode Burmese:
+
+```
+mingalarpar      → မင်္ဂလာပါ
+kyayzutinpartal  → ကျေးဇူးတင်ပါတယ်
+```
+
+You don't have to learn a keyboard layout. Type the sound, look at the word the
+IME suggests, and press **Space** for the next suggestion or **Enter** to accept.
+
+**Contents**
+
+1. [Install and turn it on](#1-install-and-turn-it-on)
+2. [Typing basics](#2-typing-basics)
+3. [All keys](#3-all-keys)
+4. [How to type every sound (romanization reference)](#4-how-to-type-every-sound)
+5. [Example words](#5-example-words)
+6. [Editing word by word](#6-editing-word-by-word)
+7. [Learning, forgetting and privacy](#7-learning-forgetting-and-privacy)
+8. [Settings](#8-settings)
+9. [Troubleshooting](#9-troubleshooting)
+10. [Files, updates and uninstalling](#10-files-updates-and-uninstalling)
+11. [Building from source](#building-from-source)
+12. [Credits](#credits)
+
+---
+
+## 1. Install and turn it on
+
+### 1.1 Requirements
+
+| System | Supported | What else is needed |
+|---|---|---|
+| **Ubuntu 22.04+, Debian 12+, Linux Mint 21+** (64-bit PC) | ✔ `.deb` | IBus, Python 3, PyGObject: installed automatically by `apt` |
+| **Fedora 38+** (64-bit PC) | ✔ `.rpm` | IBus, Python 3, PyGObject: installed automatically by `dnf` |
+| **Windows 10 / 11** (64-bit) | ✔ `.msi` | nothing |
+| Other Linux (Arch, openSUSE…), ARM computers, Windows on ARM | build from source, see [Building](#building-from-source) | |
+| macOS | not available yet | |
+
+Details of the Linux packages:
+
+| Needed for | Ubuntu / Debian package | Fedora package |
+|---|---|---|
+| typing (required) | `ibus` ≥ 1.5, `python3` ≥ 3.8, `python3-gi`, `gir1.2-ibus-1.0` | `ibus` ≥ 1.5, `python3` ≥ 3.8, `python3-gobject` |
+| the settings window (recommended) | `gir1.2-gtk-4.0`, `gir1.2-adw-1` ≥ 1.4 | `gtk4`, `libadwaita` ≥ 1.4 |
+| showing Burmese text | a Unicode Burmese font: `fonts-noto-core` or `fonts-padauk` | `google-noto-sans-myanmar-fonts` or `padauk-fonts` |
+
+* `apt` and `dnf` install the required and recommended packages for you when you
+  install the `.deb` / `.rpm` as shown below.
+* libadwaita 1.4 comes with **Ubuntu 24.04+, Debian 13+ and Fedora 39+**. On older
+  systems (Ubuntu 22.04, Debian 12) typing works fully, but the settings window
+  can't open; edit the settings file by hand instead ([section 8](#8-settings)).
+* GNOME (Ubuntu, Fedora) uses IBus already. On KDE, Xfce and others, see
+  [Other desktops](#other-linux-desktops-kde-xfce-cinnamon) below.
+* Windows 10 and 11 already include a Burmese font ("Myanmar Text").
+
+Download the file for your system from the
+[latest release](https://github.com/farout101/bime-reimagine/releases/latest):
+
+| File | For |
+|---|---|
+| `ibus-burmese-phonetic_<version>_amd64.deb` | Ubuntu, Debian, Linux Mint |
+| `ibus-burmese-phonetic-<version>-1.x86_64.rpm` | Fedora |
+| `BurmesePhoneticIME-<version>-x64.msi` | Windows 10 / 11 |
+| `SHA256SUMS` | optional: check the download with `sha256sum -c SHA256SUMS --ignore-missing` |
+
+### 1.2 Ubuntu, Debian, Linux Mint
+
+1. Open a terminal in the folder with the download (usually **Downloads**) and install it.
+   Keep the `./`: it tells apt to use the file and to fetch everything it needs:
+
+   ```sh
+   cd ~/Downloads
+   sudo apt install ./ibus-burmese-phonetic_*_amd64.deb
+   ```
+
+   (Double-clicking the file to open it in the Software app works too.)
+2. Install a Burmese font if Burmese text shows as boxes:
+   `sudo apt install fonts-noto-core`
+3. Restart IBus so it sees the new input method: `ibus restart`
+   (or log out and back in).
+4. **Settings → Keyboard → Input Sources → + (Add Input Source) → Burmese →
+   Burmese (Phonetic) → Add**. If Burmese isn't in the list, click **⋮** at the
+   bottom to show all languages.
+5. Switch to it with **Super + Space** and start typing.
+
+### 1.3 Fedora
+
+1. Install it with dnf (it fetches everything it needs):
+
+   ```sh
+   cd ~/Downloads
+   sudo dnf install ./ibus-burmese-phonetic-*.x86_64.rpm
+   ```
+2. If Burmese text shows as boxes: `sudo dnf install google-noto-sans-myanmar-fonts`
+3. `ibus restart` (or log out and back in).
+4. **Settings → Keyboard → Input Sources → + → Burmese → Burmese (Phonetic)**.
+5. Switch with **Super + Space**.
+
+### Other Linux desktops (KDE, Xfce, Cinnamon…)
+
+This input method runs inside **IBus**. After installing the package:
+
+1. Make IBus your input method framework. On Debian/Ubuntu: `im-config -n ibus`.
+   On other systems, set these in `~/.profile` (or your desktop's environment
+   settings) and log out and back in:
+
+   ```sh
+   export GTK_IM_MODULE=ibus
+   export QT_IM_MODULE=ibus
+   export XMODIFIERS=@im=ibus
+   ```
+2. Run `ibus-setup` → **Input Method → Add → Burmese → Burmese (Phonetic)**.
+3. Switch with the shortcut shown in `ibus-setup` (default **Super + Space**).
+
+KDE Plasma on Wayland prefers Fcitx 5. If IBus doesn't work there, the IME can't
+be used on that desktop yet (a Fcitx 5 version is planned).
+
+### 1.4 Windows 10 / 11
+
+1. Double-click `BurmesePhoneticIME-<version>-x64.msi`.
+   * If Windows says **"Windows protected your PC"**, click **More info → Run anyway**.
+     The installer isn't code-signed yet; this warning is expected.
+   * Accept the administrator prompt: input methods are installed for the whole PC.
+2. **Settings → Time & language → Language & region → Add a language → Burmese
+   (Myanmar) → Next → Install** (the extra language features are optional).
+3. Next to **Burmese**, click **⋯ → Language options → Keyboards → Add a keyboard →
+   Burmese (Phonetic)**. You can remove the other Burmese keyboard Windows added
+   if you don't use it.
+4. Switch with **Win + Space**. If the keyboard doesn't appear, sign out and in once.
+
+The installer adds the input method for both 64-bit and 32-bit apps, plus a Start
+menu item **Burmese (Phonetic) Settings**.
+
+### Switching keyboards
+
+| System | Shortcut |
+|---|---|
+| GNOME (Ubuntu, Fedora) | **Super + Space** |
+| Windows | **Win + Space** |
+
+Inside Burmese (Phonetic) you can also flip to plain English for a moment by
+**tapping Shift on its own** (see [Settings](#8-settings) to use Ctrl or nothing instead).
+The icon shows **မ** in Burmese mode and **A** in English mode.
+
+---
+
+## 2. Typing basics
+
+1. **Type the sound** of a word or a whole phrase: `kyaungthar`.
+2. The best guess appears **underlined in your text** (ကျောင်းသား) and a
+   **list of other choices** appears under it.
+3. Then:
+   * **Enter** (or **1**–**9**) puts the word in your text;
+   * **Space** or **↓** moves to the next choice, **↑** to the previous one;
+   * **Backspace** removes the last letter you typed; **Esc** throws the word away.
+4. Typing punctuation (`,` `.` `?` `!` …) after a word also puts the word in,
+   followed by the punctuation. (Space doesn't: it moves to the next choice, unless you
+   change that in [Settings](#8-settings).)
+
+You can type a whole sentence without stopping: `kyayzutinpartal` gives
+ကျေးဇူးတင်ပါတယ်. Short pieces are often easier to check, though.
+
+**Punctuation and digits** (when not in the middle of a word):
+
+| Type | Get |
+|---|---|
+| `,` | ၊ |
+| `.` | ။ |
+| `0`–`9` | 0–9 (or ၀–၉ if "Burmese digits" is on in [Settings](#8-settings)) |
+
+---
+
+## 3. All keys
+
+While a word is being typed (underlined):
+
+| Key | What it does |
+|---|---|
+| letters, `.` `:` `'` `-` | add to the word |
+| **Space**, **↓**, **Tab** | next choice (or "commit" if you changed the Space setting) |
+| **↑** | previous choice |
+| **Page Down / Page Up** | next / previous page of choices |
+| **1**–**9** | take that choice from the current page |
+| **Enter** | take the highlighted choice |
+| **Backspace** | delete the last typed letter |
+| **Esc** | cancel the word |
+| **← / →** | edit word by word ([section 6](#6-editing-word-by-word)) |
+| **Shift + ← / →** | make the focused word shorter / longer |
+| **Ctrl + Delete** | forget the highlighted choice ([section 7](#7-learning-forgetting-and-privacy)) |
+| a click on a choice | take it |
+
+Any time:
+
+| Key | What it does |
+|---|---|
+| **Shift** tapped alone | switch Burmese ↔ English (finishes the word first) |
+| **Ctrl / Alt / Super shortcuts** (Ctrl+S, Ctrl+C…) | always go to the app; a word in progress is kept |
+
+---
+
+## 4. How to type every sound
+
+A Burmese syllable = **consonant** (+ optional **w** / **y** / **h** sound) + **vowel**
++ **tone**. Type them in that order: `k` + `y` + `aung` + `:` → ကျောင်း.
+
+You rarely need to be exact. The IME knows the common spellings people use in chat
+(`par`, `pa`, `bar` for ပါ; `htarr`, `htrr`, `htar:` for ထား) and picks the real
+word from its 30,000-word dictionary. When the first guess is wrong, press Space.
+
+### 4.1 Consonants
+
+| Burmese | Type | Also accepted |
+|---|---|---|
+| က | `k` | |
+| ခ | `kh` | `k` |
+| ဂ ဃ | `g` | `k` |
+| င | `ng` | |
+| စ | `s` | |
+| ဆ | `hs` | `ss`, `s` |
+| ဇ ဈ | `z` | `j`, `s` |
+| ည ဉ | `ny` | |
+| တ ဋ | `t` | |
+| ထ ဌ | `ht` | `th`, `t` |
+| ဒ ဍ ဓ ဎ | `d` | `t` |
+| န ဏ | `n` | |
+| ပ | `p` | |
+| ဖ | `hp` | `ph`, `f`, `p` |
+| ဗ ဘ | `b` | `bh`, `v`, `p` |
+| မ | `m` | |
+| ယ ရ | `y` | `r` |
+| လ ဠ | `l` | |
+| ဝ | `w` | |
+| သ | `th` | `s` |
+| ဟ | `h` | |
+| အ (no consonant) | nothing: just type the vowel | `ah` for the အ- prefix: `ahmay` → အမေ |
+
+### 4.2 Consonant + y / r / w / h
+
+| Burmese | Type | Also accepted |
+|---|---|---|
+| ကျ ကြ | `ky` | `kr`, `c`, `ch` |
+| ချ ခြ | `ch` | `c`, `ky` |
+| ဂျ ဂြ | `gy` | `j`, `gr` |
+| ပျ ပြ | `py` | `pr` |
+| ဖျ ဖြ | `hpy` | `phy`, `phr` |
+| ဗျ ဘြ | `by` | `br` |
+| မျ မြ | `my` | `mr` |
+| လျ | `ly` | |
+| ရှ သျှ လျှ | `sh` | `shy` |
+| မှ | `hm` | `mh` |
+| နှ | `hn` | `nh` |
+| လှ | `hl` | `lh` |
+| ညှ | `hny` | `nyh` |
+| ငှ | `hng` | `ngh` |
+| ဝှ | `hw` | `wh` |
+| မျှ မြှ | `hmy` | `mhy` |
+| ◌ွ (w sound) | add `w` after the consonant: `thwar` → သွား | |
+
+The ျ/ြ and ဘ/ဗ-type pairs sound the same, so the dictionary decides which one
+you get. If you need the other one, it is in the list.
+
+### 4.3 Vowels and tones
+
+Burmese has three tones on open syllables. Each row shows how the tone is chosen:
+
+* **creaky** (short, with ့ or no mark): add `.` (`nay.` → နေ့)
+* **low** (plain): the usual spelling
+* **high** (with း): add `:` (`kar:` → ကား) or use a spelling that already means
+  high: `arr` / `rr`, `onee`, `ell`, `aww`, `inn`
+
+Without a tone mark the IME picks the tone that makes a real word, so you can
+usually leave tones out.
+
+| Sound | Type | Also accepted | creaky | low | high |
+|---|---|---|---|---|---|
+| a | `a` / `ar` | `ah`, `aa`, `arr` (high), `r`/`rr` after a consonant (`mhr`, `htrr`) | က | ကာ | ကား |
+| i | `i` / `ee` | `ii` | ကိ | ကီ | ကီး |
+| u | `u` / `oo` | `uu` | ကု | ကူ | ကူး |
+| ay | `ay` | `ey`, `ei` | ကေ့ | ကေ | ကေး |
+| e | `e` / `al` | `eh`, `ae`, `el`, `ell` (high) | ကဲ့ | ကယ် | ကဲ |
+| aw | `aw` | `or`, `aww` (high) | ကော့ | ကော် | ကော |
+| o | `o` | `oh`, `oe`, `ou` | ကို့ | ကို | ကိုး |
+| an | `an` | `arn`, `am` | ကန့် | ကန် | ကန်း |
+| un (w + an) | `un` / `on` | | ကွန့် | ကွန် | ကွန်း |
+| in | `in` | `ing`, `inn` (high) | ကင့် | ကင် | ကင်း |
+| ein | `ein` | `ane`, `ain`, `ayn` | ကိန့် | ကိန် | ကိန်း |
+| oun | `oun` / `one` | `ohn`, `own`, `ome`, `onee` (high), `on` | ကုန့် | ကုန် | ကုန်း |
+| aing | `aing` | `ine`, `ai`, `ain` | ကိုင့် | ကိုင် | ကိုင်း |
+| aung | `aung` | `ong`, `aun` | ကောင့် | ကောင် | ကောင်း |
+
+Words spelled with ည် / ံ / မ် (e.g. ပြည်, ကံ, လမ်း) are found from the same sounds:
+`lan:` → လမ်း, `kan` offers ကန် and ကံ, and `pyi` gives ပြည် after မြန်မာ.
+
+### 4.4 Stopped endings (no tone)
+
+| Sound | Type | Also accepted | Burmese |
+|---|---|---|---|
+| at | `at` | `ap` | ကတ် ကပ် |
+| ut (w + at) | `ut` | | ကွတ် |
+| et | `et` | `ek` | ကက် |
+| it | `it` | `ik` | ကစ် |
+| eik | `eik` | `ate`, `ake`, `eit` | ကိတ် ကိပ် |
+| oat | `oat` | `ote`, `oke`, `ok`, `ot` | ကုတ် ကုပ် |
+| aik | `aik` | `ike`, `ite`, `ait` | ကိုက် |
+| auk | `auk` | `out`, `ouk` | ကောက် |
+
+### 4.5 Separating syllables
+
+Usually the IME finds the syllable boundaries itself. When it can't tell, put an
+apostrophe, hyphen or space between syllables. They are never typed out:
+
+```
+ka'ar  → ကအား (two syllables: က + အား), not kar (ကာ / ကား)
+```
+
+### 4.6 Words the dictionary doesn't know
+
+Names and new words are spelled out syllable by syllable from the tables above.
+Choose the right spelling once and the IME **learns the whole word**: next time it
+is in the list like any dictionary word.
+
+---
+
+## 5. Example words
+
+<!-- Every row here is checked by the test suite: typing the left column must give
+     the middle column as the first choice. -->
+<!-- examples:start -->
+| Type | First choice | Meaning |
+|---|---|---|
+| `mingalarpar` | မင်္ဂလာပါ | hello |
+| `kyayzutinpartal` | ကျေးဇူးတင်ပါတယ် | thank you |
+| `naykaunglar` | နေကောင်းလား | how are you? |
+| `sarr` | စား | eat |
+| `thwarmal` | သွားမယ် | (I) will go |
+| `mhar` | မှာ | at; to order |
+| `htarr` | ထား | put, keep |
+| `lote` | လုပ် | do |
+| `ahlote` | အလုပ် | work |
+| `kyaungthar` | ကျောင်းသား | student |
+| `myanmar` | မြန်မာ | Myanmar |
+| `yangon` | ရန်ကုန် | Yangon |
+| `mandalay` | မန္တလေး | Mandalay |
+| `pyaw` | ပြော | speak |
+| `nay.` | နေ့ | day |
+| `kar:` | ကား | car |
+| `eik` | အိပ် | sleep |
+| `bhone` | ဘုန်း | glory (ဘုန်းကြီး monk) |
+| `mon` | မွန် | Mon |
+| `mone` | မုန် | (as in မုန်တိုင်း storm) |
+| `monee` | မုန်း | hate |
+| `ngar` | ငါ | I |
+| `chit` | ချစ် | love |
+| `myit` | မြစ် | river |
+| `ahmay` | အမေ | mother |
+| `ahpay` | အဖေ | father |
+| `thamee` | သမီး | daughter |
+| `kalay` | ကလေး | child |
+| `mhan` | မှန် | correct; glass |
+| `kaung` | ကောင်း | good |
+| `shi` | ရှိ | have, exist |
+| `nyi` | ညီ | younger brother |
+| `hlay` | လှေ | boat |
+| `hnit` | နှစ် | year; two |
+| `htamin` | ထမင်း | rice, meal |
+| `hin` | ဟင်း | curry |
+<!-- examples:end -->
+
+---
+
+## 6. Editing word by word
+
+When you type a phrase and only one word is wrong, you don't have to start again:
+
+1. Press **←** or **→** while the phrase is underlined. The phrase splits into
+   words and one word is **highlighted** (on Windows the choice list shows the
+   letters of the focused word).
+2. **←** / **→** move between words.
+3. **Space**, **↓**, **↑** or **1**–**9** choose a different word for the
+   highlighted part only. The rest stays as it is. (A number picks and moves on to the
+   next word.)
+4. If a word boundary is in the wrong place, **Shift + ←** makes the highlighted
+   word one letter shorter (the letter goes to the next word), **Shift + →** one
+   letter longer.
+5. **Enter** puts the whole phrase in. **Esc** goes back to the normal list.
+   Typing a letter or Backspace also goes back.
+
+Example: `thwarmalnaw` gives သွားမယ်နော်. Press **→ →** to highlight မယ်, then
+**↓** to choose မည်, and **Enter** to get သွားမည်နော်. The IME remembers this
+choice for `thwarmalnaw`.
+
+---
+
+## 7. Learning, forgetting and privacy
+
+**It learns from what you choose:**
+
+* The word you pick for an input comes **first next time** you type that input.
+* Words you use often move up everywhere.
+* Words you spell out yourself (names, new words) are **added to its dictionary**.
+* It ranks the next word by the previous one: after မြန်မာ, `pyi` gives ပြည်.
+
+**Forgetting:** highlight a wrong word in the list and press **Ctrl + Delete**.
+A word you taught it disappears completely; a normal dictionary word just loses
+its learned boost. This is saved at once.
+
+**Privacy:**
+
+* Everything stays on your computer. Nothing is sent anywhere.
+* **Password and PIN fields:** the IME switches itself off, and every key goes
+  straight to the field.
+* **Private / incognito windows:** words are converted as usual but **nothing is
+  learned**.
+* You can turn learning off completely in [Settings](#8-settings).
+
+---
+
+## 8. Settings
+
+Open the settings window:
+
+* **Linux:** Settings → Keyboard → Burmese (Phonetic) → ⋮ → **Preferences**, or
+  "Burmese (Phonetic) Settings" in the app list.
+* **Windows:** Start menu → **Burmese (Phonetic) Settings** (also offered as the
+  keyboard's Options in Windows language settings, where Windows shows that button).
+
+Changes apply from the next word you type. Apps don't need to be restarted.
+
+| Setting | Choices | Default |
+|---|---|---|
+| Space key | **Next candidate** (Japanese style), or **Commit the word** | Next candidate |
+| Switch to English | lone tap of **Shift**, **Ctrl**, or **None** | Shift |
+| Burmese punctuation | `,` `.` → ၊ ။ | on |
+| Burmese digits | `0`–`9` → ၀–၉ | off |
+| Candidates per page | 1–9 | 9 |
+| Layout | Vertical or Horizontal list | Vertical |
+| Learn from typing | on / off | on |
+| Text size (Windows) | 10–32 pt | 14 pt |
+| Colours (Windows) | Same as Windows, Light, Dark | Same as Windows |
+
+On Linux the candidate list's font and colours follow your desktop theme.
+
+The settings are a small text file you can also edit by hand:
+`~/.config/burmese-ime/settings.toml` (Linux) or
+`%APPDATA%\BurmeseIME\settings.toml` (Windows).
+
+---
+
+## 9. Troubleshooting
+
+**"Burmese (Phonetic)" isn't in the input source list (Linux).**
+Run `ibus restart`, or log out and back in. Check that IBus is your input
+method: `im-config -n ibus` (Debian/Ubuntu), then log out and in.
+
+**Nothing happens when I type.** Check the keyboard indicator: it must say
+Burmese (Phonetic), and the icon must show **မ**, not **A**. If it shows A,
+tap Shift once.
+
+**Burmese text shows as boxes or broken letters.** Install a Unicode Burmese
+font: on Linux `sudo apt install fonts-noto-core` (Noto Sans Myanmar) or
+`fonts-padauk`; Windows 10/11 already include "Myanmar Text". This IME writes
+standard Unicode only, never Zawgyi. Text written for Zawgyi fonts looks wrong
+with Unicode fonts and the other way round.
+
+**The word I want is not first.** Press Space or ↓ to find it and choose it.
+Next time it comes first. If it is missing completely, type it syllable by
+syllable with tone marks (`.` `:`). It is learned from then on.
+
+**A wrong word keeps coming first.** Highlight it and press **Ctrl + Delete**.
+
+**Shift no longer types capitals / Shift switches modes by mistake.** Change
+"Switch to English" to Ctrl or None in [Settings](#8-settings).
+
+**Windows: "Windows protected your PC" when installing.** The installer isn't
+code-signed yet. Click **More info → Run anyway**.
+
+**Windows: no Burmese (Phonetic) under Keyboards.** Sign out and in once after
+installing, and check you added it under the **Burmese (Myanmar)** language.
+
+Still stuck? Open an issue at
+https://github.com/farout101/bime-reimagine/issues with what you typed, what you
+expected and what you got.
+
+---
+
+## 10. Files, updates and uninstalling
+
+| What | Linux | Windows |
+|---|---|---|
+| Learned words | `~/.local/share/burmese-ime/user.tsv` | `%APPDATA%\BurmeseIME\user.tsv` |
+| Settings | `~/.config/burmese-ime/settings.toml` | `%APPDATA%\BurmeseIME\settings.toml` |
+
+To **back up or move** what it learned, copy `user.tsv`. To **start fresh**,
+delete it.
+
+**Update:** download the new release and install it the same way. Learned words
+and settings are kept. On Linux run `ibus restart` afterwards.
+
+**Uninstall:**
+
+* Ubuntu/Debian: `sudo apt remove ibus-burmese-phonetic`
+* Fedora: `sudo dnf remove ibus-burmese-phonetic`
+* Windows: Settings → Apps → Installed apps → **Burmese Phonetic IME** → Uninstall
+
+Your learned words and settings stay in the folders above until you delete them.
+
+---
+
+## Building from source
+
+For systems without a package (Arch, openSUSE, ARM, …) or for development.
+
+**You need:** a recent stable [Rust](https://rustup.rs) (`rustup update stable`), `git`, a C linker (`gcc` /
+`build-essential`), and for the Linux input method the same runtime packages as
+above (IBus ≥ 1.5, Python 3 with PyGObject; GTK 4 + libadwaita ≥ 1.4 for the
+settings window).
+
+```sh
+git clone https://github.com/farout101/bime-reimagine
+cd bime-reimagine
+cargo build --release -p burmese-ime-ffi        # → target/release/libburmese_ime.so
+
+# install for IBus (system-wide)
+sudo install -Dm755 target/release/libburmese_ime.so /usr/lib/ibus-burmese/libburmese_ime.so
+sed "s/@VERSION@/dev/" platforms/linux-ibus/ibus-engine-burmese |
+  sudo install -Dm755 /dev/stdin /usr/libexec/ibus-engine-burmese
+sudo install -Dm755 platforms/linux-ibus/ibus-setup-burmese /usr/libexec/ibus-setup-burmese
+sudo install -Dm644 platforms/linux-ibus/burmese-ime-setup.desktop \
+  /usr/share/applications/burmese-ime-setup.desktop
+sudo install -Dm644 platforms/linux-ibus/icon.svg /usr/share/ibus-burmese/icon.svg
+sed "s/@VERSION@/dev/" platforms/linux-ibus/burmese-phonetic.xml.in |
+  sudo install -Dm644 /dev/stdin /usr/share/ibus/component/burmese-phonetic.xml
+ibus restart
+```
+
+(On distributions that keep helper programs elsewhere, adjust `/usr/libexec` in
+the component file accordingly.)
+
+Building the `.deb`, `.rpm` and the Windows `.msi` (cross-built on Linux with
+Docker) is described in [`packaging/README.md`](../packaging/README.md).
+
+---
+
+## Credits
+
+* **Dictionary:** the ~30,000 words and the word-pair statistics come from
+  [myWord](https://github.com/ye-kyaw-thu/myWord) by **Sayar Ye Kyaw Thu**,
+  built from a corpus of about 12 million words that he and his students and
+  colleagues (the NLP Lab., UTYCC, and the other contributors listed in the
+  myWord README) segmented by hand. Used under the MIT License, with our thanks.
+  Citation requested by the author:
+
+  ```
+  myWord: Syllable, Word and Phrase Segmenter for Burmese, Ye Kyaw Thu, Sept 2021, GitHub Link: https://github.com/ye-kyaw-thu/myWord
+  ```
+* **Burmese (Phonetic) IME:** Apache License 2.0, see
+  [`LICENSE`](../LICENSE) and [`THIRD_PARTY_NOTICES.txt`](../THIRD_PARTY_NOTICES.txt).
+

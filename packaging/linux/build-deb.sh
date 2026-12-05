@@ -61,6 +61,9 @@ Description: Burmese phonetic input method for IBus
  like a Japanese romaji IME: mingalarpar -> မင်္ဂလာပါ. Shows an inline
  preedit and a candidate list, learns the words you choose, and toggles
  Burmese/English with a single Shift tap. A settings window is included.
+ .
+ The dictionary is derived from myWord by Ye Kyaw Thu
+ (https://github.com/ye-kyaw-thu/myWord, MIT License).
 CONTROL
 cat > "$STAGE/DEBIAN/postinst" <<'POSTINST'
 #!/bin/sh

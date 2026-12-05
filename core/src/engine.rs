@@ -662,6 +662,30 @@ mod tests {
         assert_eq!(top(&fresh, "thar"), second.text);
     }
 
+    /// The examples table in the user guide must stay true.
+    #[test]
+    fn user_guide_examples() {
+        let guide = include_str!("../../docs/USER_GUIDE.md");
+        let start = guide
+            .find("<!-- examples:start -->")
+            .expect("examples:start");
+        let end = guide.find("<!-- examples:end -->").expect("examples:end");
+        let e = Engine::new();
+        let mut checked = 0;
+        for row in guide[start..end].lines() {
+            let cols: Vec<&str> = row.split('|').map(str::trim).collect();
+            let [_, input, want, ..] = cols.as_slice() else {
+                continue;
+            };
+            let Some(input) = input.strip_prefix('`').and_then(|i| i.strip_suffix('`')) else {
+                continue;
+            };
+            assert_eq!(top(&e, input), *want, "guide example `{input}`");
+            checked += 1;
+        }
+        assert!(checked >= 20, "only {checked} examples found");
+    }
+
     #[test]
     fn chat_spellings() {
         let e = Engine::new();

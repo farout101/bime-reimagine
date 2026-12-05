@@ -120,6 +120,27 @@ class SettingsWindow(Adw.ApplicationWindow):
         )
         page.add(learning)
 
+        about = Adw.PreferencesGroup(title="About")
+        credit = Adw.ActionRow(
+            title="Dictionary: myWord by Sayar Ye Kyaw Thu",
+            subtitle="Word lists hand-segmented by him and the myWord contributors "
+            "(MIT License). Thank you!",
+        )
+        credit.set_subtitle_lines(0)
+        link = Gtk.LinkButton(uri="https://github.com/ye-kyaw-thu/myWord", label="myWord")
+        link.set_valign(Gtk.Align.CENTER)
+        credit.add_suffix(link)
+        about.add(credit)
+        guide = Adw.ActionRow(title="User guide", subtitle="How to type every sound, keys, settings")
+        guide_link = Gtk.LinkButton(
+            uri="https://github.com/farout101/bime-reimagine/blob/master/docs/USER_GUIDE.md",
+            label="Open",
+        )
+        guide_link.set_valign(Gtk.Align.CENTER)
+        guide.add_suffix(guide_link)
+        about.add(guide)
+        page.add(about)
+
         view = Adw.ToolbarView()
         view.add_top_bar(Adw.HeaderBar())
         view.set_content(page)

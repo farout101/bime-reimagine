@@ -51,6 +51,9 @@ like a Japanese romaji IME: mingalarpar -> မင်္ဂလာပါ. Shows an
 preedit and a candidate list, learns the words you choose, and toggles
 Burmese/English with a single Shift tap. A settings window is included.
 
+The dictionary is derived from myWord by Ye Kyaw Thu
+(https://github.com/ye-kyaw-thu/myWord, MIT License).
+
 %install
 cp -a $STAGE/. %{buildroot}/
 

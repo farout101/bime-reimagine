@@ -43,6 +43,12 @@ $MESSAGE
 
 Type \`mingalarpar\` → မင်္ဂလာပါ. Space / ↓ / ↑ choose, 1–9 or Enter commit, Esc cancel, tap Shift alone to switch Burmese / English. It learns the words you pick.
 
+Full user guide: https://github.com/farout101/bime-reimagine/blob/master/docs/USER_GUIDE.md
+
+## Thanks
+
+The dictionary comes from [myWord](https://github.com/ye-kyaw-thu/myWord) by **Sayar Ye Kyaw Thu** and the contributors who segmented its corpus (MIT License).
+
 Packages are not code-signed yet: Windows SmartScreen asks you to confirm (More info → Run anyway). Check downloads against \`SHA256SUMS\`.
 NOTES
 

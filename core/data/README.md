@@ -13,6 +13,15 @@ words), MIT License: see [`THIRD_PARTY_NOTICES.txt`](../../THIRD_PARTY_NOTICES.t
 The script keeps Burmese-only words seen at least 5 times and pairs seen at least
 40 times, and fixes mark order so each word has one encoding.
 
+The word lists are the work of **Sayar Ye Kyaw Thu** and the contributors who
+hand-segmented the myWord corpus (listed in the
+[myWord README](https://github.com/ye-kyaw-thu/myWord#contributors)). Please cite
+it as the author asks:
+
+```
+myWord: Syllable, Word and Phrase Segmenter for Burmese, Ye Kyaw Thu, Sept 2021, GitHub Link: https://github.com/ye-kyaw-thu/myWord
+```
+
 `base.tsv` is loaded on top: a word listed there ranks at least as high as its
 frequency there (×6, the ratio between the two lists' scales). Add everyday
 words and spellings the corpus misses to `base.tsv`; don't edit the generated files.

@@ -30,7 +30,12 @@ learning). Changes apply from the next word you type.
 Learned words are stored in %APPDATA%\BurmeseIME\user.tsv, settings in
 %APPDATA%\BurmeseIME\settings.toml. Everything stays on your computer.
 
+Full user guide (how to type every sound, settings, troubleshooting):
+https://github.com/farout101/bime-reimagine/blob/master/docs/USER_GUIDE.md
+
 Project: https://github.com/farout101/bime-reimagine
+Thanks: the dictionary comes from myWord by Sayar Ye Kyaw Thu and the
+contributors who segmented its corpus (https://github.com/ye-kyaw-thu/myWord).
+
 License: Apache License 2.0 (see LICENSE.txt in this folder). The dictionary
-is built from the myWord word lists by Ye Kyaw Thu (MIT License), see
-THIRD_PARTY_NOTICES.txt.
+data is used under the MIT License, see THIRD_PARTY_NOTICES.txt.

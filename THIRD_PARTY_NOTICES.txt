@@ -1,6 +1,15 @@
 Third-party material in Burmese Phonetic IME
 ============================================
 
+With gratitude to Sayar Ye Kyaw Thu, whose myWord project gives this input
+method its dictionary, and to everyone who hand-segmented the myWord corpus
+(the students and members of the NLP Lab., UTYCC, and the other contributors
+listed in the myWord README).
+
+Citation requested by the author:
+
+  myWord: Syllable, Word and Phrase Segmenter for Burmese, Ye Kyaw Thu, Sept 2021, GitHub Link: https://github.com/ye-kyaw-thu/myWord
+
 The word list (core/data/corpus.tsv) and word-pair list (core/data/bigrams.tsv)
 are derived from the myWord word n-gram dictionaries by Ye Kyaw Thu:
 https://github.com/ye-kyaw-thu/myWord (dict_ver1/unigram-word.txt and

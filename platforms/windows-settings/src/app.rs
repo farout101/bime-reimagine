@@ -76,6 +76,8 @@ fn form() -> Vec<Kind> {
         Kind::Heading("Learning"),
         Kind::Check(ID_LEARN, "Learn from typing (put words you choose first)"),
         Kind::Note("Learned words stay on this PC. Password fields and private windows are never learned from."),
+        Kind::Heading("About"),
+        Kind::Note("Dictionary: myWord by Sayar Ye Kyaw Thu and its contributors (MIT License). Thank you! github.com/ye-kyaw-thu/myWord"),
     ]
 }
 
