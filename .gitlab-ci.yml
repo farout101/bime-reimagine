@@ -53,8 +53,19 @@ web:
     paths: [web/index.html]
     expire_in: 30 days
 
+deb:
+  stage: build
+  <<: *cargo_cache
+  script:
+    - apt-get update -qq && apt-get install -y -qq python3 >/dev/null
+    - python3 -m py_compile platforms/linux-ibus/ibus-engine-burmese
+    - packaging/linux/build-deb.sh
+  artifacts:
+    name: ibus-burmese-phonetic-$CI_COMMIT_SHORT_SHA
+    paths: [dist/*.deb]
+    expire_in: 30 days
+
 # --- Release packaging (enabled as each platform adapter lands) -------------
-# deb : image ubuntu:24.04  -> packaging/linux/build-deb.sh   -> dist/*.deb
 # rpm : image fedora:latest -> packaging/linux/build-rpm.sh   -> dist/*.rpm
 # msi : tags [windows]      -> packaging/windows/build-msi.ps1 -> dist/*.msi
 # pkg : tags [macos]        -> packaging/macos/build-pkg.sh    -> dist/*.pkg

@@ -1,0 +1,13 @@
+[package]
+name = "burmese-ime-ffi"
+description = "C ABI for native Burmese IME frontends (IBus, Fcitx5, TSF, InputMethodKit)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "burmese_ime"
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+burmese-ime-core = { path = "../core" }

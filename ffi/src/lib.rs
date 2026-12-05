@@ -1,0 +1,363 @@
+//! C ABI over the Burmese IME engine, shared by every native frontend.
+//! The matching header is `ffi/include/burmese_ime.h`.
+//!
+//! Model: one `BimeEngine` per process (dictionary + learned words), one
+//! `BimeSession` per text field / input context. Strings returned to C are
+//! UTF-8, NUL-terminated, and must be released with `bime_string_free`.
+//! No function panics across the boundary: on internal error it returns
+//! 0 / NULL.
+
+use std::ffi::{c_char, CStr, CString};
+use std::fs;
+use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::path::PathBuf;
+
+use burmese_ime_core::{Engine, Key, Session};
+
+pub const BIME_KEY_CHAR: u32 = 0;
+pub const BIME_KEY_SPACE: u32 = 1;
+pub const BIME_KEY_ENTER: u32 = 2;
+pub const BIME_KEY_BACKSPACE: u32 = 3;
+pub const BIME_KEY_ESCAPE: u32 = 4;
+pub const BIME_KEY_UP: u32 = 5;
+pub const BIME_KEY_DOWN: u32 = 6;
+pub const BIME_KEY_TAB: u32 = 7;
+pub const BIME_KEY_PAGE_UP: u32 = 8;
+pub const BIME_KEY_PAGE_DOWN: u32 = 9;
+pub const BIME_KEY_TOGGLE_MODE: u32 = 10;
+
+pub const BIME_HANDLED: u32 = 1;
+pub const BIME_HAS_COMMIT: u32 = 2;
+pub const BIME_COMPOSING: u32 = 4;
+pub const BIME_ENGLISH: u32 = 8;
+
+pub struct BimeEngine {
+    engine: Engine,
+    user_path: Option<PathBuf>,
+}
+
+pub struct BimeSession {
+    session: Session,
+    commit: Option<String>,
+}
+
+fn guard<T>(fallback: T, f: impl FnOnce() -> T) -> T {
+    catch_unwind(AssertUnwindSafe(f)).unwrap_or(fallback)
+}
+
+unsafe fn path_arg(p: *const c_char) -> Option<PathBuf> {
+    if p.is_null() {
+        return None;
+    }
+    CStr::from_ptr(p)
+        .to_str()
+        .ok()
+        .filter(|s| !s.is_empty())
+        .map(PathBuf::from)
+}
+
+fn c_string(s: &str) -> *mut c_char {
+    CString::new(s.replace('\0', "")).map_or(std::ptr::null_mut(), CString::into_raw)
+}
+
+fn flags(s: &BimeSession, handled: bool) -> u32 {
+    let mut f = 0;
+    if handled {
+        f |= BIME_HANDLED;
+    }
+    if s.commit.is_some() {
+        f |= BIME_HAS_COMMIT;
+    }
+    if s.session.is_composing() {
+        f |= BIME_COMPOSING;
+    }
+    if s.session.is_english() {
+        f |= BIME_ENGLISH;
+    }
+    f
+}
+
+/// Create the engine with the built-in dictionary. `user_path` (may be NULL)
+/// is the learned-words file: loaded now if it exists, written by `bime_engine_save`.
+///
+/// # Safety
+/// `user_path` must be NULL or a valid NUL-terminated string.
+#[no_mangle]
+pub unsafe extern "C" fn bime_engine_new(user_path: *const c_char) -> *mut BimeEngine {
+    let user_path = path_arg(user_path);
+    guard(std::ptr::null_mut(), || {
+        let mut engine = Engine::new();
+        if let Some(text) = user_path.as_ref().and_then(|p| fs::read_to_string(p).ok()) {
+            engine.load_user_data(&text);
+        }
+        Box::into_raw(Box::new(BimeEngine { engine, user_path }))
+    })
+}
+
+/// # Safety
+/// `e` must come from `bime_engine_new` (or be NULL) and not be used afterwards.
+#[no_mangle]
+pub unsafe extern "C" fn bime_engine_free(e: *mut BimeEngine) {
+    if !e.is_null() {
+        drop(Box::from_raw(e));
+    }
+}
+
+/// Add words from a `word<TAB>frequency` file. Returns the number added, or -1.
+///
+/// # Safety
+/// `e` must be a live engine; `path` a valid NUL-terminated string.
+#[no_mangle]
+pub unsafe extern "C" fn bime_engine_load_dictionary(
+    e: *mut BimeEngine,
+    path: *const c_char,
+) -> i32 {
+    let (Some(e), Some(path)) = (e.as_mut(), path_arg(path)) else {
+        return -1;
+    };
+    guard(-1, || match fs::read_to_string(&path) {
+        Ok(text) => e.engine.dictionary_mut().load_tsv(&text).added as i32,
+        Err(_) => -1,
+    })
+}
+
+/// Write learned words to the user file. Returns true on success.
+///
+/// # Safety
+/// `e` must be a live engine.
+#[no_mangle]
+pub unsafe extern "C" fn bime_engine_save(e: *const BimeEngine) -> bool {
+    let Some(e) = e.as_ref() else { return false };
+    guard(false, || {
+        let Some(path) = &e.user_path else {
+            return false;
+        };
+        if let Some(dir) = path.parent() {
+            let _ = fs::create_dir_all(dir);
+        }
+        let tmp = path.with_extension("tmp");
+        fs::write(&tmp, e.engine.user_data())
+            .and_then(|_| fs::rename(&tmp, path))
+            .is_ok()
+    })
+}
+
+#[no_mangle]
+pub extern "C" fn bime_session_new() -> *mut BimeSession {
+    guard(std::ptr::null_mut(), || {
+        Box::into_raw(Box::new(BimeSession {
+            session: Session::default(),
+            commit: None,
+        }))
+    })
+}
+
+/// # Safety
+/// `s` must come from `bime_session_new` (or be NULL) and not be used afterwards.
+#[no_mangle]
+pub unsafe extern "C" fn bime_session_free(s: *mut BimeSession) {
+    if !s.is_null() {
+        drop(Box::from_raw(s));
+    }
+}
+
+/// Feed one key. `codepoint` is used with `BIME_KEY_CHAR`.
+/// Returns `BIME_*` flags. If `BIME_HAS_COMMIT` is set, insert the text from
+/// `bime_session_take_commit`. If `BIME_HANDLED` is clear, also pass the key to the app.
+///
+/// # Safety
+/// `e` and `s` must be live handles.
+#[no_mangle]
+pub unsafe extern "C" fn bime_session_key(
+    e: *mut BimeEngine,
+    s: *mut BimeSession,
+    key: u32,
+    codepoint: u32,
+) -> u32 {
+    let (Some(e), Some(s)) = (e.as_mut(), s.as_mut()) else {
+        return 0;
+    };
+    let key = match key {
+        BIME_KEY_CHAR => match char::from_u32(codepoint) {
+            Some(c) => Key::Char(c),
+            None => return flags(s, false),
+        },
+        BIME_KEY_SPACE => Key::Space,
+        BIME_KEY_ENTER => Key::Enter,
+        BIME_KEY_BACKSPACE => Key::Backspace,
+        BIME_KEY_ESCAPE => Key::Escape,
+        BIME_KEY_UP => Key::Up,
+        BIME_KEY_DOWN => Key::Down,
+        BIME_KEY_TAB => Key::Tab,
+        BIME_KEY_PAGE_UP => Key::PageUp,
+        BIME_KEY_PAGE_DOWN => Key::PageDown,
+        BIME_KEY_TOGGLE_MODE => Key::ToggleMode,
+        _ => return flags(s, false),
+    };
+    guard(0, || {
+        let r = s.session.process_key(&mut e.engine, key);
+        s.commit = r.commit;
+        flags(s, r.handled)
+    })
+}
+
+/// Commit candidate `index` (absolute index into the candidate list). Returns flags.
+///
+/// # Safety
+/// `e` and `s` must be live handles.
+#[no_mangle]
+pub unsafe extern "C" fn bime_session_select(
+    e: *mut BimeEngine,
+    s: *mut BimeSession,
+    index: u32,
+) -> u32 {
+    let (Some(e), Some(s)) = (e.as_mut(), s.as_mut()) else {
+        return 0;
+    };
+    guard(0, || {
+        let r = s.session.select(&mut e.engine, index as usize);
+        s.commit = r.commit;
+        flags(s, r.handled)
+    })
+}
+
+/// Drop any composition without committing.
+///
+/// # Safety
+/// `s` must be a live session.
+#[no_mangle]
+pub unsafe extern "C" fn bime_session_reset(s: *mut BimeSession) {
+    if let Some(s) = s.as_mut() {
+        s.session.reset();
+        s.commit = None;
+    }
+}
+
+/// Text to commit after the last call, or NULL. Free with `bime_string_free`.
+///
+/// # Safety
+/// `s` must be a live session.
+#[no_mangle]
+pub unsafe extern "C" fn bime_session_take_commit(s: *mut BimeSession) -> *mut c_char {
+    s.as_mut()
+        .and_then(|s| s.commit.take())
+        .map_or(std::ptr::null_mut(), |t| c_string(&t))
+}
+
+/// Inline preedit (the highlighted candidate). Free with `bime_string_free`.
+///
+/// # Safety
+/// `s` must be a live session.
+#[no_mangle]
+pub unsafe extern "C" fn bime_session_preedit(s: *const BimeSession) -> *mut c_char {
+    s.as_ref().map_or(std::ptr::null_mut(), |s| {
+        c_string(if s.session.is_composing() {
+            s.session.preedit()
+        } else {
+            ""
+        })
+    })
+}
+
+/// The romanized text typed so far. Free with `bime_string_free`.
+///
+/// # Safety
+/// `s` must be a live session.
+#[no_mangle]
+pub unsafe extern "C" fn bime_session_raw(s: *const BimeSession) -> *mut c_char {
+    s.as_ref()
+        .map_or(std::ptr::null_mut(), |s| c_string(s.session.raw_input()))
+}
+
+/// # Safety
+/// `s` must be a live session.
+#[no_mangle]
+pub unsafe extern "C" fn bime_session_candidate_count(s: *const BimeSession) -> u32 {
+    s.as_ref()
+        .map_or(0, |s| s.session.candidates().len() as u32)
+}
+
+/// Candidate `index`, or NULL. Free with `bime_string_free`.
+///
+/// # Safety
+/// `s` must be a live session.
+#[no_mangle]
+pub unsafe extern "C" fn bime_session_candidate(s: *const BimeSession, index: u32) -> *mut c_char {
+    s.as_ref()
+        .and_then(|s| s.session.candidates().get(index as usize))
+        .map_or(std::ptr::null_mut(), |c| c_string(&c.text))
+}
+
+/// # Safety
+/// `s` must be a live session.
+#[no_mangle]
+pub unsafe extern "C" fn bime_session_selected(s: *const BimeSession) -> u32 {
+    s.as_ref().map_or(0, |s| s.session.selected() as u32)
+}
+
+/// # Safety
+/// `s` must be a live session.
+#[no_mangle]
+pub unsafe extern "C" fn bime_session_page_size(s: *const BimeSession) -> u32 {
+    s.as_ref().map_or(9, |s| s.session.config.page_size as u32)
+}
+
+/// Options: Space commits (else cycles), Burmese punctuation, Burmese digits.
+///
+/// # Safety
+/// `s` must be a live session.
+#[no_mangle]
+pub unsafe extern "C" fn bime_session_configure(
+    s: *mut BimeSession,
+    space_commits: bool,
+    punctuation: bool,
+    digits: bool,
+) {
+    if let Some(s) = s.as_mut() {
+        s.session.config.space_commits = space_commits;
+        s.session.config.burmese_punctuation = punctuation;
+        s.session.config.burmese_digits = digits;
+    }
+}
+
+/// # Safety
+/// `p` must come from this library (or be NULL) and not be used afterwards.
+#[no_mangle]
+pub unsafe extern "C" fn bime_string_free(p: *mut c_char) {
+    if !p.is_null() {
+        drop(CString::from_raw(p));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    unsafe fn take(p: *mut c_char) -> String {
+        let s = CStr::from_ptr(p).to_string_lossy().into_owned();
+        bime_string_free(p);
+        s
+    }
+
+    #[test]
+    fn round_trip_through_c_api() {
+        unsafe {
+            let e = bime_engine_new(std::ptr::null());
+            let s = bime_session_new();
+            for c in "mingalarpar".chars() {
+                assert_ne!(
+                    bime_session_key(e, s, BIME_KEY_CHAR, c as u32) & BIME_HANDLED,
+                    0
+                );
+            }
+            assert_eq!(take(bime_session_preedit(s)), "မင်္ဂလာပါ");
+            assert!(bime_session_candidate_count(s) > 1);
+            let f = bime_session_key(e, s, BIME_KEY_ENTER, 0);
+            assert_ne!(f & BIME_HAS_COMMIT, 0);
+            assert_eq!(take(bime_session_take_commit(s)), "မင်္ဂလာပါ");
+            assert!(bime_session_take_commit(s).is_null());
+            bime_session_free(s);
+            bime_engine_free(e);
+        }
+    }
+}

@@ -1,0 +1,332 @@
+#!/usr/bin/python3
+# IBus adapter for the Burmese phonetic IME.
+#
+# This file only translates IBus events into calls to the Rust engine
+# (libburmese_ime.so, see ffi/include/burmese_ime.h) and draws what it returns.
+# All input behaviour lives in the engine.
+#
+#   --ibus   started by ibus-daemon via the component file (normal use)
+#   (none)   development: registers the component itself; then run
+#            `ibus engine burmese-phonetic` to switch to it
+#
+# Environment: BIME_LIB overrides the library path (for development).
+
+import ctypes
+import os
+import sys
+
+import gi
+
+gi.require_version("IBus", "1.0")
+from gi.repository import GLib, IBus  # noqa: E402
+
+ENGINE_NAME = "burmese-phonetic"
+BUS_NAME = "org.freedesktop.IBus.BurmesePhonetic"
+VERSION = "@VERSION@"
+LIB_PATH = os.environ.get("BIME_LIB", "/usr/lib/ibus-burmese/libburmese_ime.so")
+DATA_HOME = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+USER_DATA = os.path.join(DATA_HOME, "burmese-ime", "user.tsv")
+
+KEY_CHAR, KEY_SPACE, KEY_ENTER, KEY_BACKSPACE, KEY_ESCAPE = 0, 1, 2, 3, 4
+KEY_UP, KEY_DOWN, KEY_TAB, KEY_PAGE_UP, KEY_PAGE_DOWN, KEY_TOGGLE = 5, 6, 7, 8, 9, 10
+HANDLED, HAS_COMMIT, COMPOSING, ENGLISH = 1, 2, 4, 8
+
+SPECIAL_KEYS = {
+    IBus.KEY_space: KEY_SPACE,
+    IBus.KEY_Return: KEY_ENTER,
+    IBus.KEY_KP_Enter: KEY_ENTER,
+    IBus.KEY_BackSpace: KEY_BACKSPACE,
+    IBus.KEY_Escape: KEY_ESCAPE,
+    IBus.KEY_Up: KEY_UP,
+    IBus.KEY_KP_Up: KEY_UP,
+    IBus.KEY_Down: KEY_DOWN,
+    IBus.KEY_KP_Down: KEY_DOWN,
+    IBus.KEY_Tab: KEY_TAB,
+    IBus.KEY_Page_Up: KEY_PAGE_UP,
+    IBus.KEY_KP_Page_Up: KEY_PAGE_UP,
+    IBus.KEY_Page_Down: KEY_PAGE_DOWN,
+    IBus.KEY_KP_Page_Down: KEY_PAGE_DOWN,
+}
+SHIFT_KEYS = (IBus.KEY_Shift_L, IBus.KEY_Shift_R)
+PASS_MODIFIERS = (
+    IBus.ModifierType.CONTROL_MASK
+    | IBus.ModifierType.MOD1_MASK  # Alt
+    | IBus.ModifierType.SUPER_MASK
+    | IBus.ModifierType.MOD4_MASK  # Super on most layouts
+)
+
+
+def load_library(path):
+    lib = ctypes.CDLL(path)
+    vp, u32, cp = ctypes.c_void_p, ctypes.c_uint32, ctypes.c_char_p
+    sigs = {
+        "bime_engine_new": ([cp], vp),
+        "bime_engine_save": ([vp], ctypes.c_bool),
+        "bime_session_new": ([], vp),
+        "bime_session_free": ([vp], None),
+        "bime_session_key": ([vp, vp, u32, u32], u32),
+        "bime_session_select": ([vp, vp, u32], u32),
+        "bime_session_reset": ([vp], None),
+        "bime_session_take_commit": ([vp], vp),
+        "bime_session_preedit": ([vp], vp),
+        "bime_session_raw": ([vp], vp),
+        "bime_session_candidate_count": ([vp], u32),
+        "bime_session_candidate": ([vp, u32], vp),
+        "bime_session_selected": ([vp], u32),
+        "bime_session_page_size": ([vp], u32),
+        "bime_string_free": ([vp], None),
+    }
+    for name, (args, res) in sigs.items():
+        fn = getattr(lib, name)
+        fn.argtypes, fn.restype = args, res
+    return lib
+
+
+LIB = load_library(LIB_PATH)
+ENGINE = LIB.bime_engine_new(USER_DATA.encode())
+
+
+def take_str(ptr):
+    """Copy a library-owned string into Python and free it."""
+    if not ptr:
+        return None
+    try:
+        return ctypes.string_at(ptr).decode("utf-8")
+    finally:
+        LIB.bime_string_free(ptr)
+
+
+class BurmeseEngine(IBus.Engine):
+    __gtype_name__ = "BurmesePhoneticEngine"
+
+    def __init__(self, bus, object_path):
+        super().__init__(connection=bus.get_connection(), object_path=object_path)
+        self.session = LIB.bime_session_new()
+        self.page_size = LIB.bime_session_page_size(self.session)
+        self.table = IBus.LookupTable.new(self.page_size, 0, True, True)
+        self.table.set_orientation(IBus.Orientation.VERTICAL)
+        self.shift_alone = False
+        self.english = False
+        self.mode_prop = IBus.Property(
+            key="mode",
+            prop_type=IBus.PropType.NORMAL,
+            label=IBus.Text.new_from_string("မြန်မာ"),
+            symbol=IBus.Text.new_from_string("မ"),
+            tooltip=IBus.Text.new_from_string("Burmese / English (tap Shift)"),
+            sensitive=True,
+            visible=True,
+        )
+        self.props = IBus.PropList()
+        self.props.append(self.mode_prop)
+
+    # --- key handling ----------------------------------------------------
+
+    def do_process_key_event(self, keyval, keycode, state):
+        released = bool(state & IBus.ModifierType.RELEASE_MASK)
+
+        # A lone Shift tap (press + release, nothing in between) toggles the mode.
+        if keyval in SHIFT_KEYS:
+            if not released:
+                self.shift_alone = True
+            elif self.shift_alone:
+                self.shift_alone = False
+                self.feed(KEY_TOGGLE, 0)
+            return False
+        self.shift_alone = False
+        if released:
+            return False
+
+        composing = self.is_composing()
+        if state & PASS_MODIFIERS:
+            if composing:  # e.g. Ctrl+S mid-word: keep the word, then let the shortcut through
+                self.feed(KEY_ENTER, 0)
+            return False
+
+        if keyval in SPECIAL_KEYS:
+            key, cp = SPECIAL_KEYS[keyval], 0
+        else:
+            ch = IBus.keyval_to_unicode(keyval)
+            if not ch or not ch.isprintable():
+                if composing:  # arrows, Home, End…: commit, then let the key move the cursor
+                    self.feed(KEY_ENTER, 0)
+                return False
+            key, cp = KEY_CHAR, ord(ch)
+
+        flags, commit = self.feed(key, cp, commit_now=False)
+        if commit and not flags & HANDLED and key == KEY_CHAR:
+            # The engine ended the word on this character; insert both ourselves
+            # so the order is always word, then character.
+            self.commit((commit or "") + chr(cp))
+            return True
+        if commit:
+            self.commit(commit)
+        return bool(flags & HANDLED)
+
+    def feed(self, key, cp, commit_now=True):
+        flags = LIB.bime_session_key(ENGINE, self.session, key, cp)
+        commit = take_str(LIB.bime_session_take_commit(self.session)) if flags & HAS_COMMIT else None
+        if commit_now and commit:
+            self.commit(commit)
+        self.set_english(bool(flags & ENGLISH))
+        self.update_ui()
+        return flags, commit
+
+    def commit(self, text):
+        if text:
+            self.commit_text(IBus.Text.new_from_string(text))
+            LIB.bime_engine_save(ENGINE)
+
+    def is_composing(self):
+        return LIB.bime_session_candidate_count(self.session) > 0 or bool(
+            take_str(LIB.bime_session_raw(self.session))
+        )
+
+    # --- drawing -----------------------------------------------------------
+
+    def update_ui(self):
+        raw = take_str(LIB.bime_session_raw(self.session)) or ""
+        if not raw:
+            self.hide_preedit_text()
+            self.hide_lookup_table()
+            self.hide_auxiliary_text()
+            return
+        preedit = take_str(LIB.bime_session_preedit(self.session)) or raw
+        text = IBus.Text.new_from_string(preedit)
+        text.append_attribute(IBus.AttrType.UNDERLINE, IBus.AttrUnderline.SINGLE, 0, len(preedit))
+        self.update_preedit_text_with_mode(text, len(preedit), True, IBus.PreeditFocusMode.COMMIT)
+
+        self.table.clear()
+        for i in range(LIB.bime_session_candidate_count(self.session)):
+            cand = take_str(LIB.bime_session_candidate(self.session, i))
+            if cand is not None:
+                self.table.append_candidate(IBus.Text.new_from_string(cand))
+        if self.table.get_number_of_candidates():
+            self.table.set_cursor_pos(LIB.bime_session_selected(self.session))
+            self.update_lookup_table(self.table, True)
+        else:
+            self.hide_lookup_table()
+        self.update_auxiliary_text(IBus.Text.new_from_string(raw), True)
+
+    def set_english(self, english):
+        if english == self.english:
+            return
+        self.english = english
+        self.mode_prop.set_symbol(IBus.Text.new_from_string("A" if english else "မ"))
+        self.mode_prop.set_label(IBus.Text.new_from_string("English" if english else "မြန်မာ"))
+        self.update_property(self.mode_prop)
+
+    # --- panel and focus events -------------------------------------------
+
+    def do_candidate_clicked(self, index, button, state):
+        page_start = LIB.bime_session_selected(self.session) // self.page_size * self.page_size
+        flags = LIB.bime_session_select(ENGINE, self.session, page_start + index)
+        if flags & HAS_COMMIT:
+            self.commit(take_str(LIB.bime_session_take_commit(self.session)))
+        self.update_ui()
+
+    def do_page_up(self):
+        self.feed(KEY_PAGE_UP, 0)
+        return True
+
+    def do_page_down(self):
+        self.feed(KEY_PAGE_DOWN, 0)
+        return True
+
+    def do_cursor_up(self):
+        self.feed(KEY_UP, 0)
+        return True
+
+    def do_cursor_down(self):
+        self.feed(KEY_DOWN, 0)
+        return True
+
+    def do_property_activate(self, prop_name, state):
+        if prop_name == "mode":
+            self.feed(KEY_TOGGLE, 0)
+
+    def do_focus_in(self):
+        self.register_properties(self.props)
+
+    def do_focus_out(self):
+        # The client commits the visible preedit itself (PreeditFocusMode.COMMIT).
+        LIB.bime_session_reset(self.session)
+        self.update_ui()
+
+    def do_reset(self):
+        LIB.bime_session_reset(self.session)
+        self.update_ui()
+
+    def do_disable(self):
+        self.do_reset()
+
+    def do_destroy(self):
+        if self.session:
+            LIB.bime_session_free(self.session)
+            self.session = None
+        LIB.bime_engine_save(ENGINE)
+        IBus.Engine.do_destroy(self)
+
+
+class Factory(IBus.Factory):
+    def __init__(self, bus):
+        self.bus = bus
+        super().__init__(connection=bus.get_connection(), object_path=IBus.PATH_FACTORY)
+        self.count = 0
+        self.engines = []
+
+    def do_create_engine(self, engine_name):
+        if engine_name != ENGINE_NAME:
+            return None
+        self.count += 1
+        engine = BurmeseEngine(self.bus, f"/org/freedesktop/IBus/Engine/BurmesePhonetic/{self.count}")
+        self.engines.append(engine)
+        return engine
+
+
+def dev_component():
+    component = IBus.Component(
+        name=BUS_NAME,
+        description="Burmese phonetic input (development)",
+        version=VERSION,
+        license="MIT",
+        author="Burmese IME contributors",
+        homepage="https://gitlab.com/farout101/bime-reimagine",
+        command_line="",
+        textdomain="ibus-burmese",
+    )
+    component.add_engine(
+        IBus.EngineDesc(
+            name=ENGINE_NAME,
+            longname="Burmese (Phonetic, dev)",
+            description="Type Burmese by sound",
+            language="my",
+            license="MIT",
+            author="Burmese IME contributors",
+            icon="",
+            layout="us",
+            symbol="မ",
+        )
+    )
+    return component
+
+
+def main():
+    if ENGINE is None:
+        sys.exit("burmese-ime: could not start the engine library")
+    IBus.init()
+    bus = IBus.Bus()
+    if not bus.is_connected():
+        sys.exit("burmese-ime: cannot connect to ibus-daemon")
+    loop = GLib.MainLoop()
+    bus.connect("disconnected", lambda *_: loop.quit())
+    factory = Factory(bus)  # noqa: F841 (kept alive by the main loop)
+    if "--ibus" in sys.argv:
+        bus.request_name(BUS_NAME, 0)
+    else:
+        bus.register_component(dev_component())
+        print(f"burmese-ime: registered; switch with `ibus engine {ENGINE_NAME}`", flush=True)
+    loop.run()
+
+
+if __name__ == "__main__":
+    main()

@@ -21,6 +21,13 @@ name = "burmese-ime-core"
 version = "0.1.0"
 
 [[package]]
+name = "burmese-ime-ffi"
+version = "0.1.0"
+dependencies = [
+ "burmese-ime-core",
+]
+
+[[package]]
 name = "burmese-ime-wasm"
 version = "0.1.0"
 dependencies = [

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component>
+  <name>org.freedesktop.IBus.BurmesePhonetic</name>
+  <description>Burmese phonetic input method</description>
+  <exec>/usr/libexec/ibus-engine-burmese --ibus</exec>
+  <version>@VERSION@</version>
+  <author>Burmese IME contributors</author>
+  <license>MIT</license>
+  <homepage>https://gitlab.com/farout101/bime-reimagine</homepage>
+  <textdomain>ibus-burmese</textdomain>
+  <engines>
+    <engine>
+      <name>burmese-phonetic</name>
+      <language>my</language>
+      <license>MIT</license>
+      <author>Burmese IME contributors</author>
+      <icon>/usr/share/ibus-burmese/icon.svg</icon>
+      <layout>us</layout>
+      <longname>Burmese (Phonetic)</longname>
+      <description>Type Burmese by sound in Latin letters, e.g. mingalarpar → မင်္ဂလာပါ</description>
+      <rank>80</rank>
+      <symbol>မ</symbol>
+    </engine>
+  </engines>
+</component>

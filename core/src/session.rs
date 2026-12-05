@@ -19,6 +19,9 @@ pub enum Key {
     Tab,
     PageUp,
     PageDown,
+    /// Switch between Burmese and plain English input (frontends send this on a
+    /// lone Shift tap). Any composition in progress is committed first.
+    ToggleMode,
 }
 
 /// What the frontend should do after a key press.
@@ -85,9 +88,15 @@ pub struct Session {
     buffer: String,
     candidates: Vec<Candidate>,
     selected: usize,
+    english: bool,
 }
 
 impl Session {
+    /// True while in plain English mode (every key passes through).
+    pub fn is_english(&self) -> bool {
+        self.english
+    }
+
     pub fn new(config: Config) -> Self {
         Session {
             config,
@@ -139,6 +148,17 @@ impl Session {
     }
 
     pub fn process_key(&mut self, engine: &mut Engine, key: Key) -> KeyResult {
+        if key == Key::ToggleMode {
+            let commit = self.is_composing().then(|| self.commit_selected(engine));
+            self.english = !self.english;
+            return KeyResult {
+                handled: true,
+                commit,
+            };
+        }
+        if self.english {
+            return KeyResult::pass();
+        }
         if !self.is_composing() {
             return match key {
                 Key::Char(c) if c.is_ascii_alphabetic() => {
@@ -212,6 +232,7 @@ impl Session {
                 }
                 KeyResult::handled()
             }
+            Key::ToggleMode => KeyResult::handled(), // handled above
             Key::Escape => {
                 self.reset();
                 KeyResult::handled()
@@ -292,6 +313,19 @@ mod tests {
         type_str(&mut s, &mut e, "kyayzu");
         let r = s.process_key(&mut e, Key::Char(','));
         assert_eq!(r.commit.as_deref(), Some("ကျေးဇူး၊"));
+    }
+
+    #[test]
+    fn toggle_mode_commits_and_passes_through() {
+        let mut e = Engine::new();
+        let mut s = Session::default();
+        type_str(&mut s, &mut e, "myanmar");
+        let r = s.process_key(&mut e, Key::ToggleMode);
+        assert_eq!(r.commit.as_deref(), Some("မြန်မာ"));
+        assert!(s.is_english());
+        assert!(!s.process_key(&mut e, Key::Char('a')).handled);
+        s.process_key(&mut e, Key::ToggleMode);
+        assert!(s.process_key(&mut e, Key::Char('a')).handled);
     }
 
     #[test]
