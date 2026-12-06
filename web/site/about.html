@@ -74,6 +74,22 @@
         <p>The GitHub Actions workflow runs the Rust tests and builds the browser editor and native packages.</p>
       </section>
 
+      <section id="latency" aria-labelledby="latency-title">
+        <h2 id="latency-title">How fast is it?</h2>
+        <p>The expanded dictionary took about 69 ms longer to initialize in this browser test. Once the engine was ready, the median processing time per key stayed at 0.3 ms.</p>
+        <table class="latency-table" aria-label="WebAssembly latency before and after the dictionary expansion">
+          <thead>
+            <tr><th scope="col">Measurement</th><th scope="col">30k entries</th><th scope="col">43k entries</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Engine startup (median)</th><td>233 ms</td><td>302 ms</td></tr>
+            <tr><th scope="row">Key processing (median)</th><td>0.3 ms</td><td>0.3 ms</td></tr>
+            <tr><th scope="row">Key processing (95th percentile)</th><td>1.9 ms</td><td>2.0 ms</td></tr>
+          </tbody>
+        </table>
+        <p>Measured in headless Chrome on Ubuntu with an AMD Ryzen 7 8845HS, using 10 startup trials and 2,460 key samples per build. Startup includes WebAssembly decoding, instantiation, and dictionary indexing. Key processing includes reading the engine’s result. Download and screen rendering time are outside these measurements.</p>
+      </section>
+
       <section id="beta" aria-labelledby="beta-title">
         <h2 id="beta-title">Where the beta stands</h2>
         <p><strong>Ubuntu is the most tested version so far.</strong> It’s the operating system I use, so it’s where I’ve been able to test the keyboard in everyday use. This is still an early beta, and there’s no dedicated test team yet. Windows, Fedora, and macOS need more hands-on testing across apps and machines.</p>
@@ -92,6 +108,7 @@
       <a href="#engine">How it works</a>
       <a href="#language-data">Language data</a>
       <a href="#platforms">Platforms</a>
+      <a href="#latency">Performance</a>
       <a href="#beta">Beta status</a>
     </nav>
   </main>
