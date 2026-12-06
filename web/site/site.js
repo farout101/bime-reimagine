@@ -30,13 +30,6 @@ if (ctx) {
     [58, 4], [63, 5], [71, 5], [81, 5]];
   const pagodaCenter = 205;
   const shore = 137;
-  const lakeLetters = [
-    ['က', 'ka gyi', 38, 170],
-    ['ခ', 'kha khway', 99, 176],
-    ['ဂ', 'ga ngal', 160, 171],
-    ['ဃ', 'ga gyi', 220, 176],
-    ['င', 'nga', 280, 171],
-  ];
   const walkers = [[116, 149, .7, 0], [265, 286, 3.2, 1], [291, 314, 5.7, 2]];
 
   function verticalGradient(top, bottom, stops) {
@@ -55,7 +48,6 @@ if (ctx) {
     waves: ['#7098bf', '#45648b', '#36587c'],
     reflection: ['#a68158', '#5d7191', '#f0c98d', '#9c7865'],
     pagoda: ['#ffdc77', '#e4aa46', '#a66a34', '#ffdc7e', '#ffe59b', '#99683f', '#d5a358'],
-    letters: { glyph: '#ffe08a', label: '#e5eeff', outline: '#0d1931' },
     people: { skin: '#f3c794', clothes: ['#e8a765', '#77b8c8', '#c992b6'], legs: '#151b34' },
   };
   const light = {
@@ -68,7 +60,6 @@ if (ctx) {
     waves: ['#deedf0', '#9bc7d7', '#6e9eac'],
     reflection: ['#b49364', '#7297a8', '#fff2b8', '#b8a178'],
     pagoda: ['#ffefb1', '#eab354', '#b57b39', '#ffde83', '#fff0b8', '#9e784c', '#d5a860'],
-    letters: { glyph: '#fff0a9', label: '#112c49', outline: '#f3f5e3' },
     people: { skin: '#a8603a', clothes: ['#824353', '#2c687d', '#77538c'], legs: '#203b50' },
   };
 
@@ -232,37 +223,6 @@ if (ctx) {
     }
   }
 
-  function drawLakeLetters(time, palette) {
-    const { glyph, label, outline } = palette.letters;
-    ctx.save();
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    ctx.lineJoin = 'round';
-    for (const [index, [letter, name, center, waterline]] of lakeLetters.entries()) {
-      const phase = time * .9 + index * 1.1;
-      const x = Math.round(center + Math.sin(phase) * 9);
-      const y = Math.round(waterline + Math.sin(time * 2 + index) * 2);
-      const wake = Math.cos(phase) > 0 ? -1 : 1;
-      rect(x - 9, y + 2, 18, 1, palette.waves[0]);
-      rect(x + 15 * wake - 5, y + 4, 10, 1, palette.waves[1]);
-      rect(x + 21 * wake - 3, y + 6, 6, 1, palette.waves[0]);
-
-      ctx.font = '700 22px Padauk, "Noto Sans Myanmar", "Myanmar Text", sans-serif';
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = dark.letters.outline;
-      ctx.strokeText(letter, x, y + 1);
-      ctx.fillStyle = glyph;
-      ctx.fillText(letter, x, y + 1);
-      ctx.font = '700 9px "Pixelify Sans", monospace';
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = outline;
-      ctx.strokeText(name, x, y + 13);
-      ctx.fillStyle = label;
-      ctx.fillText(name, x, y + 13);
-    }
-    ctx.restore();
-  }
-
   function drawScene(time, daytime) {
     const palette = daytime ? light : dark;
     drawSky(time, palette, daytime);
@@ -270,7 +230,6 @@ if (ctx) {
     drawPagoda(palette.pagoda);
     drawWalkers(time, palette.people);
     drawLake(time, palette);
-    drawLakeLetters(time, palette);
   }
 
   let frame = 0;
@@ -356,12 +315,6 @@ if (ctx) {
     transitionStart = performance.now();
   });
   updateMotion();
-  Promise.allSettled([
-    document.fonts.load('700 22px Padauk', 'ကခဂဃင'),
-    document.fonts.load('700 9px "Pixelify Sans"'),
-  ]).then(() => {
-    if (motion.matches) drawFrame(0);
-  });
 }
 
 const repository = 'farout101/bime-reimagine';
