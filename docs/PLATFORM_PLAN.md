@@ -81,7 +81,7 @@ by the Linux and Windows adapters.
 
 ## Engine roadmap
 
-1. Dictionary: ~30k corpus words + ~28k word pairs from myWord (MIT) — done.
+1. Dictionary: ~43k indexed corpus entries and ~28k source word pairs from myWord (MIT).
    Next: user-pair learning, a tool to report words the syllable reader rejects.
 2. Word-pair ranking of phrases and of the word after the last commit — done.
    Open: a prediction list shown before typing (needs per-platform UI).

@@ -11,9 +11,10 @@ mhar / htarr         → မှာ / ထား
 ```
 
 Download: [Releases](https://github.com/farout101/bime-reimagine/releases/latest)
-(Windows `.msi`, Ubuntu/Debian `.deb`, Fedora `.rpm`).
-The published v0.1.0 beta contains those three installers. This checkout also
-includes an experimental macOS adapter and a CI job for its universal `.pkg`.
+(Windows `.msi`, Ubuntu/Debian `.deb`, Fedora `.rpm`, and an experimental
+universal macOS `.pkg`). The refreshed v0.1.0 installers include the expanded
+dictionary. See the [reinstallation instructions](docs/USER_GUIDE.md#10-files-updates-and-uninstalling)
+if you already installed an earlier v0.1.0 build.
 
 **[User guide](docs/USER_GUIDE.md)**: installing, every key, how to type every
 Burmese sound, word-by-word editing, settings and troubleshooting.
@@ -44,7 +45,7 @@ On macOS the [settings file](docs/USER_GUIDE.md#8-settings) is edited directly.
 The browser editor has its own controls and uses **Ctrl+Space** to switch modes.
 
 It learns: the candidate you pick for an input comes first next time, and words you
-use rank higher everywhere. The dictionary has ~30k words, and word-pair statistics
+use rank higher everywhere. The dictionary has about 43,000 entries, and word-pair statistics
 rank phrases and the word after the one you just typed (`myanmar` then `pyi` → ပြည်). Learned words stay on your
 computer. See [privacy and learning](docs/USER_GUIDE.md#7-learning-forgetting-and-privacy)
 for how each platform handles secure and private fields.
@@ -104,11 +105,14 @@ repository's GitHub Pages publishing source is set to **GitHub Actions**.
 
 This input method stands on the work of **Sayar Ye Kyaw Thu** (NLP researcher, and
 leader of the [myWord](https://github.com/ye-kyaw-thu/myWord) project). The
-30,000-word dictionary and the word-pair statistics that rank its suggestions come
-from the myWord word-segmentation dictionaries, built from a corpus of about
+corpus entries in the dictionary and the word-pair statistics that rank its suggestions
+come from the myWord word-segmentation dictionaries, built from a corpus of about
 12 million words that he and his students and colleagues (the NLP Lab., UTYCC, and
 the other contributors listed in the myWord README) segmented by hand over several
-years. ဆရာ့ကို အထူးကျေးဇူးတင်ပါတယ်။
+years. The importer normalizes Burmese spelling encodings and keeps entries
+seen at least three times and word pairs seen at least forty times. The Rust
+engine indexes the spellings it can parse and embeds the same data in every
+build. See [Dictionary data](core/data/README.md) for the source files and counts.
 
 If you use this project's dictionary in research, please cite myWord as its author asks:
 

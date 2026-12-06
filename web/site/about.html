@@ -55,8 +55,9 @@
 
       <section id="language-data" aria-labelledby="language-title">
         <h2 id="language-title">The Burmese language work behind it</h2>
-        <p>The keyboard’s corpus data comes from <strong>myWord</strong>, a Burmese segmentation project led by <strong>Sayar Ye Kyaw Thu</strong>. Its contributors manually broke up Burmese text into words and published counts for individual words and pairs of words. Burmese (Phonetic) uses those counts to give roughly 30,000 words a starting rank and to recognize which words commonly follow each other. I added a small curated list for everyday expressions and chat spellings.</p>
+        <p>The keyboard’s corpus data comes from <strong>myWord</strong>, a Burmese segmentation project led by <strong>Sayar Ye Kyaw Thu</strong>. Its contributors manually broke up Burmese text into words and published counts for individual words and pairs of words. Burmese (Phonetic) uses those counts to rank roughly 43,000 dictionary entries and to recognize which words commonly follow each other. I added a small curated list for everyday expressions and chat spellings.</p>
         <p>Thank you to Sayar Ye Kyaw Thu and everyone who helped build and annotate the corpus.</p>
+        <p>The importer normalizes Unicode spellings and keeps words seen at least three times and word pairs seen at least forty times. The shared Rust engine embeds those lists, so the desktop keyboard and browser editor can use them locally. <a href="https://github.com/farout101/bime-reimagine/blob/master/core/data/README.md">Read how the dictionary is built</a>.</p>
         <p class="citation"><a href="https://github.com/ye-kyaw-thu/myWord#citation">Ye Kyaw Thu, <cite>myWord: Syllable, Word and Phrase Segmenter for Burmese</cite>, September 2021</a> · <a href="https://github.com/ye-kyaw-thu/myWord#contributors">myWord contributors</a></p>
       </section>
 
@@ -66,7 +67,7 @@
         <ul>
           <li><strong>Linux</strong> uses IBus, with a <code>.deb</code> for Ubuntu and Debian and an <code>.rpm</code> for Fedora.</li>
           <li><strong>Windows</strong> uses TSF and ships as an <code>.msi</code>. This time, TSF handles the connection to Windows while the shared engine handles Burmese.</li>
-          <li><strong>macOS</strong> uses Apple’s InputMethodKit. The native <code>.pkg</code> targets macOS 11 and later on Apple silicon and Intel. It’s experimental and still needs installation and typing tests on a Mac. The first public beta includes the Linux and Windows installers.</li>
+          <li><strong>macOS</strong> uses Apple’s InputMethodKit. The native <code>.pkg</code> targets macOS 11 and later on Apple silicon and Intel. It’s available in the refreshed v0.1.0 beta and still needs installation and typing tests on a Mac.</li>
           <li><strong>The browser demo</strong> runs the same engine through WebAssembly, so you can try typing without installing anything. There’s also a terminal tool for checking conversions while developing the keyboard.</li>
         </ul>
         <p>The GitHub Actions workflow runs the Rust tests and builds the browser editor and native packages.</p>

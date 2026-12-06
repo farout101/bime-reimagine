@@ -52,6 +52,9 @@ textarea::placeholder{color:var(--muted)}
 textarea::selection{background:var(--sel)}
 .status{display:flex;flex-wrap:wrap;gap:5px 15px;padding:8px 13px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
 .status b{color:var(--ink);font-weight:600}
+.engine-status{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--gold-text)}
+.engine-status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.engine-status[data-state="ready"]{color:var(--sky)}
 .pop{position:absolute;z-index:5;display:none;min-width:min(200px,calc(100% - 16px));max-width:min(360px,calc(100% - 16px));max-height:280px;overflow:auto;padding:4px;border:2px solid var(--line);box-shadow:4px 4px 0 var(--shadow);background:var(--toolbar)}
 .pop.on{display:block}
 .pop .raw{padding:4px 9px;border-bottom:1px solid var(--line);margin-bottom:4px;color:var(--sky);font:600 15px/1.3 var(--pixel);overflow-wrap:anywhere}
@@ -127,7 +130,7 @@ code{padding:2px 5px;background:var(--deep);color:var(--sky);font:600 14px ui-mo
         <span class="count" id="count">0 characters</span>
       </div>
       <textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="Start typing… e.g. mingalarpar" aria-label="Text editor"></textarea>
-      <div class="status"><span>Typing: <b id="raw">—</b></span><span id="hint">Space or ↓ next · 1–9 pick · Enter commit · Esc cancel · ←→ edit word by word · Ctrl+Del forget</span></div>
+      <div class="status"><span class="engine-status" id="engine-status" role="status">Phonetic engine loading…</span><span>Typing: <b id="raw">—</b></span><span id="hint">Space or ↓ next · 1–9 pick · Enter commit · Esc cancel · ←→ edit word by word · Ctrl+Del forget</span></div>
       <div class="pop" id="pop" role="listbox" aria-label="Candidates"></div>
     </div>
     <div class="opts">
@@ -402,8 +405,9 @@ const draft = store.get('bime.text');
 ed.value = draft ?? (embedded ? '' : 'မင်္ဂလာပါ။ ');
 changed();
 
-const bytes = Uint8Array.from(atob(WASM_B64), c => c.charCodeAt(0));
-WebAssembly.instantiate(bytes, {}).then(({ instance }) => {
+async function startEngine() {
+  const bytes = Uint8Array.from(atob(WASM_B64), c => c.charCodeAt(0));
+  const { instance } = await WebAssembly.instantiate(bytes, {});
   X = instance.exports;
   const learned = store.get('bime.user');
   if (learned) {
@@ -415,7 +419,16 @@ WebAssembly.instantiate(bytes, {}).then(({ instance }) => {
   configure();
   if (!embedded) ed.focus();
   ed.setSelectionRange(ed.value.length, ed.value.length);
-}).catch(err => { $('hint').textContent = 'Could not start the engine: ' + err.message; });
+  $('engine-status').dataset.state = 'ready';
+  $('engine-status').textContent = 'Phonetic engine ready';
+}
+
+startEngine().catch(err => {
+  X = null;
+  $('engine-status').textContent = 'Phonetic engine unavailable';
+  $('hint').textContent = 'Plain text is available. Reload to retry phonetic typing.';
+  console.error('Could not start the phonetic engine', err);
+});
 }
 </script>
 </body>

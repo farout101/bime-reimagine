@@ -38,7 +38,7 @@ IME suggests, and press **Space** for the next suggestion or **Enter** to accept
 | **Windows 10 / 11** (64-bit) | ✔ `.msi` | nothing |
 | Other Linux (Arch, openSUSE…) or Linux on ARM | build from source, see [Building](#building-from-source) | |
 | Windows on ARM | no native ARM64 build | |
-| macOS 11+ (Apple silicon and Intel) | experimental `.pkg` planned for a future release | |
+| macOS 11+ (Apple silicon and Intel) | experimental `.pkg` | |
 
 Details of the Linux packages:
 
@@ -66,7 +66,7 @@ Download the file for your system from the
 | `ibus-burmese-phonetic_<version>_amd64.deb` | Ubuntu, Debian, Linux Mint |
 | `ibus-burmese-phonetic-<version>-1.x86_64.rpm` | Fedora |
 | `BurmesePhoneticIME-<version>-x64.msi` | Windows 10 / 11 |
-| `BurmesePhoneticIME-<version>-macOS-universal.pkg` | macOS, once published |
+| `BurmesePhoneticIME-<version>-macOS-universal.pkg` | macOS |
 | `SHA256SUMS` | optional: check the download with `sha256sum -c SHA256SUMS --ignore-missing` |
 
 ### 1.2 Ubuntu, Debian, Linux Mint
@@ -139,8 +139,7 @@ menu item **Burmese (Phonetic) Settings**.
 
 ### 1.5 macOS (experimental)
 
-The first public beta, v0.1.0, has no macOS installer. For testing on a Mac,
-follow the [source build instructions](../packaging/README.md#macos-installer).
+The experimental macOS installer is available with the refreshed v0.1.0 beta.
 
 1. Double-click `BurmesePhoneticIME-<version>-macOS-universal.pkg` and follow
    Installer. An administrator approves the installation into `/Library/Input Methods`.
@@ -234,7 +233,7 @@ A Burmese syllable = **consonant** (+ optional **w** / **y** / **h** sound) + **
 
 You rarely need to be exact. The IME knows the common spellings people use in chat
 (`par`, `pa`, `bar` for ပါ; `htarr`, `htrr`, `htar:` for ထား) and picks the real
-word from its 30,000-word dictionary. When the first guess is wrong, press Space.
+word from its dictionary of about 43,000 entries. When the first guess is wrong, press Space.
 
 ### 4.1 Consonants
 
@@ -533,6 +532,13 @@ delete it.
 **Update:** download the new release and install it the same way. Learned words
 and settings are kept. On Linux run `ibus restart` afterwards.
 
+The expanded dictionary is a refresh of **v0.1.0**. If you already have
+v0.1.0, download the installer again and verify it against the refreshed
+`SHA256SUMS`. On Ubuntu/Debian use `apt install --reinstall` with the new local
+`.deb`. On Fedora use `dnf reinstall` with the new local `.rpm`. On Windows,
+uninstall the old v0.1.0 installer via **Installed apps** before running the new
+`.msi`. Settings and learned words are stored separately.
+
 **Uninstall:**
 
 * Ubuntu/Debian: `sudo apt remove ibus-burmese-phonetic`
@@ -580,11 +586,12 @@ Windows cross-build, and the native macOS build.
 
 ## Credits
 
-* **Dictionary:** the ~30,000 words and the word-pair statistics come from
+* **Dictionary:** the corpus entries and word-pair statistics come from
   [myWord](https://github.com/ye-kyaw-thu/myWord) by **Sayar Ye Kyaw Thu**,
   built from a corpus of about 12 million words that he and his students and
   colleagues (the NLP Lab., UTYCC, and the other contributors listed in the
   myWord README) segmented by hand. Used under the MIT License, with our thanks.
+  See [Dictionary data](../core/data/README.md) for how we filter and embed it.
   Citation requested by the author:
 
   ```
