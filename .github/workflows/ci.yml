@@ -1,7 +1,7 @@
 # Burmese IME: CI and releases.
-#   every push / PR : lint, test, web build, and deb + rpm + msi packages
+#   every push / PR : lint, test, web build, and deb + rpm + macOS + msi packages
 #                     (downloadable from the run's "Artifacts", kept 30 days)
-#   tag vX.Y.Z      : + release: a GitHub Release with the three packages
+#   tag vX.Y.Z      : + release: a GitHub Release with the four packages
 # Cut a release: bump [workspace.package] version in Cargo.toml, commit, then
 #   git tag -a v0.2.0 -m "What changed" && git push origin v0.2.0
 name: CI
@@ -114,9 +114,31 @@ jobs:
           path: dist/*.msi
           retention-days: 30
 
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - run: packaging/macos/build-pkg.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos
+          path: dist/*-macOS-universal.pkg
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos-dev-zip
+          path: dist/*-macOS-universal.zip
+          if-no-files-found: error
+          retention-days: 30
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [lint, test, deb, rpm, msi]
+    needs: [lint, test, deb, rpm, macos, msi]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -125,6 +147,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           path: dist
+          pattern: "{deb,rpm,macos,msi}"
           merge-multiple: true
       - name: Create the GitHub Release
         env:

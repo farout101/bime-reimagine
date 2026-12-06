@@ -2,18 +2,20 @@
 
 Goal: "Burmese (Phonetic)" in each OS's own keyboard list, typing romanized Burmese
 in every app with an inline preedit, a candidate window, and Unicode output.
-Targets: **Linux and Windows** (public releases); macOS later, unreleased.
+Targets are **Linux**, **Windows**, and **experimental macOS**.
 
 ```
 core/ (Rust) ── Session · engine · dictionary · learning
   ├── ffi/  C ABI ── platforms/linux-ibus   (Python, IBus)     → .deb .rpm
+  ├── ffi/  C ABI ── platforms/macos-imk   (InputMethodKit) → .pkg
   ├── platforms/windows-tsf  (Rust, TSF COM DLL)               → .msi
   ├── wasm/ ── web/  (browser editor)
   └── cli/  (terminal)
 ```
 
-Rule: **frontends contain no input logic.** They translate OS key events into
-`Key`, call the session, and draw preedit / candidates / commit.
+The session shares conversion and composition rules. The frontends translate
+local key events, render preedit and candidates, commit text, and handle
+platform-specific focus and input-field signals.
 
 ## Linux: IBus (done)
 
@@ -53,11 +55,28 @@ Windows 10 and 11); mouse clicks in the candidate window; display-attribute
 underline; language-bar mode button; confirm password/private detection in
 Edge, Chrome and Win32 password boxes; ARM64; read ACLs for sandboxed apps; code signing (SignPath / Certum).
 
+## macOS: InputMethodKit (experimental)
+
+- `platforms/macos-imk` uses one Rust engine per process and a Rust session for
+  each InputMethodKit controller. It uses marked text for the live composition
+  and the system candidate panel for alternatives.
+- The installer places the app in `/Library/Input Methods`. A development ZIP
+  supports manual installation in `~/Library/Input Methods`. Settings and learned
+  words live in `~/Library/Application Support/BurmeseIME`. Edit
+  `settings.toml` there using the shared settings format.
+- The macOS CI job builds an Apple silicon and Intel app, packages it in a native
+  Installer package, and uploads a development ZIP separately. CI uses an
+  ad-hoc signature for the app. The build script can sign and notarize a package
+  when Developer ID identities and a notary profile are configured.
+
+Open for runtime testing on a Mac: registration, focus changes, candidate
+clicks and keyboard navigation, and secure fields. The adapter checks whether
+macOS Secure Event Input is active. Private-field hints are currently handled
+by the Linux and Windows adapters.
+
 ## Later
 
 - **Fcitx5 add-on** (KDE and others): C++ `InputMethodEngineV2` over `ffi/`.
-- **macOS** InputMethodKit app (Swift over `ffi/`). Needs an Apple Developer ID for
-  a distributable `.pkg`; not planned for public release.
 - **apt/dnf repository** so Linux users get updates.
 
 ## Engine roadmap

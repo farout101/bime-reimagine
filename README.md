@@ -12,6 +12,8 @@ mhar / htarr         → မှာ / ထား
 
 Download: [Releases](https://github.com/farout101/bime-reimagine/releases/latest)
 (Windows `.msi`, Ubuntu/Debian `.deb`, Fedora `.rpm`).
+The published v0.1.0 beta contains those three installers. This checkout also
+includes an experimental macOS adapter and a CI job for its universal `.pkg`.
 
 **[User guide](docs/USER_GUIDE.md)**: installing, every key, how to type every
 Burmese sound, word-by-word editing, settings and troubleshooting.
@@ -38,11 +40,14 @@ digits and punctuation, candidates per page, list layout, learning on/off, and o
 Windows the candidate text size and colours. Stored in
 `~/.config/burmese-ime/settings.toml` / `%APPDATA%\BurmeseIME\settings.toml`.
 
+On macOS the [settings file](docs/USER_GUIDE.md#8-settings) is edited directly.
+The browser editor has its own controls and uses **Ctrl+Space** to switch modes.
+
 It learns: the candidate you pick for an input comes first next time, and words you
 use rank higher everywhere. The dictionary has ~30k words, and word-pair statistics
-rank phrases and the word after the one you just typed (`myanmar` then `pyi` → ပြည်). In password and PIN fields it switches itself off, and in
-private (incognito) windows it converts but learns nothing. Learned words stay on your computer
-(`~/.local/share/burmese-ime/user.tsv` on Linux, `%APPDATA%\BurmeseIME\user.tsv` on Windows).
+rank phrases and the word after the one you just typed (`myanmar` then `pyi` → ပြည်). Learned words stay on your
+computer. See [privacy and learning](docs/USER_GUIDE.md#7-learning-forgetting-and-privacy)
+for how each platform handles secure and private fields.
 
 ## Layout
 
@@ -63,7 +68,8 @@ platforms/
   linux-ibus/      IBus engine (Python + ffi) and GTK settings window
   windows-tsf/     Windows TSF text service (Rust, cross-built on Linux)
   windows-settings/ Windows settings app (Rust, Win32)
-packaging/       .deb / .rpm / .msi build scripts and the release script
+  macos-imk/       macOS InputMethodKit adapter over the Rust C ABI
+packaging/       Linux, Windows and macOS builds and the release script
 docs/            platform status and roadmap
 ```
 
@@ -72,9 +78,9 @@ same phonetic keys (onset + medial w + rhyme, tone kept separately). The diction
 only needs Burmese words; every romanization variant (`par`/`pa`/`bar`,
 `mhar`/`hmar`, `htarr`/`htar:`) is handled by the tables.
 
-**One engine, thin frontends:** each OS frontend only forwards keys to
-`Session::process_key` and draws `preedit()` / `candidates()`. All input behaviour
-lives in `core`, so it is the same everywhere.
+**One engine, thin frontends:** `core` shares composition, ranking, and learning
+across platforms. The frontends handle platform key events, composition and
+candidate display, text insertion, and secure-field signals.
 
 ## Development
 
@@ -88,6 +94,11 @@ packaging/linux/build-deb.sh                           # → dist/*.deb
 
 Packaging, Windows cross-builds and releases: [`packaging/README.md`](packaging/README.md).
 Platform status and roadmap: [`docs/PLATFORM_PLAN.md`](docs/PLATFORM_PLAN.md).
+
+Run `web/build-site.sh` to build the project website into `dist/site/`. Preview
+it with `python3 -m http.server --directory dist/site`. The
+[Pages workflow](.github/workflows/pages.yml) deploys from `master` when the
+repository's GitHub Pages publishing source is set to **GitHub Actions**.
 
 ## Acknowledgements
 

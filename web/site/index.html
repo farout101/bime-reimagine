@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Type Burmese the way it sounds. Try the free, open-source Burmese Phonetic keyboard and download it for your desktop.">
+  <meta name="theme-color" content="#101a3a">
+  <link rel="icon" type="image/png" href="logo.png">
+  <title>Burmese (Phonetic) — Type Burmese by phonetic</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Padauk:wght@400;700&display=swap" rel="stylesheet">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="#top">
+        <img class="brand-icon" src="logo.png" width="48" height="48" alt="">
+        <span>Burmese <small>PHONETIC IME</small></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#try">Try it</a>
+        <a href="#downloads">Downloads</a>
+        <a href="#faq">FAQ</a>
+        <a href="about.html">About</a>
+        <a href="#contribute">Contribute</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="tagline">No more Myanglish xD</p>
+        <h1 id="hero-title">Type Burmese<br><em>by phonetic</em></h1>
+        <p>Spell it the way it sounds in Latin letters and get Unicode Burmese as you type. The local phonetic engine handles every conversion using sound rules and a Burmese dictionary.</p>
+        <div class="hero-actions">
+          <a class="button button-gold" href="#try">Try the keyboard</a>
+          <a class="button button-blue" href="#downloads">Download</a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <div class="scene">
+          <canvas width="320" height="200" id="skyline" aria-hidden="true"></canvas>
+          <button type="button" class="sky-toggle" id="theme-toggle" aria-label="Switch to light mode">
+            <span aria-hidden="true">click</span>
+          </button>
+        </div>
+        <div class="example" aria-hidden="true">
+          <span>mingalarpar</span>
+          <span class="example-arrow">→</span>
+          <span class="example-result" lang="my">မင်္ဂလာပါ</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="try" class="section wrap" aria-labelledby="try-title">
+      <div class="section-head">
+        <div>
+          <h2 id="try-title">Try it here</h2>
+          <p>Type <code id="practice-input">mingalarpar</code> to get <span class="burmese practice-result" id="practice-output" lang="my">မင်္ဂလာပါ</span>, then press <kbd>Enter</kbd>.</p>
+        </div>
+        <a href="editor.html">Open full editor</a>
+      </div>
+      <iframe class="demo" src="editor.html?embed" title="Live Burmese phonetic keyboard"></iframe>
+      <div class="shortcuts" aria-label="Keyboard shortcuts">
+        <span><kbd>Space</kbd> Next candidate</span>
+        <span><kbd>Enter</kbd> Accept</span>
+        <span><kbd>Esc</kbd> Cancel</span>
+      </div>
+      <div class="practice">
+        <div class="practice-heading">
+          <h3>Typing practice</h3>
+          <a href="#contribute">Share a spelling</a>
+        </div>
+        <div class="practice-list" role="group" aria-label="Practice examples">
+          <button class="practice-choice" type="button" aria-pressed="true"><code>mingalarpar</code><span class="burmese" lang="my">မင်္ဂလာပါ</span></button>
+          <button class="practice-choice" type="button" aria-pressed="false"><code>naykaunglar</code><span class="burmese" lang="my">နေကောင်းလား</span></button>
+          <button class="practice-choice" type="button" aria-pressed="false"><code>mhar</code><span class="burmese" lang="my">မှာ</span></button>
+          <button class="practice-choice" type="button" aria-pressed="false"><code>hmar</code><span class="burmese" lang="my">မှာ</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="downloads" class="section wrap" aria-labelledby="downloads-title">
+      <div class="section-head">
+        <div>
+          <h2 id="downloads-title">Download the keyboard</h2>
+          <p>Choose a package for your operating system.</p>
+        </div>
+        <a id="release-link" href="https://github.com/farout101/bime-reimagine/releases/latest">Latest release</a>
+      </div>
+      <div class="download-grid">
+        <article class="platform">
+          <span class="format">.deb</span>
+          <h3>Ubuntu &amp; Debian</h3>
+          <p>x86-64 · IBus</p>
+          <a class="button button-blue" id="deb" href="https://github.com/farout101/bime-reimagine/releases/latest">View release</a>
+          <a class="setup-link" href="#install-deb">Install steps</a>
+        </article>
+        <article class="platform">
+          <span class="format">.rpm</span>
+          <h3>Fedora</h3>
+          <p>x86-64 · IBus</p>
+          <a class="button button-blue" id="rpm" href="https://github.com/farout101/bime-reimagine/releases/latest">View release</a>
+          <a class="setup-link" href="#install-rpm">Install steps</a>
+        </article>
+        <article class="platform">
+          <span class="format">.msi</span>
+          <h3>Windows</h3>
+          <p>Windows 10 or 11 · x64</p>
+          <a class="button button-blue" id="msi" href="https://github.com/farout101/bime-reimagine/releases/latest">View release</a>
+          <a class="setup-link" href="#install-msi">Install steps</a>
+        </article>
+        <article class="platform">
+          <span class="format">.pkg</span>
+          <h3>macOS</h3>
+          <p>macOS 11+ · Apple silicon &amp; Intel · Experimental</p>
+          <span class="button coming-soon" id="mac-status" hidden>Coming soon</span>
+          <a class="button button-blue" id="pkg" href="https://github.com/farout101/bime-reimagine/releases/latest">View release</a>
+          <a class="setup-link" href="#install-pkg">Install steps</a>
+        </article>
+      </div>
+      <div class="download-notes">
+        <a href="https://github.com/farout101/bime-reimagine/blob/master/docs/USER_GUIDE.md">Installation guide</a>
+        <a id="checksums" href="https://github.com/farout101/bime-reimagine/releases/latest">Release checksums</a>
+      </div>
+    </section>
+
+    <section id="install" class="section wrap" aria-labelledby="install-title">
+      <div class="section-head">
+        <h2 id="install-title">Install &amp; enable</h2>
+        <a href="https://github.com/farout101/bime-reimagine/blob/master/docs/USER_GUIDE.md">Full installation guide</a>
+      </div>
+      <div class="information-grid">
+        <details class="information" id="install-deb">
+          <summary>Ubuntu &amp; Debian</summary>
+          <ol>
+            <li>Open a terminal in the download folder and run <code>sudo apt install ./ibus-burmese-phonetic_*_amd64.deb</code>.</li>
+            <li>Run <code>ibus restart</code>, or log out and back in.</li>
+            <li>In GNOME, open <strong>Settings → Keyboard → Input Sources</strong> and add <strong>Burmese (Phonetic)</strong> under Burmese. Switch with <kbd>Super</kbd> + <kbd>Space</kbd>.</li>
+          </ol>
+        </details>
+        <details class="information" id="install-rpm">
+          <summary>Fedora</summary>
+          <ol>
+            <li>Open a terminal in the download folder and run <code>sudo dnf install ./ibus-burmese-phonetic-*.x86_64.rpm</code>.</li>
+            <li>Run <code>ibus restart</code>, or log out and back in.</li>
+            <li>In GNOME, open <strong>Settings → Keyboard → Input Sources</strong> and add <strong>Burmese (Phonetic)</strong> under Burmese. Switch with <kbd>Super</kbd> + <kbd>Space</kbd>.</li>
+          </ol>
+        </details>
+        <details class="information" id="install-msi">
+          <summary>Windows</summary>
+          <ol>
+            <li>Open the <code>.msi</code> and follow the installer.</li>
+            <li>In <strong>Settings → Time &amp; language → Language &amp; region</strong>, add <strong>Burmese (Myanmar)</strong>.</li>
+            <li>Open its <strong>Language options → Keyboards</strong> and add <strong>Burmese (Phonetic)</strong>. Switch with <kbd>Win</kbd> + <kbd>Space</kbd>.</li>
+          </ol>
+        </details>
+        <details class="information" id="install-pkg">
+          <summary>macOS (experimental)</summary>
+          <ol>
+            <li>When the <code>.pkg</code> is available, open it and follow Installer.</li>
+            <li>Log out and back in. In <strong>System Settings → Keyboard → Text Input → Edit</strong>, add <strong>Burmese (Phonetic)</strong>. Older macOS versions call this <strong>System Preferences → Keyboard → Input Sources</strong>.</li>
+            <li>Choose <strong>Burmese (Phonetic)</strong> from the input menu.</li>
+          </ol>
+        </details>
+      </div>
+    </section>
+
+    <section id="compatibility" class="section wrap" aria-labelledby="compatibility-title">
+      <div class="section-head">
+        <h2 id="compatibility-title">Compatibility &amp; known issues</h2>
+        <a href="about.html#beta">About the beta</a>
+      </div>
+      <dl class="compatibility-list">
+        <div><dt>Ubuntu</dt><dd>Most tested beta so far. Ubuntu is the author’s daily system, and the keyboard uses IBus.</dd></div>
+        <div><dt>Debian &amp; Fedora</dt><dd>Linux beta builds are available. More testing across desktop environments would help.</dd></div>
+        <div><dt>Windows</dt><dd>The x64 installer is available for testing. If several apps use the keyboard, their saves can overwrite recently learned choices.</dd></div>
+        <div><dt>macOS</dt><dd>The Apple silicon and Intel builds are experimental. Installation and typing still need hands-on testing on a Mac.</dd></div>
+      </dl>
+    </section>
+
+    <section id="faq" class="section wrap" aria-labelledby="faq-title">
+      <div class="section-head"><h2 id="faq-title">FAQ</h2></div>
+      <div class="information-grid">
+        <details class="information">
+          <summary>Does the keyboard use AI to convert text?</summary>
+          <p>Typing uses only the local phonetic engine. It matches Latin input to Burmese sounds and ranks dictionary suggestions using word frequencies and context.</p>
+        </details>
+        <details class="information">
+          <summary>Why does Space cycle through suggestions?</summary>
+          <p>While a word is still being composed, <kbd>Space</kbd> goes to the next candidate by default. Press <kbd>Enter</kbd> to accept a candidate, then <kbd>Space</kbd> to insert a space. You can set Space to accept the candidate in the keyboard settings or the full web editor.</p>
+        </details>
+        <details class="information">
+          <summary>Where does the keyboard save what it learns?</summary>
+          <p>Native builds keep learned choices in a local <code>user.tsv</code> file. The web editor keeps its draft and learned choices in this browser’s site storage. Its optional Google button opens a search for the current text. See the <a href="https://github.com/farout101/bime-reimagine/blob/master/docs/USER_GUIDE.md#10-files-updates-and-uninstalling">file locations</a> for your platform.</p>
+        </details>
+        <details class="information">
+          <summary>Why didn’t the keyboard appear after installation?</summary>
+          <p>Restart IBus on Linux or sign out and back in. Then add <strong>Burmese (Phonetic)</strong> from your keyboard settings using the <a href="#install">install and enable steps</a>.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="contribute" class="section wrap" aria-labelledby="contribute-title">
+      <div class="contribute-panel">
+        <h2 id="contribute-title">Help improve the keyboard</h2>
+        <p>Anyone interested can contribute to this project. Share a spelling you use in chat, test a build on your computer, improve the typing guide, or send a code change.</p>
+        <div class="hero-actions">
+          <a class="button button-gold" href="https://github.com/farout101/bime-reimagine/issues">Share feedback on GitHub</a>
+          <a class="button button-blue" href="https://github.com/farout101/bime-reimagine/pulls">View pull requests</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<!-- Shared site footer -->
+</body>
+</html>

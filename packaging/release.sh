@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Called by the `release` job of .github/workflows/ci.yml on a vX.Y.Z tag,
-# with the deb, rpm and msi packages in dist/. Creates the GitHub Release.
+# with the deb, rpm, macOS pkg and msi packages in dist/. Creates the GitHub Release.
 # Needs: gh (GH_TOKEN), git, sha256sum; TAG=vX.Y.Z.
 set -euo pipefail
 VERSION="${TAG#v}"
@@ -13,8 +13,9 @@ fi
 cd dist
 DEB="$(ls ibus-burmese-phonetic_"$VERSION"_*.deb)"
 RPM="$(ls ibus-burmese-phonetic-"$VERSION"-*.rpm)"
+MAC="BurmesePhoneticIME-$VERSION-macOS-universal.pkg"
 MSI="$(ls BurmesePhoneticIME-"$VERSION"-x64.msi)"
-sha256sum "$MSI" "$DEB" "$RPM" > SHA256SUMS
+sha256sum "$DEB" "$RPM" "$MAC" "$MSI" > SHA256SUMS
 cat SHA256SUMS
 
 # The annotated tag's message becomes the top of the release notes.
@@ -31,13 +32,16 @@ $MESSAGE
 |---|---|
 | Windows 10/11 (64-bit) | \`$MSI\` |
 | Ubuntu / Debian | \`$DEB\` |
-| Fedora / RHEL / openSUSE | \`$RPM\` |
+| Fedora | \`$RPM\` |
+| macOS 11+ (Apple silicon and Intel, experimental) | \`$MAC\` |
 
 **Windows:** run the \`.msi\`, then Settings → Time & language → Language & region → add **Burmese** → Language options → add keyboard **Burmese (Phonetic)**. Switch keyboards with Win+Space.
 
 **Ubuntu / Debian:** \`sudo apt install ./$DEB\`, then \`ibus restart\` (or log out and in) and add **Burmese (Phonetic)** in Settings → Keyboard → Input Sources.
 
 **Fedora:** \`sudo dnf install ./$RPM\`, then \`ibus restart\` and add the input source the same way.
+
+**macOS:** open the installer, then log out and back in and add **Burmese (Phonetic)** under Keyboard → Input Sources. The CI installer has no Apple notarization ticket. If macOS blocks it, build it locally using the repository's packaging guide.
 
 ## Typing
 
@@ -49,10 +53,10 @@ Full user guide: https://github.com/farout101/bime-reimagine/blob/master/docs/US
 
 The dictionary comes from [myWord](https://github.com/ye-kyaw-thu/myWord) by **Sayar Ye Kyaw Thu** and the contributors who segmented its corpus (MIT License).
 
-Packages are not code-signed yet: Windows SmartScreen asks you to confirm (More info → Run anyway). Check downloads against \`SHA256SUMS\`.
+If the Windows package is unsigned, SmartScreen may ask you to confirm. Check downloads against \`SHA256SUMS\`.
 NOTES
 
-gh release create "$TAG" "$MSI" "$DEB" "$RPM" SHA256SUMS \
+gh release create "$TAG" "$DEB" "$RPM" "$MAC" "$MSI" SHA256SUMS \
     --repo "$GITHUB_REPOSITORY" \
     --title "Burmese Phonetic IME $VERSION" \
     --notes-file notes.md \
