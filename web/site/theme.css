@@ -71,7 +71,7 @@ body::before {
 
 :where(body, a, h1 em, h1 span, h2, .site-header, .site-footer, .editor-nav,
        .sheet, .bar, .platform, .example, .demo, textarea, .pop, .sky-toggle span,
-       .practice-choice, .information, .compatibility-list > div, .contribute-panel) {
+       .information, .compatibility-list > div, .contribute-panel) {
   transition: color var(--theme-duration) ease, background-color var(--theme-duration) ease,
               border-color var(--theme-duration) ease, box-shadow var(--theme-duration) ease;
 }
