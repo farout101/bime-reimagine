@@ -49,7 +49,7 @@ for arch in arm64 x86_64; do
 done
 
 xcrun lipo -create "$WORK/burmese-ime-arm64" "$WORK/burmese-ime-x86_64" -output "$EXEC"
-xcrun lipo -verify_arch arm64 x86_64 "$EXEC"
+xcrun lipo "$EXEC" -verify_arch arm64 x86_64
 if [ -n "$app_identity" ]; then
     codesign --force --sign "$app_identity" --options runtime --timestamp "$APP"
 else
