@@ -1,86 +1,121 @@
 <!DOCTYPE html>
-<html lang="my">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Burmese Romaji Keyboard</title>
+<meta name="theme-color" content="#101a3a">
+<link rel="icon" type="image/png" href="__LOGO_DATA_URL__">
+<title>Burmese Phonetic keyboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;800&family=Padauk:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Padauk:wght@400;700&display=swap" rel="stylesheet">
+<script>
+/*__THEME_SCRIPT__*/
+if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embedded');
+</script>
 <style>
-/* VOICE everyday tool: calm, quick, made for long typing sessions
-   IDEA a writing desk: one big sheet of paper on a green desk, the IME popup floating at the pen
-   PICTURE the live editor itself, with Burmese appearing inline and candidates at the caret
-   COLOUR deep peacock green desk, white paper, saffron gold for the active candidate, flag red for "on"
-   TYPE Noto Sans 800 for titles and UI + Padauk for Burmese script
-   LAYOUT laptop: title row with mode switch, editor fills the screen, guide below; phone: same order, stacked */
-:root{color-scheme:light dark;--desk:light-dark(#0d5c46,#082e24);--deskink:#fff;--bg:light-dark(#ffffff,#0b1512);--paper:light-dark(#ffffff,#10201b);--ink:light-dark(#14201c,#e6efe9);--soft:light-dark(#5b6b65,#9db0a8);--line:light-dark(#dfe6e2,#23362f);--gold:#f5b800;--goldbg:light-dark(#fff1c2,#4a3a05);--red:#e0312b;--sel:light-dark(#ffe38a,#6b5507)}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+/*__SITE_THEME__*/
+:root{--burmese:Padauk,"Noto Sans Myanmar","Myanmar Text",sans-serif}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
-.desk{background:var(--desk);color:var(--deskink);padding:clamp(20px,3vw,36px) max(4vw,16px) clamp(24px,4vw,48px)}
-.wrap{max-width:1100px;margin:0 auto}
-.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:18px}
-h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.05;letter-spacing:-.02em;font-weight:800;text-wrap:balance}
-h1 span{font-family:Padauk,"Noto Sans Myanmar",sans-serif;font-weight:700}
-.sub{margin:4px 0 0;color:#cfe5dc;font-size:15px}
-.mode{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 16px 6px 8px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.18);color:#fff;font:600 15px "Noto Sans",sans-serif;cursor:pointer}
-.mode:focus-visible,.btn:focus-visible,.opt input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.mode .dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--red);font:700 16px Padauk,sans-serif}
-.mode[aria-pressed=false] .dot{background:#6d7d77}
-.mode kbd{font:12px "Noto Sans",sans-serif;opacity:.75}
-.sheet{position:relative;background:var(--paper);border-radius:14px;box-shadow:0 1px 0 rgba(0,0,0,.08),0 18px 40px -18px rgba(0,0,0,.45);overflow:hidden}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
-.btn{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:600 14px "Noto Sans",sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
-.btn:hover{border-color:var(--soft)}
-.btn.primary{background:var(--desk);border-color:var(--desk);color:#fff}
+[hidden]{display:none!important}
+body{margin:0;background:var(--background);color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif}
+a{color:var(--sky);text-underline-offset:4px}
+a:hover{color:var(--ink)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+.wrap{width:min(1180px,calc(100% - 64px));margin-inline:auto}
+.editor-nav{border-bottom:1px solid var(--line);background:var(--deep)}
+.editor-nav .wrap{display:flex;align-items:center;justify-content:space-between;min-height:76px;gap:16px}
+.editor-brand{display:inline-flex;align-items:center;gap:12px;color:var(--ink);font:600 24px/1 var(--pixel);text-decoration:none}
+.brand-symbol{display:block;flex:none;width:48px;height:48px;object-fit:contain;image-rendering:pixelated}
+.editor-nav a:last-child{font-size:14px;font-weight:600;text-decoration:none}
+.desk{padding-block:clamp(24px,4vw,48px) 30px}
+.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px;margin-bottom:20px}
+h1,h2,h3{margin:0;font-family:var(--pixel);line-height:1.05}
+h1{font-size:clamp(34px,5vw,60px);letter-spacing:-.035em}
+h1 span{color:var(--gold-text)}
+.sub{margin:6px 0 0;color:var(--muted)}
+.mode,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:4px 12px;border:2px solid var(--line);background:var(--control);color:var(--sky);font:600 16px/1.2 var(--pixel);text-decoration:none;cursor:pointer}
+.mode:hover,.btn:hover{border-color:var(--sky);color:var(--ink)}
+.mode .dot{display:grid;place-items:center;flex:none;width:28px;height:28px;background:var(--gold);color:var(--on-gold);font:700 21px/1 var(--burmese)}
+.mode[aria-pressed=false] .dot{background:var(--mode-off);font-family:var(--pixel)}
+kbd{padding:1px 5px;border:1px solid var(--line);background:var(--deep);color:var(--muted);font:600 11px/1.2 ui-monospace,monospace}
+.sheet{position:relative;border:2px solid var(--line);box-shadow:5px 5px 0 var(--shadow);background:var(--paper)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--toolbar)}
+.btn.primary{border-color:var(--gold);background:var(--gold);color:var(--on-gold)}
+.btn.primary:hover{background:#ffe08a}
 .spacer{flex:1}
-.count{color:var(--soft);font-size:13px;white-space:nowrap}
-textarea{display:block;width:100%;min-height:max(320px,52vh);resize:vertical;border:0;outline:0;padding:20px 22px;background:transparent;color:var(--ink);font:22px/1.9 Padauk,"Noto Sans Myanmar","Myanmar Text",sans-serif}
+.count{color:var(--muted);font-size:13px;white-space:nowrap}
+textarea{display:block;width:100%;min-height:max(300px,46vh);resize:vertical;border:0;padding:18px 21px;background:var(--paper);color:var(--ink);font:22px/1.9 var(--burmese)}
+textarea:focus-visible{outline-offset:-3px}
+textarea::placeholder{color:var(--muted)}
 textarea::selection{background:var(--sel)}
-.status{display:flex;flex-wrap:wrap;gap:6px 16px;padding:8px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--soft)}
+.status{display:flex;flex-wrap:wrap;gap:5px 15px;padding:8px 13px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
 .status b{color:var(--ink);font-weight:600}
-.pop{position:absolute;z-index:5;min-width:200px;max-width:min(360px,calc(100% - 16px));background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 30px -10px rgba(0,0,0,.4);padding:4px;display:none}
+.pop{position:absolute;z-index:5;display:none;min-width:min(200px,calc(100% - 16px));max-width:min(360px,calc(100% - 16px));max-height:280px;overflow:auto;padding:4px;border:2px solid var(--line);box-shadow:4px 4px 0 var(--shadow);background:var(--toolbar)}
 .pop.on{display:block}
-.pop .raw{padding:4px 10px 6px;font:600 13px "Noto Sans",sans-serif;color:var(--soft);border-bottom:1px solid var(--line);margin-bottom:4px;overflow-wrap:anywhere}
+.pop .raw{padding:4px 9px;border-bottom:1px solid var(--line);margin-bottom:4px;color:var(--sky);font:600 15px/1.3 var(--pixel);overflow-wrap:anywhere}
 .pop ol{list-style:none;margin:0;padding:0}
-.pop li{display:flex;gap:10px;align-items:baseline;padding:2px 10px;border-radius:6px;cursor:pointer;font:20px/1.8 Padauk,"Noto Sans Myanmar",sans-serif}
-.pop li i{font:600 12px "Noto Sans",sans-serif;font-style:normal;color:var(--soft);width:1em;flex:none}
-.pop li.cur{background:var(--goldbg)}
-.pop li:hover{background:color-mix(in srgb,var(--goldbg) 60%,transparent)}
-.pop .more{padding:2px 10px 4px;font-size:12px;color:var(--soft)}
-.opts{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:14px;color:#dcefe7;font-size:14px}
+.pop li{display:flex;gap:10px;align-items:baseline;padding:2px 9px;cursor:pointer;font:20px/1.6 var(--burmese)}
+.pop li i{width:1em;flex:none;color:var(--sky);font:600 14px var(--pixel)}
+.pop li.cur,.pop li:hover{background:var(--goldbg)}
+.pop li.cur i{color:var(--ink)}
+.pop .more{padding:2px 9px;color:var(--muted);font-size:12px}
+.opts{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:16px;color:var(--muted);font-size:14px}
 .opt{display:flex;gap:8px;align-items:center;min-height:32px;cursor:pointer}
 .opt input{width:18px;height:18px;accent-color:var(--gold)}
-.guide{padding:clamp(28px,4vw,56px) max(4vw,16px)}
-.guide h2{font-size:24px;line-height:1.1;letter-spacing:-.01em;margin:0 0 6px}
-.guide p{margin:0 0 18px;color:var(--soft);max-width:68ch}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px}
+.guide{padding-block:28px 52px}
+.guide h2{font-size:clamp(30px,4vw,42px)}
+.guide h3{margin:19px 0 10px;color:var(--gold-text);font-size:23px}
+.guide p{margin:6px 0 14px;max-width:68ch;color:var(--muted)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}
 .scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th{text-align:left;font-size:13px;color:var(--soft);font-weight:600;padding:6px 8px;border-bottom:2px solid var(--line)}
-td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:baseline}
-td.my{font:20px/1.6 Padauk,"Noto Sans Myanmar",sans-serif}
-code{font:600 14px ui-monospace,Menlo,monospace;background:var(--goldbg);padding:1px 6px;border-radius:5px;white-space:nowrap}
-.ex{display:grid;gap:8px}
-.ex button{display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;min-height:44px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer;text-align:left}
-.ex button:hover{border-color:var(--desk)}
-.ex .my{font:20px/1.6 Padauk,"Noto Sans Myanmar",sans-serif}
-.note{font-size:13px;color:var(--soft);margin-top:10px}
-@media(max-width:600px){textarea{font-size:20px;padding:16px}.mode kbd{display:none}}
+table{border-collapse:collapse;width:100%;background:var(--paper);font-size:14px}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--sky);font-weight:600}
+td.my,.ex .my{font:20px/1.6 var(--burmese)}
+code{padding:2px 5px;background:var(--deep);color:var(--sky);font:600 14px ui-monospace,monospace;white-space:nowrap}
+.ex{display:grid;gap:6px}
+.ex button{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:3px 10px;padding:4px 9px;min-height:44px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-align:left}
+.ex button:hover{border-color:var(--sky)}
+.note{font-size:13px}
+.licenses{margin-top:28px;padding:10px 14px;border:1px solid var(--line);background:var(--paper)}
+.licenses summary{color:var(--sky);cursor:pointer}
+.licenses pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font-size:13px}
+@media(max-width:640px){
+  .wrap{width:calc(100% - 32px)}
+  .editor-brand{font-size:20px}
+  textarea{padding:14px;font-size:20px}
+  .mode kbd{display:none}
+}
+
+.embedded body{background:var(--paper)}
+.embedded .desk{padding:0}
+.embedded .wrap{width:100%}
+.embedded .editor-nav,.embedded .top,.embedded .opts,.embedded .guide,.embedded .site-footer,.embedded #save,.embedded #google,.embedded .mode kbd{display:none}
+.embedded .sheet{border:0;box-shadow:none}
+.embedded .bar{padding:8px 10px}
+.embedded .mode,.embedded .btn{min-height:40px;padding-inline:9px;font-size:15px}
+.embedded textarea{min-height:0;height:max(205px,calc(100vh - 105px));resize:none}
+.embedded .status{padding:6px 12px;font-size:12px}
+.embedded .pop{max-height:200px}
 </style>
 </head>
 <body>
+<header class="editor-nav" id="editor-nav" hidden>
+  <div class="wrap">
+    <a class="editor-brand" href="./"><img class="brand-symbol" src="__LOGO_DATA_URL__" width="48" height="48" alt="">Burmese (Phonetic)</a>
+    <a href="./#downloads">Downloads</a>
+  </div>
+</header>
 <section class="desk">
   <div class="wrap">
     <div class="top">
       <div>
-        <h1>Burmese romaji keyboard <span>မြန်မာ</span></h1>
-        <p class="sub">Type how it sounds, get Unicode Burmese. Everything runs in your browser.</p>
+        <h1>Burmese <span>Phonetic keyboard</span></h1>
+        <p class="sub">Type Burmese by sound in this reimagining of Burglish. The phonetic engine runs in your browser.</p>
       </div>
-      <button class="mode" id="mode" aria-pressed="true" title="Toggle Burmese input (Ctrl+Space)"><span class="dot">မ</span><span id="modeLabel">Burmese on</span><kbd>Ctrl+Space</kbd></button>
+      <button class="mode" id="mode" aria-pressed="true" title="Toggle Burmese input (Ctrl+Space)"><span class="dot" id="modeSymbol" aria-hidden="true">က</span><span id="modeLabel">Burmese on</span><kbd>Ctrl+Space</kbd></button>
     </div>
     <div class="sheet" id="sheet">
       <div class="bar">
@@ -106,7 +141,8 @@ code{font:600 14px ui-monospace,Menlo,monospace;background:var(--goldbg);padding
 <section class="guide">
   <div class="wrap">
     <h2>How to type</h2>
-    <p>Spell each syllable the way it sounds. Spaces between syllables are optional. The engine knows common spellings (<code>par</code>, <code>pa</code>, <code>bar</code> all reach ပါ) and learns the words you pick.</p>
+    <p>Spell each syllable the way it sounds. Type syllables together or separate them with an apostrophe or hyphen. The engine knows common spellings (<code>par</code>, <code>pa</code>, <code>bar</code> all reach ပါ) and learns the words you pick.</p>
+    <p class="note">This browser stores your draft and learned choices. The Google button opens a search for the current text.</p>
     <div class="cols">
       <div>
         <h3>Try these</h3>
@@ -129,14 +165,26 @@ code{font:600 14px ui-monospace,Menlo,monospace;background:var(--goldbg);padding
         <div class="scroll"><table id="rhymes"><tr><th>Type</th><th>Ending</th><th>Type</th><th>Ending</th></tr></table></div>
       </div>
     </div>
+    <details class="licenses" id="licenses">
+      <summary>Licenses and third-party notices</summary>
+      <h3>Project license</h3>
+      <pre id="project-license">__PROJECT_LICENSE__</pre>
+      <h3>Third-party notices</h3>
+      <pre id="third-party-notices">__THIRD_PARTY_NOTICES__</pre>
+    </details>
   </div>
 </section>
+
+<!-- Shared site footer -->
 
 <script>
 {
 const WASM_B64 = "__WASM_BASE64__";
 const $ = id => document.getElementById(id);
 const ed = $('ed'), pop = $('pop'), sheet = $('sheet');
+const embedded = document.documentElement.classList.contains('embedded');
+if (embedded) sheet.querySelector('.bar').prepend($('mode'));
+else if (location.pathname.endsWith('/editor.html')) $('editor-nav').hidden = false;
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch {} }
@@ -203,6 +251,13 @@ function render() {
   pop.innerHTML = `<div class="raw">${esc(st.raw)}</div><ol>${rows}</ol>${more}`;
   pop.classList.add('on');
   place();
+  const selected = pop.querySelector('.cur');
+  if (selected) {
+    const top = selected.offsetTop;
+    const bottom = top + selected.offsetHeight;
+    if (top < pop.scrollTop) pop.scrollTop = top;
+    if (bottom > pop.scrollTop + pop.clientHeight) pop.scrollTop = bottom - pop.clientHeight;
+  }
 }
 
 // Position the popup under the composition start using a mirror of the textarea.
@@ -227,7 +282,9 @@ function place() {
   const top = ed.offsetTop + y - ed.scrollTop + 4;
   const maxLeft = sheet.clientWidth - pop.offsetWidth - 8;
   pop.style.left = Math.max(8, Math.min(x + ed.offsetLeft, maxLeft)) + 'px';
-  pop.style.top = Math.min(top, ed.offsetTop + ed.clientHeight - 8) + 'px';
+  const minTop = ed.offsetTop + 4;
+  const maxTop = Math.max(minTop, ed.offsetTop + ed.clientHeight - pop.offsetHeight - 4);
+  pop.style.top = Math.max(minTop, Math.min(top, maxTop)) + 'px';
 }
 
 function finish() {
@@ -239,6 +296,7 @@ function setMode(v) {
   on = v;
   $('mode').setAttribute('aria-pressed', String(on));
   $('modeLabel').textContent = on ? 'Burmese on' : 'English';
+  $('modeSymbol').textContent = on ? 'က' : 'A';
   ed.focus();
 }
 
@@ -264,6 +322,7 @@ ed.addEventListener('keydown', e => {
 
 // Touch keyboards often send no usable keydown; take plain text insertions here instead.
 ed.addEventListener('beforeinput', e => {
+  if (e.inputType === 'insertFromPaste') finish();
   if (!X || !on || e.inputType !== 'insertText' || !e.data || !e.cancelable) return;
   e.preventDefault();
   for (const c of e.data) {
@@ -277,9 +336,20 @@ ed.addEventListener('beforeinput', e => {
 });
 
 ed.addEventListener('mousedown', () => finish());
+ed.addEventListener('paste', () => finish());
 ed.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== ed) finish(); }, 0));
 ed.addEventListener('scroll', () => { if (comp) place(); });
-ed.addEventListener('input', changed);
+ed.addEventListener('input', () => {
+  if (X && comp) {
+    // A native edit already changed the textarea. Clear the stale engine range
+    // without replacing the user's text. Escape first exits word-by-word mode.
+    if (read(X.ime_key(4, 0)).composing) X.ime_key(4, 0);
+    comp = null;
+    state = null;
+    render();
+  }
+  changed();
+});
 window.addEventListener('resize', () => { if (comp) place(); });
 
 pop.addEventListener('mousedown', e => {
@@ -329,7 +399,7 @@ $('examples').addEventListener('click', e => {
 
 try { const o = JSON.parse(store.get('bime.opts')); if (o) [$('optSpace').checked, $('optPunct').checked, $('optDigits').checked] = o; } catch {}
 const draft = store.get('bime.text');
-ed.value = draft !== null ? draft : 'မင်္ဂလာပါ။ ';
+ed.value = draft ?? (embedded ? '' : 'မင်္ဂလာပါ။ ');
 changed();
 
 const bytes = Uint8Array.from(atob(WASM_B64), c => c.charCodeAt(0));
@@ -343,7 +413,7 @@ WebAssembly.instantiate(bytes, {}).then(({ instance }) => {
     X.ime_free(p, b.length);
   }
   configure();
-  ed.focus();
+  if (!embedded) ed.focus();
   ed.setSelectionRange(ed.value.length, ed.value.length);
 }).catch(err => { $('hint').textContent = 'Could not start the engine: ' + err.message; });
 }

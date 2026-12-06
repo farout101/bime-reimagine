@@ -1,6 +1,7 @@
 # Burmese (Phonetic) user guide
 
-Type Burmese the way it sounds, in Latin letters, and get standard Unicode Burmese:
+Burmese (Phonetic) reimagines Burglish-style typing. Spell Burmese sounds with
+your English keyboard to get standard Unicode Burmese.
 
 ```
 mingalarpar      → မင်္ဂလာပါ
@@ -34,10 +35,11 @@ IME suggests, and press **Space** for the next suggestion or **Enter** to accept
 | System | Supported | What else is needed |
 |---|---|---|
 | **Ubuntu 22.04+, Debian 12+, Linux Mint 21+** (64-bit PC) | ✔ `.deb` | IBus, Python 3, PyGObject: installed automatically by `apt` |
-| **Fedora 38+** (64-bit PC) | ✔ `.rpm` | IBus, Python 3, PyGObject: installed automatically by `dnf` |
+| **Fedora** (64-bit PC) | ✔ `.rpm` | IBus, Python 3, PyGObject: installed automatically by `dnf` |
 | **Windows 10 / 11** (64-bit) | ✔ `.msi` | nothing |
-| Other Linux (Arch, openSUSE…), ARM computers, Windows on ARM | build from source, see [Building](#building-from-source) | |
-| macOS | not available yet | |
+| Other Linux (Arch, openSUSE…) or Linux on ARM | build from source, see [Building](#building-from-source) | |
+| Windows on ARM | no native ARM64 build | |
+| macOS 11+ (Apple silicon and Intel) | experimental `.pkg` planned for a future release | |
 
 Details of the Linux packages:
 
@@ -47,8 +49,9 @@ Details of the Linux packages:
 | the settings window (recommended) | `gir1.2-gtk-4.0`, `gir1.2-adw-1` ≥ 1.4 | `gtk4`, `libadwaita` ≥ 1.4 |
 | showing Burmese text | a Unicode Burmese font: `fonts-noto-core` or `fonts-padauk` | `google-noto-sans-myanmar-fonts` or `padauk-fonts` |
 
-* `apt` and `dnf` install the required and recommended packages for you when you
-  install the `.deb` / `.rpm` as shown below.
+* `apt` and `dnf` install the required dependencies. The settings window needs
+  the recommended GTK and libadwaita packages. Install a Burmese font separately
+  if your desktop is missing one.
 * libadwaita 1.4 comes with **Ubuntu 24.04+, Debian 13+ and Fedora 39+**. On older
   systems (Ubuntu 22.04, Debian 12) typing works fully, but the settings window
   can't open; edit the settings file by hand instead ([section 8](#8-settings)).
@@ -64,6 +67,7 @@ Download the file for your system from the
 | `ibus-burmese-phonetic_<version>_amd64.deb` | Ubuntu, Debian, Linux Mint |
 | `ibus-burmese-phonetic-<version>-1.x86_64.rpm` | Fedora |
 | `BurmesePhoneticIME-<version>-x64.msi` | Windows 10 / 11 |
+| `BurmesePhoneticIME-<version>-macOS-universal.pkg` | macOS, once published |
 | `SHA256SUMS` | optional: check the download with `sha256sum -c SHA256SUMS --ignore-missing` |
 
 ### 1.2 Ubuntu, Debian, Linux Mint
@@ -134,31 +138,52 @@ be used on that desktop yet (a Fcitx 5 version is planned).
 The installer adds the input method for both 64-bit and 32-bit apps, plus a Start
 menu item **Burmese (Phonetic) Settings**.
 
+### 1.5 macOS (experimental)
+
+The first public beta, v0.1.0, has no macOS installer. For testing on a Mac,
+follow the [source build instructions](../packaging/README.md#macos-installer).
+
+1. Double-click `BurmesePhoneticIME-<version>-macOS-universal.pkg` and follow
+   Installer. An administrator approves the installation into `/Library/Input Methods`.
+2. Log out and back in. In **System Settings → Keyboard → Text Input → Edit**,
+   add **Burmese (Phonetic)** and select it in the input menu.
+   On older macOS versions, use **System Preferences → Keyboard → Input Sources**.
+3. In TextEdit, type `mingalarpar` and press Enter to commit `မင်္ဂလာပါ`.
+
+The CI installer has no Apple notarization ticket.
+If macOS blocks it, follow the [Mac source build instructions](../packaging/README.md#macos-installer).
+Settings and learned words live in `~/Library/Application Support/BurmeseIME`.
+To uninstall, switch to another input source, remove Burmese (Phonetic) from
+your input sources, remove the app from `/Library/Input Methods`, and log out.
+For a manual ZIP install, remove the app from `~/Library/Input Methods` instead.
+
 ### Switching keyboards
 
 | System | Shortcut |
 |---|---|
 | GNOME (Ubuntu, Fedora) | **Super + Space** |
 | Windows | **Win + Space** |
+| macOS | Use the input menu |
 
 Inside Burmese (Phonetic) you can also flip to plain English for a moment by
 **tapping Shift on its own** (see [Settings](#8-settings) to use Ctrl or nothing instead).
-The icon shows **မ** in Burmese mode and **A** in English mode.
+On Linux, the icon shows **မ** in Burmese mode and **A** in English mode.
 
 ---
 
 ## 2. Typing basics
 
 1. **Type the sound** of a word or a whole phrase: `kyaungthar`.
-2. The best guess appears **underlined in your text** (ကျောင်းသား) and a
-   **list of other choices** appears under it.
+2. The best guess appears **in your text** (ကျောင်းသား) along with a
+   **list of other choices**. Linux underlines the draft. Its appearance varies
+   by platform and app.
 3. Then:
    * **Enter** (or **1**–**9**) puts the word in your text;
    * **Space** or **↓** moves to the next choice, **↑** to the previous one;
    * **Backspace** removes the last letter you typed; **Esc** throws the word away.
-4. Typing punctuation (`,` `.` `?` `!` …) after a word also puts the word in,
-   followed by the punctuation. (Space doesn't: it moves to the next choice, unless you
-   change that in [Settings](#8-settings).)
+4. In the normal candidate list, `,`, `?`, and `!` accept the current choice and
+   enter the punctuation. During composition, `.` and `:` are tone marks and
+   `'` and `-` can separate syllables. Press **Enter** before typing a sentence-ending period.
 
 You can type a whole sentence without stopping: `kyayzutinpartal` gives
 ကျေးဇူးတင်ပါတယ်. Short pieces are often easier to check, though.
@@ -175,12 +200,13 @@ You can type a whole sentence without stopping: `kyayzutinpartal` gives
 
 ## 3. All keys
 
-While a word is being typed (underlined):
+While a word is being composed:
 
 | Key | What it does |
 |---|---|
 | letters, `.` `:` `'` `-` | add to the word |
-| **Space**, **↓**, **Tab** | next choice (or "commit" if you changed the Space setting) |
+| **Space** | next choice by default, or commit if configured |
+| **↓**, **Tab** | next choice |
 | **↑** | previous choice |
 | **Page Down / Page Up** | next / previous page of choices |
 | **1**–**9** | take that choice from the current page |
@@ -190,14 +216,15 @@ While a word is being typed (underlined):
 | **← / →** | edit word by word ([section 6](#6-editing-word-by-word)) |
 | **Shift + ← / →** | make the focused word shorter / longer |
 | **Ctrl + Delete** | forget the highlighted choice ([section 7](#7-learning-forgetting-and-privacy)) |
-| a click on a choice | take it |
+| a click on a choice | take it on Linux or in the browser editor. On Windows use the keyboard. macOS click handling still needs testing. |
 
 Any time:
 
 | Key | What it does |
 |---|---|
-| **Shift** tapped alone | switch Burmese ↔ English (finishes the word first) |
-| **Ctrl / Alt / Super shortcuts** (Ctrl+S, Ctrl+C…) | always go to the app; a word in progress is kept |
+| **Shift** tapped alone | switch Burmese ↔ English on desktop by default (finishes the word first) |
+| **Ctrl + Space** | switch Burmese ↔ English in the browser editor |
+| **Ctrl / Alt / Super shortcuts** (Ctrl+S, Ctrl+C…) | standard app shortcuts pass through on desktop. The IME handles its own shortcuts, such as Ctrl+Delete. |
 
 ---
 
@@ -309,8 +336,9 @@ Words spelled with ည် / ံ / မ် (e.g. ပြည်, ကံ, လမ်�
 
 ### 4.5 Separating syllables
 
-Usually the IME finds the syllable boundaries itself. When it can't tell, put an
-apostrophe, hyphen or space between syllables. They are never typed out:
+Usually the IME finds the syllable boundaries itself. Put an apostrophe or hyphen
+between syllables to mark a boundary while composing. The one-shot terminal tool
+also accepts spaces inside a quoted input phrase.
 
 ```
 ka'ar  → ကအား (two syllables: က + အား), not kar (ကာ / ကား)
@@ -319,8 +347,8 @@ ka'ar  → ကအား (two syllables: က + အား), not kar (ကာ / က�
 ### 4.6 Words the dictionary doesn't know
 
 Names and new words are spelled out syllable by syllable from the tables above.
-Choose the right spelling once and the IME **learns the whole word**: next time it
-is in the list like any dictionary word.
+Commit a Burmese spelling to add it to your learned dictionary when learning
+is enabled.
 
 ---
 
@@ -404,30 +432,36 @@ choice for `thwarmalnaw`.
 * It ranks the next word by the previous one: after မြန်မာ, `pyi` gives ပြည်.
 
 **Forgetting:** highlight a wrong word in the list and press **Ctrl + Delete**.
-A word you taught it disappears completely; a normal dictionary word just loses
-its learned boost. This is saved at once.
+This removes the saved choice and any learned dictionary entry. Standard
+dictionary entries and spellings the engine can generate can still appear.
 
 **Privacy:**
 
-* Everything stays on your computer. Nothing is sent anywhere.
-* **Password and PIN fields:** the IME switches itself off, and every key goes
-  straight to the field.
-* **Private / incognito windows:** words are converted as usual but **nothing is
-  learned**.
-* You can turn learning off completely in [Settings](#8-settings).
+* Conversion, ranking, and learning run on your device. The web editor stores
+  its draft and learned choices in browser storage. Clicking **Google** opens
+  a search with the editor text as its query.
+* **Linux and Windows:** when an app identifies a password or PIN field, keys
+  go straight to the field. When an app identifies a private field, conversion
+  works with learning disabled.
+* **macOS:** the adapter pauses conversion while macOS Secure Event Input is
+  active. For private browsing, turn learning off in the settings file.
+* On desktop, you can disable learning in [Settings](#8-settings).
 
 ---
 
 ## 8. Settings
 
-Open the settings window:
+How to open settings on each platform:
 
 * **Linux:** Settings → Keyboard → Burmese (Phonetic) → ⋮ → **Preferences**, or
   "Burmese (Phonetic) Settings" in the app list.
 * **Windows:** Start menu → **Burmese (Phonetic) Settings** (also offered as the
   keyboard's Options in Windows language settings, where Windows shows that button).
+* **macOS:** edit `~/Library/Application Support/BurmeseIME/settings.toml`, then
+  switch to another input source and back to apply the settings. Create the file
+  if needed. For example, use `learn = false` to turn off learning.
 
-Changes apply from the next word you type. Apps don't need to be restarted.
+Apps do not need to be restarted.
 
 | Setting | Choices | Default |
 |---|---|---|
@@ -455,9 +489,10 @@ The settings are a small text file you can also edit by hand:
 Run `ibus restart`, or log out and back in. Check that IBus is your input
 method: `im-config -n ibus` (Debian/Ubuntu), then log out and in.
 
-**Nothing happens when I type.** Check the keyboard indicator: it must say
-Burmese (Phonetic), and the icon must show **မ**, not **A**. If it shows A,
-tap Shift once.
+**Nothing happens when I type.** Check that **Burmese (Phonetic)** is selected.
+On Linux, the engine’s **A** indicator means English mode. Tap **Shift** once
+if you’re using the default toggle. In the browser editor, check the **Burmese on**
+button or press **Ctrl + Space**.
 
 **Burmese text shows as boxes or broken letters.** Install a Unicode Burmese
 font: on Linux `sudo apt install fonts-noto-core` (Noto Sans Myanmar) or
@@ -488,10 +523,10 @@ expected and what you got.
 
 ## 10. Files, updates and uninstalling
 
-| What | Linux | Windows |
-|---|---|---|
-| Learned words | `~/.local/share/burmese-ime/user.tsv` | `%APPDATA%\BurmeseIME\user.tsv` |
-| Settings | `~/.config/burmese-ime/settings.toml` | `%APPDATA%\BurmeseIME\settings.toml` |
+| What | Linux | Windows | macOS |
+|---|---|---|---|
+| Learned words | `~/.local/share/burmese-ime/user.tsv` | `%APPDATA%\BurmeseIME\user.tsv` | `~/Library/Application Support/BurmeseIME/user.tsv` |
+| Settings | `~/.config/burmese-ime/settings.toml` | `%APPDATA%\BurmeseIME\settings.toml` | `~/Library/Application Support/BurmeseIME/settings.toml` |
 
 To **back up or move** what it learned, copy `user.tsv`. To **start fresh**,
 delete it.
@@ -539,8 +574,8 @@ ibus restart
 (On distributions that keep helper programs elsewhere, adjust `/usr/libexec` in
 the component file accordingly.)
 
-Building the `.deb`, `.rpm` and the Windows `.msi` (cross-built on Linux with
-Docker) is described in [`packaging/README.md`](../packaging/README.md).
+See [the packaging guide](../packaging/README.md) for Linux packages, the
+Windows cross-build, and the native macOS build.
 
 ---
 

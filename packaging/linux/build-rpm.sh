@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build dist/ibus-burmese-phonetic-<version>-1.<arch>.rpm (Fedora / RHEL / openSUSE).
+# Build dist/ibus-burmese-phonetic-<version>-1.<arch>.rpm for Fedora.
 # Needs: cargo, rpmbuild. Easiest in a Fedora container:
 #   docker run --rm -v "$PWD":/src -w /src fedora:latest sh -c \
 #     'dnf -y -q install cargo rpm-build && packaging/linux/build-rpm.sh'

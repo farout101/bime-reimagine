@@ -1,6 +1,6 @@
 [package]
 name = "burmese-ime-ffi"
-description = "C ABI for Burmese IME frontends not written in Rust (the IBus engine; later Fcitx5, macOS)"
+description = "C ABI for the IBus and macOS Burmese IME adapters"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

@@ -6,16 +6,19 @@ ones locally. Every script writes its output to `dist/`.
 | Format | OS | Script | Runs on |
 |---|---|---|---|
 | `.deb` | Ubuntu / Debian | `linux/build-deb.sh` | `rust:1` container |
-| `.rpm` | Fedora / RHEL / openSUSE | `linux/build-rpm.sh` | `fedora:latest` container |
+| `.rpm` | Fedora | `linux/build-rpm.sh` | `fedora:latest` container |
+| `.pkg` | macOS 11+ on Apple silicon and Intel (experimental) | `macos/build-pkg.sh` | macOS with Rust and Xcode Command Line Tools |
 | `.msi` | Windows 10/11 (x64; includes 32-bit DLL for 32-bit apps) | `windows/build-msi.sh` | Linux: `rust:1` + MinGW + wixl (see `windows/Dockerfile`) |
 
 Version comes from `[workspace.package] version` in the root `Cargo.toml`.
 
 ## Releases
 
-CI runs on GitHub Actions (`.github/workflows/ci.yml`). Every push builds all
-three packages; download them from the run page under **Artifacts** (kept 30
-days). To publish a release:
+The GitHub Actions workflow (`.github/workflows/ci.yml`) builds all four
+packages on pushes to `master`, pull requests, matching version tags, and
+manual runs. Download successful builds from the run's **Artifacts** (kept 30
+days). The browser editor and the macOS development ZIP are separate CI
+artifacts. To publish a release:
 
 ```sh
 # 1. bump [workspace.package] version in Cargo.toml, commit, push
@@ -36,9 +39,38 @@ maintainers can publish.
 | Variable | Used by |
 |---|---|
 | `WINDOWS_SIGN_PFX_BASE64` (`base64 -w0 cert.pfx`) / `WINDOWS_SIGN_PASSWORD`, signed with osslsigncode | msi |
-| `LINUX_GPG_KEY` (optional, for a signed apt/dnf repository) | deb, rpm |
 
 See `docs/PLATFORM_PLAN.md` for what goes into each package.
+
+## macOS installer
+
+With the Xcode Command Line Tools and Rust installed on a Mac, run these commands from the repository root.
+
+```sh
+rustup target add aarch64-apple-darwin x86_64-apple-darwin
+packaging/macos/build-pkg.sh
+```
+
+The script builds one InputMethodKit app for Apple silicon and Intel. The
+`.pkg` in `dist/` installs it in `/Library/Input Methods`. The development
+`.zip` includes instructions for manual per-user installation. The default
+build uses an ad-hoc app signature and an unsigned installer. It needs no
+Apple Developer Program account. If macOS blocks a download from CI, use
+the local build above.
+
+For a notarized installer, use a Mac with the Developer ID certificates
+and their private keys in its keychain, plus a saved `notarytool` profile.
+Set all three environment variables when running the build:
+
+```sh
+MACOS_APP_SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" \
+MACOS_INSTALLER_SIGN_IDENTITY="Developer ID Installer: Your Name (TEAMID)" \
+MACOS_NOTARY_PROFILE="bime-notary" \
+packaging/macos/build-pkg.sh
+```
+
+The build submits the signed `.pkg` to Apple, waits for notarization, and
+staples the ticket before writing the installer to `dist/`.
 
 ## Windows .msi locally
 

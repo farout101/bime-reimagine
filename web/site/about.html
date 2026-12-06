@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="The story behind Burmese (Phonetic), how its Rust engine types Burmese by sound, and where the first beta stands.">
+  <meta name="theme-color" content="#101a3a">
+  <link rel="icon" type="image/png" href="logo.png">
+  <title>About Burmese (Phonetic)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=Padauk:wght@400;700&amp;display=swap" rel="stylesheet">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="./">
+        <img class="brand-icon" src="logo.png" width="48" height="48" alt="">
+        <span>Burmese <small>PHONETIC IME</small></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="./#try">Try it</a>
+        <a href="./#downloads">Downloads</a>
+        <a href="about.html" aria-current="page">About</a>
+        <a href="https://github.com/farout101/bime-reimagine">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap story-layout">
+    <article class="story" aria-labelledby="story-title">
+      <header class="story-title">
+        <h1 id="story-title">The story behind <em>Burmese (Phonetic)</em></h1>
+        <p>I made a Burmese keyboard because I couldn’t type Burmese on a regular Burmese keyboard.</p>
+      </header>
+
+      <section id="author-story" aria-labelledby="author-title">
+        <h2 id="author-title">All I wanted to do was say hello</h2>
+        <p>Have you ever struggled to type Burmese on a laptop? A lot of my peers have trouble typing Burmese on their laptops. The keys usually show Latin letters, so even with a Burmese layout enabled, you have to remember where the Burmese letters and marks are. Many of us fall back on Myanglish. That works in casual chats, but it can get frustrating at work when managers expect an update or document in Burmese script.</p>
+        <p>My workaround was to type in Burmese on my phone, send the text to myself on Telegram, then open Telegram on my laptop and copy it into whatever I was writing. I wanted to be able to write that same message directly on my laptop.</p>
+        <p>One day, I watched a friend of mine, <a href="https://github.com/Yoinami">@Yoinami</a>, practise Japanese. He typed the sounds with Latin letters, and a Japanese keyboard offered him the right characters. I was watching him learn Japanese, but what I took away was a question about Burmese. <strong>What if I could type <code>mingalarpar</code> and get <span lang="my">မင်္ဂလာပါ</span>?</strong></p>
+        <p>That brought me back to Burglish, the name I remember for typing Burmese sounds with an English keyboard. I wanted to reimagine that familiar way of typing as a keyboard I could use directly in the apps I already worked in.</p>
+        <p>I’d been planning a phonetic Burmese input method since 2024. My first prototype targeted Windows Text Services Framework (TSF) as an in-process COM text service. The plan was to receive keystrokes through <code>ITfKeyEventSink</code>, use TSF edit sessions to update the active composition, and commit the selected Unicode text into the host application. I ran out of time to finish the prototype and test it across Windows apps.</p>
+        <p>I took one design lesson from that prototype into the second iteration. The part that understands Burmese sounds should be its own engine. Each operating system should plug into it. That became <strong>Burmese (Phonetic)</strong>, my reimagining of Burglish as a keyboard for Linux, Windows, macOS, and the browser.</p>
+      </section>
+
+      <section id="engine" aria-labelledby="engine-title">
+        <h2 id="engine-title">How the keyboard works</h2>
+        <p><strong>It reads sounds.</strong> A shared Rust engine works out which Burmese syllables your Latin letters could represent. It looks at the starting consonant sound, the vowel and ending, and any tone marks you typed. The engine maps Burmese dictionary entries to those same sound keys, so <code>mhar</code>, <code>hmar</code>, and <code>mhr</code> can all find <span lang="my">မှာ</span>.</p>
+        <p><strong>It considers the whole phrase.</strong> You can type <code>naykaunglar</code> continuously and get <span lang="my">နေကောင်းလား</span>. The engine tries different ways to split the letters into syllables and words. A technique called <em>beam search</em> keeps the most promising interpretations as it goes. Word frequency and common word pairs help rank the suggestions. The engine can also complete a word you’ve started or build a Unicode Burmese spelling from its sound rules when the dictionary has no match.</p>
+        <p><strong>You decide what goes into the document.</strong> The best suggestion appears at your cursor while you type. By default, <kbd>Space</kbd> cycles through suggestions and <kbd>Enter</kbd> accepts one. If the keyboard got most of a phrase right, use the arrow keys to change one word at a time. It can remember the choices you accept and rank them higher next time. Learning stays on your device, and you can turn it off in the desktop settings. <a href="https://github.com/farout101/bime-reimagine/blob/master/docs/USER_GUIDE.md">Read the full typing guide</a>.</p>
+      </section>
+
+      <section id="language-data" aria-labelledby="language-title">
+        <h2 id="language-title">The Burmese language work behind it</h2>
+        <p>The keyboard’s corpus data comes from <strong>myWord</strong>, a Burmese segmentation project led by <strong>Sayar Ye Kyaw Thu</strong>. Its contributors manually broke up Burmese text into words and published counts for individual words and pairs of words. Burmese (Phonetic) uses those counts to give roughly 30,000 words a starting rank and to recognize which words commonly follow each other. I added a small curated list for everyday expressions and chat spellings.</p>
+        <p>Thank you to Sayar Ye Kyaw Thu and everyone who helped build and annotate the corpus.</p>
+        <p class="citation"><a href="https://github.com/ye-kyaw-thu/myWord#citation">Ye Kyaw Thu, <cite>myWord: Syllable, Word and Phrase Segmenter for Burmese</cite>, September 2021</a> · <a href="https://github.com/ye-kyaw-thu/myWord#contributors">myWord contributors</a></p>
+      </section>
+
+      <section id="platforms" aria-labelledby="platform-title">
+        <h2 id="platform-title">One engine across platforms</h2>
+        <p>The Rust engine handles conversion, ranking, learning, and editing. Each platform adapter translates keystrokes, shows suggestions, and inserts the chosen text into the app you’re using.</p>
+        <ul>
+          <li><strong>Linux</strong> uses IBus, with a <code>.deb</code> for Ubuntu and Debian and an <code>.rpm</code> for Fedora.</li>
+          <li><strong>Windows</strong> uses TSF and ships as an <code>.msi</code>. This time, TSF handles the connection to Windows while the shared engine handles Burmese.</li>
+          <li><strong>macOS</strong> uses Apple’s InputMethodKit. The native <code>.pkg</code> targets macOS 11 and later on Apple silicon and Intel. It’s experimental and still needs installation and typing tests on a Mac. The first public beta includes the Linux and Windows installers.</li>
+          <li><strong>The browser demo</strong> runs the same engine through WebAssembly, so you can try typing without installing anything. There’s also a terminal tool for checking conversions while developing the keyboard.</li>
+        </ul>
+        <p>The GitHub Actions workflow runs the Rust tests and builds the browser editor and native packages.</p>
+      </section>
+
+      <section id="beta" aria-labelledby="beta-title">
+        <h2 id="beta-title">Where the beta stands</h2>
+        <p><strong>Ubuntu is the most tested version so far.</strong> It’s the operating system I use, so it’s where I’ve been able to test the keyboard in everyday use. This is still an early beta, and there’s no dedicated test team yet. Windows, Fedora, and macOS need more hands-on testing across apps and machines.</p>
+        <p>If you try it and a word comes out wrong, tell me <strong>what you typed, what you expected, and which OS and app you were using</strong>. I’d especially like to see how people already spell Burmese in chats. That’s the typing I built this keyboard for.</p>
+        <div class="hero-actions">
+          <a class="button button-gold" href="https://github.com/farout101/bime-reimagine/releases/tag/v0.1.0">Download the first beta</a>
+          <a class="button button-blue" href="https://github.com/farout101/bime-reimagine/issues">Send feedback</a>
+        </div>
+      </section>
+
+      <p class="development-credit">This project is developed with help from Claude Opus 5.5 and GPT-6.2 Sol.</p>
+    </article>
+
+    <nav class="story-contents" aria-label="On this page">
+      <a href="#author-story">Author story</a>
+      <a href="#engine">How it works</a>
+      <a href="#language-data">Language data</a>
+      <a href="#platforms">Platforms</a>
+      <a href="#beta">Beta status</a>
+    </nav>
+  </main>
+
+<!-- Shared site footer -->
+</body>
+</html>
