@@ -51,17 +51,8 @@ kbd { display: inline-block; padding: 0 6px; background: var(--deep); border: 1p
 .shortcuts { display: flex; gap: 10px 24px; flex-wrap: wrap; margin-top: 15px; color: var(--muted); font-size: 13px; }
 .shortcuts kbd { margin-right: 5px; }
 .burmese { font-family: Padauk, "Myanmar Text", sans-serif; font-size: 1.18em; }
-.practice-result { color: var(--ink); }
-.practice { margin-top: 22px; }
-.practice-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 5px 16px; margin-bottom: 9px; }
-.practice-heading h3 { font-size: 22px; }
-.practice-heading a, .setup-link { font-size: 14px; font-weight: 600; }
-.practice-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.practice-choice { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 3px 10px; min-height: 45px; padding: 6px 11px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
-.practice-choice code { color: var(--sky); overflow-wrap: anywhere; }
-.practice-choice:hover, .practice-choice[aria-pressed="true"] { border-color: var(--gold-text); }
-.practice-choice[aria-pressed="true"] { background: var(--goldbg); }
-.practice-choice[aria-pressed="true"] code { color: var(--ink); }
+.example-output { color: var(--ink); }
+.setup-link { font-size: 14px; font-weight: 600; }
 .download-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
 .platform { display: flex; flex-direction: column; align-items: flex-start; padding: 19px; min-width: 0; border: 2px solid var(--line); background: var(--panel); box-shadow: 4px 4px 0 var(--shadow); }
 .format { font: 600 18px/1 var(--pixel); color: var(--gold-text); padding: 4px 7px; background: var(--deep); }
@@ -111,7 +102,6 @@ nav a[aria-current="page"] { color: var(--gold-text); }
 @media (max-width: 900px) {
   .hero { gap: 16px; padding-block: 46px; }
   .download-grid { grid-template-columns: repeat(2, 1fr); }
-  .practice-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 720px) {
   .story-layout { grid-template-columns: minmax(0, 1fr); }

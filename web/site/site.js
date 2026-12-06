@@ -355,18 +355,6 @@ showRelease().catch(() => {
   // The links already point to the latest release if the GitHub API is unavailable.
 });
 
-const demo = document.querySelector('.demo');
-const practiceChoices = document.querySelectorAll('.practice-choice');
-for (const choice of practiceChoices) {
-  choice.addEventListener('click', () => {
-    for (const option of practiceChoices) option.setAttribute('aria-pressed', String(option === choice));
-    document.getElementById('practice-input').textContent = choice.querySelector('code').textContent;
-    document.getElementById('practice-output').textContent = choice.querySelector('.burmese').textContent;
-    document.getElementById('try').scrollIntoView({ block: 'start' });
-    demo.contentDocument?.getElementById('ed')?.focus({ preventScroll: true });
-  });
-}
-
 function openInstallSteps(hash) {
   if (!hash.startsWith('#install-')) return;
   const details = document.getElementById(hash.slice(1));
