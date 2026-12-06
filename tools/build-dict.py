@@ -13,7 +13,7 @@ import ast
 import os
 import sys
 
-MIN_WORD = int(os.environ.get("MIN_WORD", 5))
+MIN_WORD = int(os.environ.get("MIN_WORD", 3))
 MIN_PAIR = int(os.environ.get("MIN_PAIR", 40))
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "core", "data")

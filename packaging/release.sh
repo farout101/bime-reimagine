@@ -10,6 +10,12 @@ if [ "$VERSION" != "$CARGO_VERSION" ]; then
     exit 1
 fi
 
+# Tagged runs must never overwrite assets on an already published release.
+if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null; then
+    echo "Release $TAG already exists. Leaving its assets intact."
+    exit 0
+fi
+
 cd dist
 DEB="$(ls ibus-burmese-phonetic_"$VERSION"_*.deb)"
 RPM="$(ls ibus-burmese-phonetic-"$VERSION"-*.rpm)"
