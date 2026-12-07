@@ -20,12 +20,15 @@
 pub mod bigram;
 pub mod dict;
 pub mod engine;
+pub mod learn;
 pub mod phonology;
 pub mod session;
 pub mod settings;
 pub mod syllable;
+pub mod userfiles;
 
 pub use dict::Dictionary;
-pub use engine::{Candidate, Engine, Segment, Source};
+pub use engine::{Candidate, Context, Engine, Segment, Source};
 pub use session::{Config, Key, KeyResult, Purpose, Session};
 pub use settings::{Settings, Theme, ToggleKey};
+pub use userfiles::UserFiles;

@@ -8,13 +8,28 @@ https://github.com/ye-kyaw-thu/myWord/tree/main/dict_ver1
 (bigram-word.txt is the three bigram-word.txt.small.a? parts concatenated.)
 Only Burmese words seen at least MIN_WORD times are kept, and only word
 pairs seen at least MIN_PAIR times whose words are both kept.
+
+    tools/build-dict.py --trigrams <dir with bigram-phrase.txt>
+
+builds core/data/trigrams.tsv. myWord has no word-trigram list, but its
+phrase-bigram list (adjacent phrase pairs, words joined by "_") holds the same
+information: ('မ_ဟုတ်', 'ပြဿနာ_ဖြစ်') contains the word triples
+မ ဟုတ် ပြဿနာ and ဟုတ် ပြဿနာ ဖြစ်. Each word sequence is counted once, at
+the pair whose left phrase it starts in. Kept: triples of dictionary words
+seen at least MIN_TRIPLE times whose first word adds information about the
+third beyond the middle one (conditional PMI > MIN_CPMI), with that score.
+(bigram-phrase.txt is the bigram-phrase.txt.small.a? parts concatenated.)
 """
 import ast
+import math
 import os
 import sys
+from collections import Counter
 
 MIN_WORD = int(os.environ.get("MIN_WORD", 3))
 MIN_PAIR = int(os.environ.get("MIN_PAIR", 40))
+MIN_TRIPLE = int(os.environ.get("MIN_TRIPLE", 20))
+MIN_CPMI = float(os.environ.get("MIN_CPMI", 0.3))
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "core", "data")
 
@@ -79,5 +94,53 @@ def main(src):
     print(f"{len(words)} words, {len(pairs)} pairs")
 
 
+def trigrams(src):
+    """Word triples with conditional PMI, from the phrase-bigram list."""
+    words = set()
+    with open(os.path.join(OUT, "corpus.tsv"), encoding="utf-8") as f:
+        for line in f:
+            if not line.startswith("#"):
+                words.add(line.split("\t", 1)[0])
+    uni, bi, tri = Counter(), Counter(), Counter()
+    with open(os.path.join(src, "bigram-phrase.txt"), encoding="utf-8") as f:
+        for line in f:
+            key, _, n = line.rstrip("\n").rpartition("\t")
+            if not n.isdigit():
+                continue
+            try:
+                left, right = ast.literal_eval(key)
+            except (ValueError, SyntaxError):
+                continue
+            lw = [normalize(x) for x in left.split("_")]
+            seq = lw + [normalize(x) for x in right.split("_")]
+            n = int(n)
+            for i in range(len(lw)):  # sequences starting in the left phrase
+                uni[seq[i]] += n
+                if i + 1 < len(seq):
+                    bi[seq[i], seq[i + 1]] += n
+                if i + 2 < len(seq):
+                    tri[seq[i], seq[i + 1], seq[i + 2]] += n
+    rows = []
+    for (a, b, c), n in tri.items():
+        if n < MIN_TRIPLE or not (a in words and b in words and c in words):
+            continue
+        if not (bi[a, b] and bi[b, c] and uni[b]):
+            continue  # a pair seen only across a phrase boundary: no estimate
+        # How much more likely c is after "a b" than after b alone.
+        cpmi = math.log(n * uni[b] / (bi[a, b] * bi[b, c]))
+        if cpmi > MIN_CPMI:
+            rows.append((a, b, c, n, cpmi))
+    rows.sort(key=lambda r: (-r[3], r[:3]))
+    with open(os.path.join(OUT, "trigrams.tsv"), "w", encoding="utf-8") as f:
+        f.write(HEADER.format(what="bigram-phrase"))
+        f.write("# first<TAB>second<TAB>third<TAB>count<TAB>conditional PMI (nats)\n")
+        for a, b, c, n, v in rows:
+            f.write(f"{a}\t{b}\t{c}\t{n}\t{v:.2f}\n")
+    print(f"{len(rows)} word triples")
+
+
 if __name__ == "__main__":
-    main(sys.argv[1])
+    if sys.argv[1] == "--trigrams":
+        trigrams(sys.argv[2])
+    else:
+        main(sys.argv[1])

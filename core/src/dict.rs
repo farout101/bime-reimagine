@@ -156,6 +156,17 @@ impl Dictionary {
         true
     }
 
+    /// Set a word's frequency. Returns false if absent.
+    pub fn set_freq(&mut self, text: &str, freq: f64) -> bool {
+        let Some(&id) = self.by_text.get(text) else {
+            return false;
+        };
+        let w = &mut self.words[id as usize];
+        self.total += freq - w.freq;
+        w.freq = freq;
+        true
+    }
+
     /// Remove a word: it is no longer found by any reading. Returns false if absent.
     pub fn remove(&mut self, text: &str) -> bool {
         let Some(id) = self.by_text.remove(text) else {

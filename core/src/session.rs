@@ -5,7 +5,7 @@
 //! [`Session::candidates`]. Every input behaviour lives here, so it is the same
 //! on every platform.
 
-use crate::engine::{Candidate, Engine, Segment, Source};
+use crate::engine::{Candidate, Context, Engine, Segment, Source};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Key {
@@ -94,6 +94,8 @@ pub struct Config {
     pub burmese_digits: bool,
     /// Learn from committed candidates.
     pub learn: bool,
+    /// Keep word use and reading memory separately for each app as well.
+    pub app_learning: bool,
 }
 
 impl Default for Config {
@@ -105,6 +107,7 @@ impl Default for Config {
             burmese_punctuation: true,
             burmese_digits: false,
             learn: true,
+            app_learning: false,
         }
     }
 }
@@ -117,9 +120,12 @@ pub struct Session {
     selected: usize,
     english: bool,
     purpose: Purpose,
-    /// The word just committed, used to rank the next one. Dropped when
-    /// anything else is typed in between or the session is reset.
-    context: Option<String>,
+    /// The words just committed (at most two, oldest first), used to rank the
+    /// next one. Dropped when anything else is typed in between or the session
+    /// is reset.
+    context: Vec<String>,
+    /// The app this session types into (for per-app learning).
+    app: Option<String>,
     /// Word-by-word editing (after ← / →): the input split into parts, each
     /// with its chosen conversion. Empty in normal mode. While set,
     /// `candidates` are the alternatives for `parts[focus]`.
@@ -153,6 +159,27 @@ impl Session {
 
     pub fn purpose(&self) -> Purpose {
         self.purpose
+    }
+
+    /// Tell the session which app it types into (used with per-app learning).
+    pub fn set_app(&mut self, app: Option<&str>) {
+        let app = app.map(str::trim).filter(|a| !a.is_empty());
+        if app != self.app.as_deref() {
+            self.app = app.map(str::to_string);
+            self.context.clear();
+        }
+    }
+
+    /// What conversions and learning see around the input.
+    fn ctx<'a>(&'a self, words: &'a [String]) -> Context<'a> {
+        Context {
+            words,
+            app: self
+                .config
+                .app_learning
+                .then_some(self.app.as_deref())
+                .flatten(),
+        }
     }
 
     /// Tell the session what kind of field has focus. Switching to a password
@@ -226,7 +253,7 @@ impl Session {
 
     pub fn reset(&mut self) {
         self.clear_composition();
-        self.context = None;
+        self.context.clear();
     }
 
     fn clear_composition(&mut self) {
@@ -280,7 +307,7 @@ impl Session {
         if !self.is_composing() {
             if !matches!(key, Key::Char(c) if c.is_ascii_alphabetic()) {
                 // Space, punctuation, Enter…: the next word is not a continuation.
-                self.context = None;
+                self.context.clear();
             }
             return match key {
                 Key::Char(c) if c.is_ascii_alphabetic() => {
@@ -326,7 +353,7 @@ impl Session {
             Key::Char(c) => {
                 // Any other character ends the composition first.
                 let mut text = self.commit_selected(engine);
-                self.context = None;
+                self.context.clear();
                 match self.direct(c) {
                     Some(d) => {
                         text.push_str(&d);
@@ -439,17 +466,13 @@ impl Session {
         true
     }
 
-    /// The word before part `i` (for ranking part `i`).
-    fn word_before(&self, i: usize) -> Option<String> {
-        match i.checked_sub(1) {
-            Some(prev) => self.parts[prev]
-                .choice
-                .segments
-                .last()
-                .filter(|s| matches!(s.source, Source::Dictionary | Source::Prediction))
-                .map(|s| s.text.clone()),
-            None => self.context.clone(),
+    /// The words before part `i` (at most two, for ranking part `i`).
+    fn words_before(&self, i: usize) -> Vec<String> {
+        let mut words = self.context.clone();
+        for p in &self.parts[..i] {
+            follow(&mut words, &p.choice.segments);
         }
+        words
     }
 
     /// Fill `candidates` with alternatives for the focused part, its current
@@ -457,11 +480,8 @@ impl Session {
     fn load_focus(&mut self, engine: &Engine) {
         let part = &self.parts[self.focus];
         let input = &self.buffer[part.start..part.end];
-        let mut list = engine.convert_after(
-            self.word_before(self.focus).as_deref(),
-            input,
-            self.config.max_candidates,
-        );
+        let before = self.words_before(self.focus);
+        let mut list = engine.convert_with(&self.ctx(&before), input, self.config.max_candidates);
         let current = part.choice.clone();
         match list.iter().position(|c| c.text == current.text) {
             Some(i) => {
@@ -477,11 +497,11 @@ impl Session {
 
     /// Best conversion of part `i` as it stands.
     fn reconvert(&mut self, engine: &Engine, i: usize) {
-        let prev = self.word_before(i);
+        let before = self.words_before(i);
         let p = &self.parts[i];
         let input = &self.buffer[p.start..p.end];
         let best = engine
-            .convert_after(prev.as_deref(), input, 1)
+            .convert_with(&self.ctx(&before), input, 1)
             .into_iter()
             .next();
         self.parts[i].choice = best.unwrap_or_else(|| Candidate {
@@ -628,8 +648,8 @@ impl Session {
     }
 
     fn refresh(&mut self, engine: &Engine) {
-        self.candidates = engine.convert_after(
-            self.context.as_deref(),
+        self.candidates = engine.convert_with(
+            &self.ctx(&self.context),
             &self.buffer,
             self.config.max_candidates,
         );
@@ -647,18 +667,19 @@ impl Session {
         if !self.parts.is_empty() {
             return self.commit_parts(engine);
         }
-        let (text, context) = match self.candidates.get(self.selected) {
+        let mut context = self.context.clone();
+        let text = match self.candidates.get(self.selected) {
             Some(c) => {
                 if self.purpose == Purpose::Normal && self.config.learn {
-                    engine.learn(&self.buffer, c);
+                    engine.learn_with(&self.ctx(&self.context), &self.buffer, c);
                 }
-                let last = c
-                    .segments
-                    .last()
-                    .filter(|s| matches!(s.source, Source::Dictionary | Source::Prediction));
-                (c.text.clone(), last.map(|s| s.text.clone()))
+                follow(&mut context, &c.segments);
+                c.text.clone()
             }
-            None => (self.buffer.clone(), None),
+            None => {
+                context.clear();
+                self.buffer.clone()
+            }
         };
         self.clear_composition();
         self.context = context;
@@ -671,8 +692,9 @@ impl Session {
         let text = self.composed.clone();
         if self.purpose == Purpose::Normal && self.config.learn {
             let mut segments = Vec::new();
-            for p in &self.parts {
-                engine.learn(&self.buffer[p.start..p.end], &p.choice);
+            for (i, p) in self.parts.iter().enumerate() {
+                let before = self.words_before(i);
+                engine.learn_with(&self.ctx(&before), &self.buffer[p.start..p.end], &p.choice);
                 segments.extend(p.choice.segments.iter().map(|s| Segment {
                     start: s.start + p.start,
                     end: s.end + p.start,
@@ -686,7 +708,7 @@ impl Session {
             };
             engine.learn(&self.buffer, &whole);
         }
-        let context = self.word_before(self.parts.len());
+        let context = self.words_before(self.parts.len());
         self.clear_composition();
         self.context = context;
         text
@@ -702,6 +724,20 @@ impl Session {
             _ => None,
         }
     }
+}
+
+/// Extend `words` (the context) with the dictionary words of `segments`; a
+/// spelled-out or unconverted piece breaks the chain. Keeps the last two.
+fn follow(words: &mut Vec<String>, segments: &[Segment]) {
+    for s in segments.iter().filter(|s| !s.text.is_empty()) {
+        if matches!(s.source, Source::Dictionary | Source::Prediction) {
+            words.push(s.text.clone());
+        } else {
+            words.clear();
+        }
+    }
+    let extra = words.len().saturating_sub(2);
+    words.drain(..extra);
 }
 
 #[cfg(test)]

@@ -20,8 +20,12 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use crate::bigram::Bigrams;
+use crate::bigram::{Bigrams, Trigrams};
 use crate::dict::{Dictionary, Tones};
+use crate::learn::{
+    hours_now, prune, strongest, Usage, FORGOTTEN, MAX_APPS, MAX_APP_WORDS, MAX_PAIRS, MAX_TRIPLES,
+    MAX_WORDS,
+};
 use crate::phonology::{spellings, tables, SylKey, CHECKED, HIGH};
 use crate::syllable::{self, is_separator, RSyl};
 
@@ -45,6 +49,14 @@ const TONE_PREF_STEP_STRONG: f32 = 6.0;
 const MAX_READINGS: usize = 5000;
 /// Cost removed per nat of word-pair association (see `bigram.rs`).
 const BIGRAM_WEIGHT: f32 = 1.0;
+/// The same for word triples (conditional association, see `bigram.rs`).
+const TRIGRAM_WEIGHT: f32 = 1.0;
+/// Cost removed for a word used in the last few days (halving every 3 days).
+const RECENCY_WEIGHT: f32 = 1.0;
+/// Cost removed per log-count of a word pair / triple the user wrote before.
+const CONTEXT_WEIGHT: f32 = 1.5;
+/// Frequency of the user's own words (a common word's).
+const CUSTOM_FREQ: f64 = 3000.0;
 const MAX_WORD_SYLLABLES: usize = 12;
 const COMPLETION_SCAN: usize = 400;
 const COMPLETIONS_PER_PREFIX: usize = 4;
@@ -106,12 +118,17 @@ struct Path {
     segments: Vec<Segment>,
     /// Dictionary word that ends the path (or the context word), for pair scores.
     last: Option<u32>,
+    /// The dictionary word before `last`, for triple scores.
+    prev2: Option<u32>,
 }
 
 /// The search state of the previous conversion, reused by the next one.
 struct Lattice {
     chars: Vec<char>,
     prev: Option<u32>,
+    prev2: Option<u32>,
+    app: Option<String>,
+    now: u32,
     width: usize,
     prediction: bool,
     syls: Vec<Vec<RSyl>>,
@@ -147,15 +164,38 @@ struct Reading {
     seq: u64,
 }
 
+/// What a conversion knows about its surroundings.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Context<'a> {
+    /// Words just before the input, oldest first; the last two rank what follows.
+    pub words: &'a [String],
+    /// The app the text goes to, when learning separately per app (else `None`).
+    pub app: Option<&'a str>,
+}
+
 pub struct Engine {
     dict: Dictionary,
     bigrams: Arc<Bigrams>,
-    user: HashMap<String, u32>,
-    /// Normalised input → last candidate chosen for it.
+    trigrams: Arc<Trigrams>,
+    /// How often and when the user chose each word (see `learn.rs`).
+    user: HashMap<String, Usage>,
+    /// Word pairs and triples the user wrote (by word id).
+    pairs: HashMap<(u32, u32), Usage>,
+    triples: HashMap<(u32, u32, u32), Usage>,
+    /// Word use per app (only with per-app learning).
+    apps: HashMap<String, HashMap<String, Usage>>,
+    /// Normalised input (prefixed with `app` + U+001F for per-app memory) →
+    /// the candidate last chosen for it.
     readings: HashMap<String, Reading>,
     /// Words that exist only because the user taught them (not in the base dictionary).
     learned: HashSet<String>,
+    /// The user's own words (custom.tsv), and how adding them changed the
+    /// dictionary (word, previous frequency), so a new list can undo it.
+    custom: HashSet<String>,
+    custom_undo: Vec<(String, Option<f64>)>,
     seq: u64,
+    /// The learning clock: hours since 1970.
+    now: u32,
     pub options: Options,
     /// Previous conversion's search state (`None` after anything that changes costs).
     lattice: Mutex<Option<Lattice>>,
@@ -167,12 +207,28 @@ impl Default for Engine {
     }
 }
 
+/// `count` and optional `hour` columns of a learned-data line.
+fn parse_usage(count: &str, hour: Option<&str>, now: u32) -> Option<Usage> {
+    let count: f32 = count
+        .trim()
+        .parse()
+        .ok()
+        .filter(|c: &f32| *c > 0.0 && c.is_finite())?;
+    let hour = hour.and_then(|h| h.trim().parse().ok()).unwrap_or(now);
+    Some(Usage { count, hour })
+}
+
+fn usage_columns(u: &Usage) -> String {
+    format!("{}\t{}", (u.count * 1000.0).round() / 1000.0, u.hour)
+}
+
 impl Engine {
     /// Engine with the built-in dictionary.
     pub fn new() -> Self {
         let dict = Dictionary::builtin();
         Engine {
             bigrams: Bigrams::builtin(&dict),
+            trigrams: Trigrams::builtin(&dict),
             ..Self::with_dictionary(dict)
         }
     }
@@ -182,10 +238,17 @@ impl Engine {
         Engine {
             dict,
             bigrams: Arc::default(),
+            trigrams: Arc::default(),
             user: HashMap::new(),
+            pairs: HashMap::new(),
+            triples: HashMap::new(),
+            apps: HashMap::new(),
             readings: HashMap::new(),
             learned: HashSet::new(),
+            custom: HashSet::new(),
+            custom_undo: Vec::new(),
             seq: 0,
+            now: hours_now().unwrap_or(0),
             options: Options::default(),
             lattice: Mutex::new(None),
         }
@@ -205,53 +268,169 @@ impl Engine {
         *self.lattice.get_mut().unwrap_or_else(|e| e.into_inner()) = None;
     }
 
-    /// Load learned data: `word<TAB>count` lines, plus `>input<TAB>word` lines
-    /// for the reading memory (oldest first). Unknown lines are skipped, so
-    /// older versions can still read files written by newer ones.
+    /// Set the learning clock (hours since 1970). Frontends without a system
+    /// clock (the web editor) call this; elsewhere [`Engine::tick`] reads it.
+    pub fn set_hour(&mut self, hour: u32) {
+        if hour != self.now {
+            self.now = hour;
+            self.invalidate();
+        }
+    }
+
+    /// Read the system clock, if there is one.
+    pub fn tick(&mut self) {
+        if let Some(h) = hours_now() {
+            self.set_hour(h);
+        }
+    }
+
+    /// Word ids for `words`, teaching unknown (but valid Burmese) words.
+    fn word_ids<const N: usize>(&mut self, words: [&str; N]) -> Option<[u32; N]> {
+        let mut ids = [0; N];
+        for (id, w) in ids.iter_mut().zip(words) {
+            *id = match self.dict.lookup(w) {
+                Some(i) => i,
+                None if is_learnable(w) && self.add_learned_word(w) => self.dict.lookup(w)?,
+                None => return None,
+            };
+        }
+        Some(ids)
+    }
+
+    /// Load (or merge in) learned data. One entry per line:
+    ///
+    /// * `word<TAB>count[<TAB>hour]`: word use (older files have no hour);
+    /// * `~a<TAB>b<TAB>count<TAB>hour`: the user wrote word `b` after `a`;
+    /// * `~~a<TAB>b<TAB>c<TAB>count<TAB>hour`: … `c` after `a b`;
+    /// * `@app<TAB>word<TAB>count<TAB>hour`: word use in one app;
+    /// * `>input<TAB>word`: reading memory, oldest first;
+    /// * `#…`: comments.
+    ///
+    /// Entries already known are combined (counts faded to now, then added).
+    /// Unknown lines are skipped, so older versions can read newer files.
     pub fn load_user_data(&mut self, src: &str) {
         self.invalidate();
+        let now = self.now;
         for line in src.lines() {
+            let line = line.trim_end_matches('\r');
+            if line.is_empty() || line.starts_with('#') {
+                continue;
+            }
             if let Some(rest) = line.strip_prefix('>') {
-                if let Some((input, text)) = rest.split_once('\t') {
-                    let text = text.trim_end_matches('\r');
+                if let Some((key, text)) = rest.split_once('\t') {
                     if is_learnable(text) {
-                        self.remember(input, text);
+                        self.remember_key(key.to_string(), text);
                     }
                 }
                 continue;
             }
-            let mut cols = line.split('\t');
-            let (Some(word), Some(count)) = (cols.next(), cols.next()) else {
+            let cols: Vec<&str> = line.split('\t').collect();
+            if let Some(a) = cols[0].strip_prefix("~~") {
+                if let [_, b, c, n, h] = cols[..] {
+                    if let (Some(u), Some(ids)) =
+                        (parse_usage(n, Some(h), now), self.word_ids([a, b, c]))
+                    {
+                        self.triples
+                            .entry((ids[0], ids[1], ids[2]))
+                            .or_insert(Usage::new(now))
+                            .add(u, now);
+                    }
+                }
                 continue;
-            };
-            let Ok(count) = count.trim().parse::<u32>() else {
+            }
+            if let Some(a) = cols[0].strip_prefix('~') {
+                if let [_, b, n, h] = cols[..] {
+                    if let (Some(u), Some(ids)) =
+                        (parse_usage(n, Some(h), now), self.word_ids([a, b]))
+                    {
+                        self.pairs
+                            .entry((ids[0], ids[1]))
+                            .or_insert(Usage::new(now))
+                            .add(u, now);
+                    }
+                }
                 continue;
+            }
+            if let Some(app) = cols[0].strip_prefix('@') {
+                if let [_, word, n, h] = cols[..] {
+                    if let (Some(u), Some(_)) =
+                        (parse_usage(n, Some(h), now), self.word_ids([word]))
+                    {
+                        self.apps
+                            .entry(app.to_string())
+                            .or_default()
+                            .entry(word.to_string())
+                            .or_insert(Usage::new(now))
+                            .add(u, now);
+                    }
+                }
+                continue;
+            }
+            let (word, n, h) = match cols[..] {
+                [w, n] => (w, n, None),
+                [w, n, h, ..] => (w, n, Some(h)),
+                _ => continue,
             };
-            if self.dict.lookup(word).is_some() || self.add_learned_word(word) {
-                *self.user.entry(word.to_string()).or_default() += count;
+            if let (Some(u), Some(_)) = (parse_usage(n, h, now), self.word_ids([word])) {
+                self.user
+                    .entry(word.to_string())
+                    .or_insert(Usage::new(now))
+                    .add(u, now);
             }
         }
     }
 
-    /// Serialise learned data for [`Engine::load_user_data`].
+    /// Serialise learned data for [`Engine::load_user_data`]: only what hasn't
+    /// faded away, and at most `MAX_*` entries of each kind.
     pub fn user_data(&self) -> String {
-        let mut rows: Vec<_> = self.user.iter().collect();
-        rows.sort_by(|a, b| b.1.cmp(a.1).then(a.0.cmp(b.0)));
-        let mut out: String = rows
-            .into_iter()
-            .map(|(w, c)| format!("{w}\t{c}\n"))
+        let now = self.now;
+        let text = |id: u32| self.dict.word(id).text.as_str();
+        let mut out = String::new();
+        for (w, u) in strongest(&self.user, MAX_WORDS, now) {
+            out.push_str(&format!("{w}\t{}\n", usage_columns(&u)));
+        }
+        for ((a, b), u) in strongest(&self.pairs, MAX_PAIRS, now) {
+            out.push_str(&format!(
+                "~{}\t{}\t{}\n",
+                text(a),
+                text(b),
+                usage_columns(&u)
+            ));
+        }
+        for ((a, b, c), u) in strongest(&self.triples, MAX_TRIPLES, now) {
+            out.push_str(&format!(
+                "~~{}\t{}\t{}\t{}\n",
+                text(a),
+                text(b),
+                text(c),
+                usage_columns(&u)
+            ));
+        }
+        let mut apps: Vec<(&String, f32)> = self
+            .apps
+            .iter()
+            .map(|(app, m)| (app, m.values().map(|u| u.decayed(now)).sum()))
             .collect();
+        apps.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(b.0)));
+        for (app, _) in apps.into_iter().take(MAX_APPS) {
+            for (w, u) in strongest(&self.apps[app], MAX_APP_WORDS, now) {
+                out.push_str(&format!("@{app}\t{w}\t{}\n", usage_columns(&u)));
+            }
+        }
         let mut readings: Vec<_> = self.readings.iter().collect();
         readings.sort_by_key(|(_, r)| std::cmp::Reverse(r.seq));
         readings.truncate(MAX_READINGS);
-        for (input, r) in readings.into_iter().rev() {
-            out.push_str(&format!(">{input}\t{}\n", r.text));
+        for (key, r) in readings.into_iter().rev() {
+            out.push_str(&format!(">{key}\t{}\n", r.text));
         }
-        out
+        if out.is_empty() {
+            return out; // nothing learned
+        }
+        "# Burmese (Phonetic) learned data (format 2). It stays on this computer.\n".to_string()
+            + &out
     }
 
-    fn remember(&mut self, input: &str, text: &str) {
-        let key = reading_key(input);
+    fn remember_key(&mut self, key: String, text: &str) {
         if key.is_empty() {
             return;
         }
@@ -265,11 +444,29 @@ impl Engine {
         );
     }
 
+    fn remember(&mut self, ctx: &Context, input: &str, text: &str) {
+        let key = reading_key(input);
+        if key.is_empty() {
+            return;
+        }
+        if let Some(app) = ctx.app {
+            self.remember_key(format!("{app}\u{1f}{key}"), text);
+        }
+        self.remember_key(key, text);
+    }
+
     /// Record that the user chose `cand` for `input`: it comes first the next
     /// time `input` is typed, and its words rank higher everywhere.
     /// Multi-word choices are also remembered as a phrase.
     pub fn learn(&mut self, input: &str, cand: &Candidate) {
+        self.learn_with(&Context::default(), input, cand);
+    }
+
+    /// [`Engine::learn`], also learning the candidate's words after
+    /// `ctx.words` (contextual learning) and, with `ctx.app`, for that app.
+    pub fn learn_with(&mut self, ctx: &Context, input: &str, cand: &Candidate) {
         self.invalidate();
+        self.tick();
         let segs: Vec<&Segment> = cand
             .segments
             .iter()
@@ -278,18 +475,70 @@ impl Engine {
         if segs.is_empty() || segs.iter().any(|s| s.source == Source::Raw) {
             return;
         }
+        let now = self.now;
+        // The words before, then the candidate's words, for pairs and triples.
+        let before: Vec<Option<u32>> = ctx
+            .words
+            .iter()
+            .rev()
+            .take(2)
+            .rev()
+            .map(|w| self.dict.lookup(w))
+            .collect();
+        let mut chain = before.clone();
         for s in &segs {
             if s.source == Source::Spelled && self.dict.lookup(&s.text).is_none() {
                 self.add_learned_word(&s.text);
             }
-            *self.user.entry(s.text.clone()).or_default() += 1;
+            self.user
+                .entry(s.text.clone())
+                .or_insert(Usage::new(now))
+                .bump(now);
+            if let Some(app) = ctx.app {
+                if self.apps.len() < MAX_APPS || self.apps.contains_key(app) {
+                    self.apps
+                        .entry(app.to_string())
+                        .or_default()
+                        .entry(s.text.clone())
+                        .or_insert(Usage::new(now))
+                        .bump(now);
+                }
+            }
+            chain.push(self.dict.lookup(&s.text));
+        }
+        // Every pair and triple that includes a new word.
+        let k = before.len();
+        for i in k.max(1)..chain.len() {
+            if let (Some(a), Some(b)) = (chain[i - 1], chain[i]) {
+                self.pairs
+                    .entry((a, b))
+                    .or_insert(Usage::new(now))
+                    .bump(now);
+            }
+            if i >= 2 {
+                if let (Some(a), Some(b), Some(c)) = (chain[i - 2], chain[i - 1], chain[i]) {
+                    self.triples
+                        .entry((a, b, c))
+                        .or_insert(Usage::new(now))
+                        .bump(now);
+                }
+            }
         }
         if segs.len() > 1
             && (self.dict.lookup(&cand.text).is_some() || self.add_learned_word(&cand.text))
         {
-            *self.user.entry(cand.text.clone()).or_default() += 1;
+            self.user
+                .entry(cand.text.clone())
+                .or_insert(Usage::new(now))
+                .bump(now);
         }
-        self.remember(input, &cand.text);
+        self.remember(ctx, input, &cand.text);
+        prune(&mut self.user, MAX_WORDS, now);
+        prune(&mut self.pairs, MAX_PAIRS, now);
+        prune(&mut self.triples, MAX_TRIPLES, now);
+        for m in self.apps.values_mut() {
+            prune(m, MAX_APP_WORDS, now);
+        }
     }
 
     /// Undo learning of `text` (the user deleted it from the candidate list):
@@ -298,10 +547,80 @@ impl Engine {
     pub fn forget(&mut self, text: &str) {
         self.invalidate();
         self.user.remove(text);
+        for m in self.apps.values_mut() {
+            m.remove(text);
+        }
+        if let Some(id) = self.dict.lookup(text) {
+            self.pairs.retain(|k, _| k.0 != id && k.1 != id);
+            self.triples
+                .retain(|k, _| k.0 != id && k.1 != id && k.2 != id);
+        }
         if self.learned.remove(text) {
             self.dict.remove(text);
         }
         self.readings.retain(|_, r| r.text != text);
+    }
+
+    /// Forget everything learned: word use, context, per-app use, reading
+    /// memory and taught words. The user's own words stay.
+    pub fn reset_learning(&mut self) {
+        self.invalidate();
+        self.user.clear();
+        self.pairs.clear();
+        self.triples.clear();
+        self.apps.clear();
+        self.readings.clear();
+        self.seq = 0;
+        for w in std::mem::take(&mut self.learned) {
+            if !self.custom.contains(&w) {
+                self.dict.remove(&w);
+            }
+        }
+    }
+
+    /// Replace the user's own words with the ones listed in `src` (a
+    /// `custom.tsv`: one word per line, `#` comments). They rank like common
+    /// words and never fade. Returns how many were taken.
+    pub fn set_custom_words(&mut self, src: &str) -> usize {
+        self.invalidate();
+        for (w, prev) in std::mem::take(&mut self.custom_undo).into_iter().rev() {
+            match prev {
+                Some(f) => {
+                    self.dict.set_freq(&w, f);
+                }
+                None if !self.learned.contains(&w) => {
+                    self.dict.remove(&w);
+                }
+                None => {}
+            }
+        }
+        self.custom.clear();
+        for w in crate::userfiles::custom_words(src) {
+            let w = crate::syllable::normalize_burmese(&w);
+            if !is_learnable(&w) || self.custom.contains(&w) {
+                continue;
+            }
+            let prev = self.dict.lookup(&w).map(|id| self.dict.word(id).freq);
+            let ok = match prev {
+                Some(f) => {
+                    if f < CUSTOM_FREQ {
+                        self.dict.set_freq(&w, CUSTOM_FREQ);
+                    }
+                    true
+                }
+                None => self.dict.add_word(&w, CUSTOM_FREQ),
+            };
+            if ok {
+                self.custom_undo.push((w.clone(), prev));
+                self.custom.insert(w);
+            }
+        }
+        self.custom.len()
+    }
+
+    /// The user's own words currently in use.
+    pub fn custom_words(&self) -> impl Iterator<Item = &str> {
+        self.custom.iter().map(String::as_str)
     }
 
     fn add_learned_word(&mut self, text: &str) -> bool {
@@ -314,24 +633,43 @@ impl Engine {
 
     /// Convert romanized `input` into up to `limit` Burmese candidates, best first.
     pub fn convert(&self, input: &str, limit: usize) -> Vec<Candidate> {
-        self.convert_after(None, input, limit)
+        self.convert_with(&Context::default(), input, limit)
     }
 
     /// Like [`Engine::convert`], with `prev` (the word just before the
     /// input, e.g. the last one committed) used to rank what usually follows it.
     pub fn convert_after(&self, prev: Option<&str>, input: &str, limit: usize) -> Vec<Candidate> {
+        let words: Vec<String> = prev.map(str::to_string).into_iter().collect();
+        let ctx = Context {
+            words: &words,
+            app: None,
+        };
+        self.convert_with(&ctx, input, limit)
+    }
+
+    /// Like [`Engine::convert`], ranked for the words before the input (the
+    /// last two) and, with per-app learning, the app.
+    pub fn convert_with(&self, ctx: &Context, input: &str, limit: usize) -> Vec<Candidate> {
         let chars: Vec<char> = input.chars().flat_map(char::to_lowercase).collect();
         let n = chars.len();
         if n == 0 || limit == 0 {
             return Vec::new();
         }
         let width = self.options.beam_width.max(limit);
-        let prev_id = prev.and_then(|w| self.dict.lookup(w));
+        let mut tail = ctx.words.iter().rev().map(|w| self.dict.lookup(w));
+        let prev_id = tail.next().flatten();
+        let prev2_id = prev_id.and(tail.next().flatten());
+        let app = ctx.app;
 
         // Reuse the previous search up to the first changed letter.
         let mut cache = self.lattice.try_lock().ok();
         let reused = cache.as_mut().and_then(|c| c.take()).filter(|l| {
-            l.prev == prev_id && l.width == width && l.prediction == self.options.prediction
+            l.prev == prev_id
+                && l.prev2 == prev2_id
+                && l.app.as_deref() == app
+                && l.now == self.now
+                && l.width == width
+                && l.prediction == self.options.prediction
         });
         let (mut syls, mut beams, keep) = match reused {
             Some(l) => {
@@ -360,6 +698,7 @@ impl Engine {
                 text: String::new(),
                 segments: Vec::new(),
                 last: prev_id,
+                prev2: prev2_id,
             }]);
         }
         beams.resize_with(n + 1, Vec::new);
@@ -378,13 +717,18 @@ impl Engine {
                     let mut next = path.clone();
                     next.cost += e.cost;
                     if !e.text.is_empty() {
-                        next.last = match e.source {
+                        let w = match e.source {
                             Source::Dictionary | Source::Prediction => self.dict.lookup(&e.text),
                             Source::Spelled | Source::Raw => None,
                         };
-                        if let (Some(a), Some(b)) = (path.last, next.last) {
-                            next.cost -= BIGRAM_WEIGHT * self.bigrams.score(a, b);
+                        if let Some(w) = w {
+                            if let Some(b) = path.last {
+                                next.cost -= self.context_bonus(path.prev2, b, w);
+                            }
+                            next.cost -= self.app_bonus(app, w);
                         }
+                        next.prev2 = w.and(path.last);
+                        next.last = w;
                         next.text.push_str(&e.text);
                         next.segments.push(Segment {
                             text: e.text.clone(),
@@ -404,6 +748,9 @@ impl Engine {
             **slot = Some(Lattice {
                 chars: chars.clone(),
                 prev: prev_id,
+                prev2: prev2_id,
+                app: app.map(str::to_string),
+                now: self.now,
                 width,
                 prediction: self.options.prediction,
                 syls,
@@ -433,8 +780,13 @@ impl Engine {
             })
             .collect();
 
-        // Reading memory: what the user picked last time for this exact input goes first.
-        if let Some(r) = self.readings.get(&reading_key(input)) {
+        // Reading memory: what the user picked last time for this exact input
+        // (in this app, with per-app learning) goes first.
+        let key = reading_key(input);
+        let memory = app
+            .and_then(|a| self.readings.get(&format!("{a}\u{1f}{key}")))
+            .or_else(|| self.readings.get(&key));
+        if let Some(r) = memory {
             let best = out.first().map_or(0.0, |c| c.cost);
             let cand = match out.iter().position(|c| c.text == r.text) {
                 Some(i) => out.remove(i),
@@ -455,19 +807,43 @@ impl Engine {
         out
     }
 
-    fn user_bonus(&self, text: &str) -> f32 {
-        self.user
-            .get(text)
-            .map_or(0.0, |&c| USER_WEIGHT * (1.0 + c as f32).ln())
+    /// Bonus for a word the user has used: more uses (faded with time) and
+    /// recent use both count.
+    fn usage_bonus(&self, u: &Usage) -> f32 {
+        USER_WEIGHT * (1.0 + u.decayed(self.now)).ln() + RECENCY_WEIGHT * u.recency(self.now)
+    }
+
+    /// Cost removed when word `w` follows `b` (after `a`): corpus word pairs and
+    /// triples, plus the pairs and triples this user wrote.
+    fn context_bonus(&self, a: Option<u32>, b: u32, w: u32) -> f32 {
+        let mut bonus = BIGRAM_WEIGHT * self.bigrams.score(b, w);
+        if let Some(u) = self.pairs.get(&(b, w)) {
+            bonus += CONTEXT_WEIGHT * (1.0 + u.decayed(self.now)).ln();
+        }
+        if let Some(a) = a {
+            bonus += TRIGRAM_WEIGHT * self.trigrams.score(a, b, w);
+            if let Some(u) = self.triples.get(&(a, b, w)) {
+                bonus += CONTEXT_WEIGHT * (1.0 + u.decayed(self.now)).ln();
+            }
+        }
+        bonus
+    }
+
+    /// Cost removed for a word the user uses in this app (per-app learning).
+    fn app_bonus(&self, app: Option<&str>, w: u32) -> f32 {
+        app.and_then(|a| self.apps.get(a))
+            .and_then(|m| m.get(&self.dict.word(w).text))
+            .map_or(0.0, |u| self.usage_bonus(u))
     }
 
     fn word_cost(&self, id: u32) -> f32 {
         let w = self.dict.word(id);
         let base = -((w.freq / self.dict.total_freq()).ln() as f32) + WORD_BASE;
-        if self.user.get(&w.text).is_some_and(|&c| c > 0) {
-            base.min(LEARNED_BASE) - self.user_bonus(&w.text)
-        } else {
-            base
+        match self.user.get(&w.text) {
+            Some(u) if u.decayed(self.now) >= FORGOTTEN => {
+                base.min(LEARNED_BASE) - self.usage_bonus(u)
+            }
+            _ => base,
         }
     }
 
@@ -941,11 +1317,184 @@ mod tests {
         assert!(phrase.starts_with(&spelled.text), "{phrase}");
     }
 
+    fn cost_of(e: &Engine, prev: Option<&str>, input: &str, text: &str) -> f32 {
+        e.convert_after(prev, input, 27)
+            .into_iter()
+            .find(|c| c.text == text)
+            .unwrap_or_else(|| panic!("{text} not offered for {input}"))
+            .cost
+    }
+
+    fn word_candidate(words: &[&str]) -> Candidate {
+        Candidate {
+            text: words.concat(),
+            segments: words
+                .iter()
+                .map(|w| Segment {
+                    text: w.to_string(),
+                    start: 0,
+                    end: 0,
+                    source: Source::Dictionary,
+                })
+                .collect(),
+            cost: 0.0,
+        }
+    }
+
+    #[test]
+    fn learns_words_in_context() {
+        let fresh = Engine::new();
+        let mut e = Engine::new();
+        let x = fresh.convert("thar", 9)[2].text.clone();
+        // The user wrote X after ကလေး (as one phrase, so no reading memory for "thar").
+        e.learn("kalaythar", &word_candidate(&["ကလေး", &x]));
+        let gain = |prev| cost_of(&fresh, prev, "thar", &x) - cost_of(&e, prev, "thar", &x);
+        assert!(
+            gain(Some("ကလေး")) > gain(None) + 0.9,
+            "context gain {} vs plain {}",
+            gain(Some("ကလေး")),
+            gain(None)
+        );
+        // Triples: X after "ကလေး ရဲ့" is learned from the two words before.
+        let words = ["ကလေး".to_string(), "ရဲ့".to_string()];
+        let ctx = Context {
+            words: &words,
+            app: None,
+        };
+        e.learn_with(&ctx, "thar", &word_candidate(&[&x]));
+        let (a, b, c) = (
+            e.dict.lookup("ကလေး").unwrap(),
+            e.dict.lookup("ရဲ့").unwrap(),
+            e.dict.lookup(&x).unwrap(),
+        );
+        assert!(e.triples.contains_key(&(a, b, c)));
+    }
+
+    #[test]
+    fn learning_fades_and_recent_words_rank_higher() {
+        let fresh = Engine::new();
+        let mut e = Engine::new();
+        e.set_hour(500_000);
+        let x = fresh.convert("thar", 9)[2].text.clone();
+        let cand = word_candidate(&[&x]);
+        for _ in 0..4 {
+            e.learn_with(&Context::default(), "tharthar", &cand);
+        }
+        e.set_hour(500_000); // learning read the real clock: pin it again
+        let now = cost_of(&e, None, "thar", &x);
+        e.set_hour(500_000 + 24 * 7);
+        let week = cost_of(&e, None, "thar", &x);
+        e.set_hour(500_000 + 24 * 365);
+        let year = cost_of(&e, None, "thar", &x);
+        e.set_hour(500_000 + 24 * 365 * 3);
+        let gone = cost_of(&e, None, "thar", &x);
+        assert!(
+            now < week && week < year && year < gone,
+            "{now} {week} {year} {gone}"
+        );
+        assert!(
+            (gone - cost_of(&fresh, None, "thar", &x)).abs() < 1e-3,
+            "fully faded after 3 years"
+        );
+        assert!(e.user_data().is_empty() || !e.user_data().contains(&format!("\n{x}\t")));
+    }
+
+    #[test]
+    fn custom_words_rank_like_common_words_and_survive_reset() {
+        let mut e = Engine::new();
+        let spelled = e
+            .convert("zoat", 27)
+            .into_iter()
+            .find(|c| c.segments.iter().all(|s| s.source == Source::Spelled))
+            .expect("spelled candidate")
+            .text;
+        assert!(e.dict.lookup(&spelled).is_none());
+        assert_eq!(
+            e.set_custom_words(&format!("# mine\n{spelled}\n\nnot-burmese\n")),
+            1
+        );
+        assert_eq!(top(&e, "zoat"), spelled);
+        e.reset_learning();
+        assert_eq!(top(&e, "zoat"), spelled, "custom words survive a reset");
+        e.set_custom_words("");
+        assert!(
+            e.dict.lookup(&spelled).is_none(),
+            "removed from the list: gone"
+        );
+        // A dictionary word on the list gets common-word rank, and back after.
+        let rare = e.convert("thar", 9)[4].text.clone();
+        let before = e.dict.word(e.dict.lookup(&rare).unwrap()).freq;
+        e.set_custom_words(&rare);
+        e.set_custom_words("");
+        assert_eq!(e.dict.word(e.dict.lookup(&rare).unwrap()).freq, before);
+    }
+
+    #[test]
+    fn per_app_memory_keeps_each_apps_choice() {
+        let mut e = Engine::new();
+        let cands = e.convert("thar", 9);
+        let (x, y) = (cands[2].clone(), cands[3].clone());
+        let chat = Context {
+            words: &[],
+            app: Some("chat"),
+        };
+        let code = Context {
+            words: &[],
+            app: Some("code"),
+        };
+        e.learn_with(&chat, "thar", &x);
+        e.learn_with(&code, "thar", &y);
+        assert_eq!(e.convert_with(&chat, "thar", 9)[0].text, x.text);
+        assert_eq!(e.convert_with(&code, "thar", 9)[0].text, y.text);
+        assert_eq!(top(&e, "thar"), y.text, "without an app: the latest choice");
+    }
+
+    #[test]
+    fn learned_data_survives_save_and_load() {
+        let mut e = Engine::new();
+        let x = e.convert("thar", 9)[2].clone();
+        let app = Context {
+            words: &[],
+            app: Some("chat"),
+        };
+        e.learn_with(&app, "thar", &x);
+        e.learn("kalaythar", &word_candidate(&["ကလေး", &x.text]));
+        let words = ["ကလေး".to_string(), "ရဲ့".to_string()];
+        e.learn_with(
+            &Context {
+                words: &words,
+                app: None,
+            },
+            "thar",
+            &x,
+        );
+        let saved = e.user_data();
+        for prefix in ["~~", "~", "@chat\t", ">"] {
+            assert!(
+                saved.lines().any(|l| l.starts_with(prefix)),
+                "{prefix} in\n{saved}"
+            );
+        }
+        let mut f = Engine::new();
+        f.set_hour(e.now);
+        f.load_user_data(&saved);
+        let lines = |s: &str| {
+            let mut v: Vec<String> = s.lines().map(str::to_string).collect();
+            v.sort();
+            v
+        };
+        assert_eq!(lines(&f.user_data()), lines(&saved));
+        // Loading the same data again (an import) adds it up.
+        f.load_user_data(&saved);
+        assert!(f.user[&x.text].count > e.user[&x.text].count * 1.9);
+    }
+
     #[test]
     fn old_user_files_still_load() {
         let mut e = Engine::new();
         e.load_user_data("ထမင်း\t4\nnot a number\n>\tbroken\n");
-        assert!(e.user_data().starts_with("ထမင်း\t4\n"));
+        let now = e.now;
+        assert!(e.user_data().contains(&format!("\nထမင်း\t4\t{now}\n")));
     }
 
     #[test]

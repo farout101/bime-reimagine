@@ -21,10 +21,11 @@ use std::time::Instant;
 
 use burmese_ime_core::phonology::{split_key, tables, CHECKED, CREAKY, LOW, ONSETS};
 use burmese_ime_core::syllable::syllabify;
-use burmese_ime_core::{Engine, Key, Session};
+use burmese_ime_core::{Context, Engine, Key, Session};
 
 const CORPUS: &str = include_str!("../../../core/data/corpus.tsv");
 const BIGRAMS: &str = include_str!("../../../core/data/bigrams.tsv");
+const TRIGRAMS: &str = include_str!("../../../core/data/trigrams.tsv");
 const LIMIT: usize = 9;
 
 fn main() {
@@ -439,6 +440,52 @@ fn accuracy() {
         t[2].add(rank(&engine.convert_after(Some(a), second, LIMIT), b), *c);
     });
 
+    // Word triples: the third word after one and after two words, and all three
+    // typed as one phrase. "table": triples in the trigram table (frequent);
+    // "heldout": BIME_HELDOUT_TRIPLES, real sequences too rare for the table,
+    // to check the table doesn't hurt ordinary text.
+    let triples = |src: &str| -> Vec<(String, String, String, f64, String, String)> {
+        rows(src)
+            .filter_map(|r| {
+                let (a, b, c) = (r.first()?, r.get(1)?, r.get(2)?);
+                let n: f64 = r.get(3)?.trim().parse().ok()?;
+                let third = romanize(c, false)?;
+                let all = romanize(&format!("{a}{b}{c}"), false)?;
+                Some((a.to_string(), b.to_string(), c.to_string(), n, third, all))
+            })
+            .collect()
+    };
+    let triple_json = |list: &[(String, String, String, f64, String, String)]| {
+        let t = parallel(list, 3, |(a, b, c, n, third, all), t| {
+            let one = [b.clone()];
+            let two = [a.clone(), b.clone()];
+            let ctx1 = Context {
+                words: &one,
+                app: None,
+            };
+            let ctx2 = Context {
+                words: &two,
+                app: None,
+            };
+            t[0].add(rank(&engine.convert_with(&ctx1, third, LIMIT), c), *n);
+            t[1].add(rank(&engine.convert_with(&ctx2, third, LIMIT), c), *n);
+            t[2].add(rank(&engine.convert(all, LIMIT), &format!("{a}{b}{c}")), *n);
+        });
+        format!(
+            "{{\"n\":{},\"after_one\":{},\"after_two\":{},\"phrase\":{}}}",
+            list.len(),
+            t[0].json(),
+            t[1].json(),
+            t[2].json()
+        )
+    };
+    let table = triple_json(&triples(TRIGRAMS));
+    let heldout = std::env::var("BIME_HELDOUT_TRIPLES")
+        .ok()
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .map(|src| triple_json(&triples(&src)))
+        .unwrap_or_else(|| "null".into());
+
     let examples: Vec<String> = typable
         .iter()
         .take(12)
@@ -457,6 +504,7 @@ fn accuracy() {
          \"corpus_words\":{},\"dictionary_words\":{},\"in_dictionary\":{},\"typable\":{},\
          \"plain\":{},\"marked\":{},\"bands\":[{}],\
          \"pairs\":{{\"n\":{},\"phrase\":{},\"next_word_alone\":{},\"next_word_after\":{}}},\
+         \"triples\":{{\"table\":{},\"heldout\":{}}},\
          \"examples\":[{}]}}",
         miss_share(0),
         miss_share(1),
@@ -472,6 +520,8 @@ fn accuracy() {
         pt[0].json(),
         pt[1].json(),
         pt[2].json(),
+        table,
+        heldout,
         examples.join(",")
     );
 }
