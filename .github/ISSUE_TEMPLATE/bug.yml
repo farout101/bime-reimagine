@@ -1,0 +1,52 @@
+name: Something doesn't work
+description: Installing, switching keyboards, typing in a particular app, settings, crashes.
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - Ubuntu / Debian / Linux Mint
+        - Fedora
+        - Other Linux
+        - Windows 11
+        - Windows 10
+        - macOS
+        - Browser editor (website)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: From the file you installed, e.g. 0.1.1.
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: App where it happens
+      description: e.g. Chrome, Word, LibreOffice, Telegram, Notepad, Terminal. Write "all" if it doesn't depend on the app.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you did
+      placeholder: |
+        1. Switched to Burmese (Phonetic) with Win+Space
+        2. Typed mingalarpar
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or error messages
+      description: Optional. On Linux, `journalctl --user -b | grep -i ibus` may show errors.

@@ -1,0 +1,58 @@
+name: Wrong word or missing word
+description: You typed something and the keyboard suggested the wrong Burmese, or not the word you wanted.
+title: "Wrong word: "
+labels: ["wrong word"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! Each report becomes a test, so the same mistake can't come back.
+        Please write one report per word or phrase.
+  - type: input
+    id: typed
+    attributes:
+      label: What you typed
+      description: Exactly the Latin letters, including any `.` or `:`.
+      placeholder: "e.g. mone"
+    validations:
+      required: true
+  - type: input
+    id: expected
+    attributes:
+      label: What you expected
+      description: The Burmese you wanted (Unicode, not Zawgyi).
+      placeholder: "e.g. မုန်"
+    validations:
+      required: true
+  - type: input
+    id: got
+    attributes:
+      label: What you got
+      description: The first suggestion, and where the word you wanted was in the list (or "not in the list").
+      placeholder: "e.g. မုန်း first; မုန် was 5th"
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - Ubuntu / Debian / Linux Mint
+        - Fedora
+        - Other Linux
+        - Windows 11
+        - Windows 10
+        - macOS
+        - Browser editor (website)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: From the file you installed, e.g. 0.1.1.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Is this how people usually spell it in chats? Other spellings you'd also use?
