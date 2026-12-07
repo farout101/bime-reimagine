@@ -89,7 +89,32 @@ check("Space doesn't commit", "".join(committed), "")
 key(IBus.KEY_Escape)
 check("Esc cancels", "".join(committed), "")
 
-# 4. Password fields: the engine stays out of the way.
+# 5. The user's files (core/src/userfiles.rs): learned data is saved, a word
+#    added to the word list comes first after the next focus, and a reset
+#    request from the settings window is honoured.
+import os  # noqa: E402
+
+data = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "burmese-ime")
+check("learned data saved", os.path.exists(os.path.join(data, "user.tsv")), True)
+WORD = "ဇုပ်"  # "zoat": not the first suggestion out of the box
+with open(os.path.join(data, "custom.tsv"), "w", encoding="utf-8") as f:
+    f.write(WORD + "\n")
+ic.focus_out()
+pump(200)
+ic.focus_in()
+pump(500)
+committed.clear()
+type_text("zoat")
+key(IBus.KEY_Return)
+check("own word comes first", "".join(committed), WORD)
+open(os.path.join(data, "reset-learning"), "w").close()
+ic.focus_out()
+pump(200)
+ic.focus_in()
+pump(500)
+check("reset request picked up", os.path.exists(os.path.join(data, "reset-learning")), False)
+
+# 4. Password fields: the engine stays out of the way (checked last: the field stays a password field).
 committed.clear()
 ic.set_content_type(IBus.InputPurpose.PASSWORD, 0)
 pump(200)

@@ -105,8 +105,15 @@ public:
         bime_engine_free(engine_);
     }
 
+    // Fcitx activates the engine whenever a text field using it gets focus.
     void activate(const fcitx::InputMethodEntry &, fcitx::InputContextEvent &event) override {
-        loadSettings(state(event.inputContext()));
+        auto *ic = event.inputContext();
+        State *st = state(ic);
+        loadSettings(st);
+        // The user's word list, imports / resets from the settings window.
+        bime_engine_refresh(engine_);
+        const std::string app = ic->program();
+        bime_session_set_app(st->session, app.empty() ? nullptr : app.c_str());
     }
 
     void deactivate(const fcitx::InputMethodEntry &entry, fcitx::InputContextEvent &event) override {

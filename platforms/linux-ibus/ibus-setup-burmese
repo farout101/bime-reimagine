@@ -15,10 +15,19 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gtk  # noqa: E402
+from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 
 CONFIG_HOME = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
 SETTINGS = os.path.join(CONFIG_HOME, "burmese-ime", "settings.toml")
+# The user's files (core/src/userfiles.rs). The input method owns user.tsv;
+# this window only leaves request files that it picks up on the next focus.
+DATA_HOME = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+USER_DIR = os.path.join(DATA_HOME, "burmese-ime")
+CUSTOM_HEADER = (
+    "# Your own words for Burmese (Phonetic): one word per line, in Unicode Burmese.\n"
+    "# They are offered like common words, are never forgotten, and survive\n"
+    '# "Reset learning". Lines starting with # are ignored.\n'
+)
 
 DEFAULTS = {
     "page_size": 9,
@@ -28,6 +37,7 @@ DEFAULTS = {
     "burmese_digits": False,
     "toggle_key": "shift",
     "learn": True,
+    "app_learning": False,
     "font_size": 14,
     "theme": "system",
 }
@@ -63,6 +73,39 @@ def load():
         elif key not in CHOICES or value in dict(CHOICES[key]):
             values[key] = value
     return values
+
+
+def user_file(name):
+    return os.path.join(USER_DIR, name)
+
+
+def read_text(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    except OSError:
+        return ""
+
+
+def write_text(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(text)
+    os.replace(tmp, path)
+
+
+def custom_words(text):
+    words = (line.split("\t", 1)[0].strip() for line in text.splitlines())
+    return [w for w in words if w and not w.startswith("#")]
+
+
+def export_text():
+    """Learned data plus a +word line per custom word (UserFiles::export)."""
+    out = read_text(user_file("user.tsv"))
+    if out and not out.endswith("\n"):
+        out += "\n"
+    return out + "".join(f"+{w}\n" for w in custom_words(read_text(user_file("custom.tsv"))))
 
 
 def save(values):
@@ -118,7 +161,24 @@ class SettingsWindow(Adw.ApplicationWindow):
                 "learn",
             )
         )
+        learning.add(
+            self.switch(
+                "Learn separately for each app",
+                "Keep chat and work vocabulary apart (on top of what is learned everywhere)",
+                "app_learning",
+            )
+        )
         page.add(learning)
+
+        words = Adw.PreferencesGroup(
+            title="Your words",
+            description="Changes apply the next time you click into a text field.",
+        )
+        words.add(self.action("Your own words", "Names, places and terms, one per line. Never forgotten.", "Edit", self.edit_words))
+        words.add(self.action("Export learned words", "Save what it learned and your own words to a file", "Export…", self.export))
+        words.add(self.action("Import learned words", "Add words exported on another computer", "Import…", self.import_))
+        words.add(self.action("Reset learning", "Forget everything it learned (your own words stay)", "Reset…", self.reset, True))
+        page.add(words)
 
         about = Adw.PreferencesGroup(title="About")
         credit = Adw.ActionRow(
@@ -145,6 +205,80 @@ class SettingsWindow(Adw.ApplicationWindow):
         view.add_top_bar(Adw.HeaderBar())
         view.set_content(page)
         self.set_content(view)
+
+    def action(self, title, subtitle, label, callback, destructive=False):
+        row = Adw.ActionRow(title=title, subtitle=subtitle)
+        row.set_subtitle_lines(0)
+        button = Gtk.Button(label=label, valign=Gtk.Align.CENTER)
+        if destructive:
+            button.add_css_class("destructive-action")
+        button.connect("clicked", lambda _b: callback())
+        row.add_suffix(button)
+        return row
+
+    def toast(self, text):
+        dialog = Adw.MessageDialog(transient_for=self, heading=text)
+        dialog.add_response("ok", "OK")
+        dialog.present()
+
+    def edit_words(self):
+        path = user_file("custom.tsv")
+        if not os.path.exists(path):
+            write_text(path, CUSTOM_HEADER)
+        Gtk.FileLauncher.new(Gio.File.new_for_path(path)).launch(self, None, None)
+
+    def export(self):
+        dialog = Gtk.FileDialog(title="Export learned words", initial_name="burmese-phonetic-learned.tsv")
+
+        def done(d, result):
+            try:
+                f = d.save_finish(result)
+            except GLib.Error:
+                return  # cancelled
+            write_text(f.get_path(), export_text())
+            self.toast("Exported")
+
+        dialog.save(self, None, done)
+
+    def import_(self):
+        dialog = Gtk.FileDialog(title="Import learned words")
+
+        def done(d, result):
+            try:
+                f = d.open_finish(result)
+            except GLib.Error:
+                return
+            text = read_text(f.get_path())
+            pending = read_text(user_file("import.tsv"))
+            if pending and not pending.endswith("\n"):
+                pending += "\n"
+            write_text(user_file("import.tsv"), pending + text)
+            self.toast("Imported. The words are added the next time you type.")
+
+        dialog.open(self, None, done)
+
+    def reset(self):
+        dialog = Adw.MessageDialog(
+            transient_for=self,
+            heading="Reset learning?",
+            body="The keyboard forgets every word it learned from you. Your own words stay. "
+            "Export first if you may want them back.",
+        )
+        dialog.add_response("cancel", "Cancel")
+        dialog.add_response("reset", "Reset")
+        dialog.set_response_appearance("reset", Adw.ResponseAppearance.DESTRUCTIVE)
+
+        def chosen(_d, response):
+            if response == "reset":
+                try:
+                    os.remove(user_file("import.tsv"))
+                except OSError:
+                    pass
+                write_text(user_file("reset-learning"), "")
+                self.toast("Learning will be reset the next time you type.")
+
+        dialog.connect("response", chosen)
+        dialog.present()
 
     # Each row writes its value as soon as it changes.
     def changed(self, key, value):

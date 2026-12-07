@@ -4,28 +4,35 @@
 
 use std::cell::RefCell;
 
-use burmese_ime_core::{Settings, Theme, ToggleKey};
+use burmese_ime_core::userfiles::{CUSTOM_FILE, CUSTOM_HEADER};
+use burmese_ime_core::{Settings, Theme, ToggleKey, UserFiles};
 use windows::core::{w, PCWSTR};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::{
     CreateFontIndirectW, DeleteObject, GetSysColorBrush, COLOR_WINDOW, HFONT, LOGFONTW,
 };
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows::Win32::UI::Controls::Dialogs::{
+    GetOpenFileNameW, GetSaveFileNameW, OFN_FILEMUSTEXIST, OFN_OVERWRITEPROMPT, OFN_PATHMUSTEXIST,
+    OPENFILENAMEW,
+};
 use windows::Win32::UI::Controls::{
     InitCommonControlsEx, ICC_STANDARD_CLASSES, INITCOMMONCONTROLSEX,
 };
 use windows::Win32::UI::HiDpi::GetDpiForWindow;
+use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::{
     AdjustWindowRectEx, CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW,
     GetMessageW, GetWindowLongPtrW, IsDialogMessageW, LoadIconW, MessageBoxW, PostQuitMessage,
     RegisterClassExW, SendMessageW, SetWindowPos, ShowWindow, SystemParametersInfoW,
     TranslateMessage, BM_GETCHECK, BM_SETCHECK, BS_AUTOCHECKBOX, BS_DEFPUSHBUTTON, BS_PUSHBUTTON,
     CBS_DROPDOWNLIST, CB_ADDSTRING, CB_GETCURSEL, CB_SETCURSEL, CW_USEDEFAULT, GWL_STYLE, HMENU,
-    IDCANCEL, IDOK, MB_ICONERROR, MB_OK, MSG, NONCLIENTMETRICSW, SPI_GETNONCLIENTMETRICS,
-    SWP_NOMOVE, SWP_NOZORDER, SW_SHOW, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, WINDOW_EX_STYLE,
-    WINDOW_STYLE, WM_CLOSE, WM_COMMAND, WM_CTLCOLORBTN, WM_CTLCOLORSTATIC, WM_DESTROY,
-    WM_DPICHANGED, WM_SETFONT, WNDCLASSEXW, WS_CAPTION, WS_CHILD, WS_GROUP, WS_MINIMIZEBOX,
-    WS_SYSMENU, WS_TABSTOP, WS_VISIBLE, WS_VSCROLL,
+    IDCANCEL, IDOK, IDYES, MB_DEFBUTTON2, MB_ICONERROR, MB_ICONINFORMATION, MB_ICONWARNING, MB_OK,
+    MB_YESNO, MESSAGEBOX_RESULT, MESSAGEBOX_STYLE, MSG, NONCLIENTMETRICSW, SPI_GETNONCLIENTMETRICS,
+    SWP_NOMOVE, SWP_NOZORDER, SW_SHOW, SW_SHOWNORMAL, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS,
+    WINDOW_EX_STYLE, WINDOW_STYLE, WM_CLOSE, WM_COMMAND, WM_CTLCOLORBTN, WM_CTLCOLORSTATIC,
+    WM_DESTROY, WM_DPICHANGED, WM_SETFONT, WNDCLASSEXW, WS_CAPTION, WS_CHILD, WS_GROUP,
+    WS_MINIMIZEBOX, WS_SYSMENU, WS_TABSTOP, WS_VISIBLE, WS_VSCROLL,
 };
 
 const ID_APPLY: i32 = 100;
@@ -38,6 +45,11 @@ const ID_LAYOUT: i32 = 106;
 const ID_FONT: i32 = 107;
 const ID_THEME: i32 = 108;
 const ID_LEARN: i32 = 109;
+const ID_APP_LEARN: i32 = 110;
+const ID_WORDS: i32 = 111;
+const ID_EXPORT: i32 = 112;
+const ID_IMPORT: i32 = 113;
+const ID_RESET: i32 = 114;
 
 const FONT_SIZES: [u32; 9] = [10, 12, 14, 16, 18, 20, 24, 28, 32];
 const PAGE_SIZES: [&str; 9] = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
@@ -54,6 +66,8 @@ enum Kind {
     Note(&'static str),
     Combo(i32, &'static str, Vec<String>),
     Check(i32, &'static str),
+    /// A row of push buttons.
+    Buttons(&'static [(i32, &'static str)]),
 }
 
 fn form() -> Vec<Kind> {
@@ -75,7 +89,16 @@ fn form() -> Vec<Kind> {
         Kind::Combo(ID_THEME, "Colours", strings(&["Same as Windows", "Light", "Dark"])),
         Kind::Heading("Learning"),
         Kind::Check(ID_LEARN, "Learn from typing (put words you choose first)"),
+        Kind::Check(ID_APP_LEARN, "Also learn separately for each app"),
         Kind::Note("Learned words stay on this PC. Password fields and private windows are never learned from."),
+        Kind::Heading("Your words"),
+        Kind::Buttons(&[
+            (ID_WORDS, "My words…"),
+            (ID_EXPORT, "Export…"),
+            (ID_IMPORT, "Import…"),
+            (ID_RESET, "Reset…"),
+        ]),
+        Kind::Note("My words: names and terms, one per line, never forgotten. Reset forgets what was learned; your own words stay."),
         Kind::Heading("About"),
         Kind::Note("Dictionary: myWord by Sayar Ye Kyaw Thu and its contributors (MIT License). Thank you! github.com/ye-kyaw-thu/myWord"),
     ]
@@ -243,6 +266,24 @@ fn build(hwnd: HWND) {
                     controls.push((c, rect(field_x, y, FIELD_W, 300), false));
                     y += ROW;
                 }
+                Kind::Buttons(list) => {
+                    let gap = 8;
+                    let bw = (WIDTH - 2 * MARGIN - 4 - gap * (list.len() as i32 - 1))
+                        / list.len() as i32;
+                    let mut x = MARGIN + 4;
+                    for &(id, text) in list {
+                        let b = child(
+                            hwnd,
+                            w!("BUTTON"),
+                            text,
+                            WS_TABSTOP | WINDOW_STYLE(BS_PUSHBUTTON as u32),
+                            id,
+                        );
+                        controls.push((b, rect(x, y, bw, 28), false));
+                        x += bw + gap;
+                    }
+                    y += ROW + 4;
+                }
                 Kind::Check(id, label) => {
                     let c = child(
                         hwnd,
@@ -400,6 +441,7 @@ fn show_settings(hwnd: HWND, s: &Settings) {
         },
     );
     set_check(hwnd, ID_LEARN, s.learn);
+    set_check(hwnd, ID_APP_LEARN, s.app_learning);
 }
 
 fn read_settings(hwnd: HWND) -> Settings {
@@ -422,7 +464,148 @@ fn read_settings(hwnd: HWND) -> Settings {
         _ => Theme::System,
     };
     s.learn = check(hwnd, ID_LEARN);
+    s.app_learning = check(hwnd, ID_APP_LEARN);
     s
+}
+
+fn message(hwnd: HWND, text: &str, style: MESSAGEBOX_STYLE) -> MESSAGEBOX_RESULT {
+    let text: Vec<u16> = text.encode_utf16().chain(Some(0)).collect();
+    unsafe {
+        MessageBoxW(
+            Some(hwnd),
+            PCWSTR(text.as_ptr()),
+            w!("Burmese (Phonetic) Settings"),
+            style,
+        )
+    }
+}
+
+fn user_files() -> Option<UserFiles> {
+    UserFiles::default_dir().map(UserFiles::new)
+}
+
+/// Open the user's word list in Notepad (created with a short explanation).
+fn edit_words(hwnd: HWND) {
+    let Some(files) = user_files() else { return };
+    let path = files.path(CUSTOM_FILE);
+    if !path.exists() {
+        let _ = std::fs::create_dir_all(files.dir());
+        let _ = std::fs::write(&path, CUSTOM_HEADER);
+    }
+    let arg: Vec<u16> = format!("\"{}\"", path.display())
+        .encode_utf16()
+        .chain(Some(0))
+        .collect();
+    unsafe {
+        ShellExecuteW(
+            Some(hwnd),
+            w!("open"),
+            w!("notepad.exe"),
+            PCWSTR(arg.as_ptr()),
+            PCWSTR::null(),
+            SW_SHOWNORMAL,
+        );
+    }
+}
+
+/// A standard Open / Save As dialog for `.tsv` files; the chosen path.
+fn file_dialog(hwnd: HWND, save: bool) -> Option<std::path::PathBuf> {
+    let mut buf = [0u16; 1024];
+    if save {
+        for (d, s) in buf
+            .iter_mut()
+            .zip("burmese-phonetic-learned.tsv".encode_utf16())
+        {
+            *d = s;
+        }
+    }
+    let filter: Vec<u16> = "Learned words (*.tsv)\0*.tsv;*.txt\0All files\0*.*\0\0"
+        .encode_utf16()
+        .collect();
+    let mut ofn = OPENFILENAMEW {
+        lStructSize: std::mem::size_of::<OPENFILENAMEW>() as u32,
+        hwndOwner: hwnd,
+        lpstrFilter: PCWSTR(filter.as_ptr()),
+        lpstrFile: windows::core::PWSTR(buf.as_mut_ptr()),
+        nMaxFile: buf.len() as u32,
+        lpstrDefExt: w!("tsv"),
+        Flags: if save {
+            OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST
+        } else {
+            OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST
+        },
+        ..Default::default()
+    };
+    let ok = unsafe {
+        if save {
+            GetSaveFileNameW(&mut ofn)
+        } else {
+            GetOpenFileNameW(&mut ofn)
+        }
+    };
+    if !ok.as_bool() {
+        return None;
+    }
+    let len = buf.iter().position(|&c| c == 0).unwrap_or(buf.len());
+    Some(String::from_utf16_lossy(&buf[..len]).into())
+}
+
+fn export(hwnd: HWND) {
+    let Some(files) = user_files() else { return };
+    let Some(path) = file_dialog(hwnd, true) else {
+        return;
+    };
+    match std::fs::write(&path, files.export()) {
+        Ok(()) => message(hwnd, "Exported.", MB_OK | MB_ICONINFORMATION),
+        Err(e) => message(
+            hwnd,
+            &format!("Could not export:\n{e}"),
+            MB_OK | MB_ICONERROR,
+        ),
+    };
+}
+
+fn import(hwnd: HWND) {
+    let Some(files) = user_files() else { return };
+    let Some(path) = file_dialog(hwnd, false) else {
+        return;
+    };
+    let result = std::fs::read_to_string(&path).and_then(|t| files.request_import(&t));
+    match result {
+        Ok(()) => message(
+            hwnd,
+            "Imported. The words are added the next time you type.",
+            MB_OK | MB_ICONINFORMATION,
+        ),
+        Err(e) => message(
+            hwnd,
+            &format!("Could not import:\n{e}"),
+            MB_OK | MB_ICONERROR,
+        ),
+    };
+}
+
+fn reset(hwnd: HWND) {
+    let Some(files) = user_files() else { return };
+    let answer = message(
+        hwnd,
+        "Forget every word the keyboard learned from you?\n\nYour own words stay. Export first if you may want them back.",
+        MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2,
+    );
+    if answer == IDYES {
+        match files.request_reset() {
+            Ok(()) => message(
+                hwnd,
+                "Learning will be reset the next time you type.",
+                MB_OK | MB_ICONINFORMATION,
+            ),
+            Err(e) => message(
+                hwnd,
+                &format!("Could not reset:\n{e}"),
+                MB_OK | MB_ICONERROR,
+            ),
+        };
+    }
 }
 
 /// Write the settings; on failure tell the user and return false.
@@ -467,6 +650,10 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
                 ID_APPLY => {
                     save(hwnd);
                 }
+                ID_WORDS => edit_words(hwnd),
+                ID_EXPORT => export(hwnd),
+                ID_IMPORT => import(hwnd),
+                ID_RESET => reset(hwnd),
                 _ => {}
             }
             LRESULT(0)

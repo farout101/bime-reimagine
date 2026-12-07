@@ -26,7 +26,7 @@ mod service;
 
 use std::sync::Mutex;
 
-use burmese_ime_core::{Engine, Settings};
+use burmese_ime_core::{Engine, Settings, UserFiles};
 use windows::core::GUID;
 
 /// COM class of the text service.
@@ -37,27 +37,30 @@ pub const GUID_PROFILE: GUID = GUID::from_u128(0x8BF9E0DA_8649_4EC8_B421_D9DFDCD
 pub const LANGID_BURMESE: u16 = 0x0455;
 pub const DESCRIPTION: &str = "Burmese (Phonetic)";
 
-/// One engine (dictionary + learned words) per process, shared by every text field.
-static ENGINE: Mutex<Option<Engine>> = Mutex::new(None);
+/// One engine (dictionary + learned words) per process, shared by every text
+/// field, with the user's files in `%APPDATA%\BurmeseIME`.
+struct Store {
+    engine: Engine,
+    files: Option<UserFiles>,
+}
 
-fn user_data_path() -> Option<std::path::PathBuf> {
-    std::env::var_os("APPDATA").map(|d| {
-        std::path::PathBuf::from(d)
-            .join("BurmeseIME")
-            .join("user.tsv")
-    })
+static STORE: Mutex<Option<Store>> = Mutex::new(None);
+
+fn with_store<R>(f: impl FnOnce(&mut Store) -> R) -> R {
+    let mut guard = STORE.lock().unwrap_or_else(|e| e.into_inner());
+    let store = guard.get_or_insert_with(|| {
+        let mut engine = Engine::new();
+        let mut files = UserFiles::default_dir().map(UserFiles::new);
+        if let Some(f) = files.as_mut() {
+            f.refresh(&mut engine);
+        }
+        Store { engine, files }
+    });
+    f(store)
 }
 
 pub(crate) fn with_engine<R>(f: impl FnOnce(&mut Engine) -> R) -> R {
-    let mut guard = ENGINE.lock().unwrap_or_else(|e| e.into_inner());
-    let engine = guard.get_or_insert_with(|| {
-        let mut e = Engine::new();
-        if let Some(text) = user_data_path().and_then(|p| std::fs::read_to_string(p).ok()) {
-            e.load_user_data(&text);
-        }
-        e
-    });
-    f(engine)
+    with_store(|s| f(&mut s.engine))
 }
 
 /// The settings file, re-read whenever its modification time changes.
@@ -84,15 +87,29 @@ pub(crate) fn settings() -> Settings {
 
 /// Persist learned words. Fails silently in sandboxed apps that can't write %APPDATA%.
 pub(crate) fn save_engine() {
-    let Some(path) = user_data_path() else { return };
-    let data = with_engine(|e| e.user_data());
-    if let Some(dir) = path.parent() {
-        let _ = std::fs::create_dir_all(dir);
-    }
-    let tmp = path.with_extension("tmp");
-    if std::fs::write(&tmp, data).is_ok() {
-        let _ = std::fs::rename(&tmp, &path);
-    }
+    with_store(|s| {
+        if let Some(f) = s.files.as_mut() {
+            f.save(&s.engine);
+        }
+    });
+}
+
+/// Pick up the user's word list, imports / resets from the settings app, and
+/// words learned in other apps (each app has its own copy of the engine).
+pub(crate) fn refresh_engine() {
+    with_store(|s| {
+        if let Some(f) = s.files.as_mut() {
+            f.refresh(&mut s.engine);
+        }
+    });
+}
+
+/// The host program's name (e.g. "notepad"), for per-app learning.
+pub(crate) fn app_name() -> Option<String> {
+    std::env::current_exe()
+        .ok()?
+        .file_stem()
+        .map(|s| s.to_string_lossy().to_lowercase())
 }
 
 /// Run `f`, turning a panic into `fallback`. A panic must never unwind into

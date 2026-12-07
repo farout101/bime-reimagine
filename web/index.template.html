@@ -84,6 +84,8 @@ code{padding:2px 5px;background:var(--deep);color:var(--sky);font:600 14px ui-mo
 .note{font-size:13px}
 .licenses{margin-top:28px;padding:10px 14px;border:1px solid var(--line);background:var(--paper)}
 .licenses summary{color:var(--sky);cursor:pointer}
+.learning .words{width:100%;min-height:110px;margin:6px 0;padding:8px;font:inherit;font-size:16px;background:var(--deep);color:var(--ink);border:1px solid var(--line)}
+.learning .learn-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .licenses pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font-size:13px}
 @media(max-width:640px){
   .wrap{width:calc(100% - 32px)}
@@ -168,6 +170,20 @@ code{padding:2px 5px;background:var(--deep);color:var(--sky);font:600 14px ui-mo
         <div class="scroll"><table id="rhymes"><tr><th>Type</th><th>Ending</th><th>Type</th><th>Ending</th></tr></table></div>
       </div>
     </div>
+    <details class="licenses learning" id="learning">
+      <summary>Your words and learning</summary>
+      <p class="note">Everything here stays in this browser. The installed keyboards keep the same things in a folder on your computer and have the same options in their settings window.</p>
+      <h3>Your own words</h3>
+      <p class="note">One word per line, in Unicode Burmese: names, places, terms. They are offered like common words and are never forgotten.</p>
+      <textarea id="customWords" class="words" spellcheck="false" aria-label="Your own words" placeholder="ဥပမာ&#10;ကိုယ်ပိုင်စကားလုံး"></textarea>
+      <div class="learn-actions">
+        <button class="btn primary" id="saveWords">Save my words</button>
+        <button class="btn" id="exportLearned">Export learned words</button>
+        <label class="btn" for="importLearned">Import…</label><input type="file" id="importLearned" accept=".tsv,.txt,text/plain" hidden>
+        <button class="btn" id="resetLearned">Reset learning</button>
+        <span class="count" id="learnStatus" role="status"></span>
+      </div>
+    </details>
     <details class="licenses" id="licenses">
       <summary>Licenses and third-party notices</summary>
       <h3>Project license</h3>
@@ -221,6 +237,61 @@ function saveLearned() {
   const len = X.ime_user_data();
   store.set('bime.user', dec.decode(new Uint8Array(X.memory.buffer, X.ime_out_ptr(), len)));
 }
+
+// Pass text to an engine function taking (ptr, len).
+function withText(text, fn) {
+  const b = enc.encode(text), p = X.ime_alloc(b.length);
+  new Uint8Array(X.memory.buffer, p, b.length).set(b);
+  const r = fn(p, b.length);
+  X.ime_free(p, b.length);
+  return r;
+}
+
+function setCustomWords(text) {
+  store.set('bime.custom', text);
+  const n = withText(text, X.ime_set_custom_words);
+  $('learnStatus').textContent = n === 1 ? '1 word of your own' : `${n} words of your own`;
+}
+
+function learnedText() {
+  const len = X.ime_user_data();
+  return dec.decode(new Uint8Array(X.memory.buffer, X.ime_out_ptr(), len));
+}
+
+$('saveWords').addEventListener('click', () => { if (X) setCustomWords($('customWords').value); });
+$('exportLearned').addEventListener('click', () => {
+  if (!X) return;
+  // Same format as the desktop export: learned data, then +word lines for your words.
+  const words = $('customWords').value.split('\n').map(w => w.trim()).filter(w => w && !w.startsWith('#'));
+  const text = learnedText() + words.map(w => '+' + w + '\n').join('');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/tab-separated-values' }));
+  a.download = 'burmese-phonetic-learned.tsv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+$('importLearned').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (!f || !X) return;
+  const lines = (await f.text()).split('\n');
+  const words = lines.filter(l => l.startsWith('+')).map(l => l.slice(1).trim()).filter(Boolean);
+  withText(lines.filter(l => !l.startsWith('+')).join('\n'), X.ime_load_user);
+  saveLearned();
+  if (words.length) {
+    const have = new Set($('customWords').value.split('\n').map(w => w.trim()));
+    const add = words.filter(w => !have.has(w));
+    $('customWords').value = [$('customWords').value.trim(), ...add].filter(Boolean).join('\n') + '\n';
+    setCustomWords($('customWords').value);
+  }
+  $('learnStatus').textContent = 'Imported.';
+  e.target.value = '';
+});
+$('resetLearned').addEventListener('click', () => {
+  if (!X || !confirm('Forget every word this browser has learned? Your own words stay.')) return;
+  X.ime_reset_learning();
+  saveLearned();
+  $('learnStatus').textContent = 'Learning reset.';
+});
 
 // Write the engine's answer into the textarea: commit text, then the live preedit.
 function apply(st) {
@@ -318,6 +389,7 @@ ed.addEventListener('keydown', e => {
   }
   if (code < 0) { if (comp) finish(); return; } // arrows, Home, End… commit first
   if (!comp && code !== 0) return;               // let the browser handle it
+  X.ime_set_hour(Math.floor(Date.now() / 3600000));
   const st = read(X.ime_key(code, ch));
   if (st.handled) e.preventDefault();
   apply(st);
@@ -409,12 +481,18 @@ async function startEngine() {
   const bytes = Uint8Array.from(atob(WASM_B64), c => c.charCodeAt(0));
   const { instance } = await WebAssembly.instantiate(bytes, {});
   X = instance.exports;
+  X.ime_set_hour(Math.floor(Date.now() / 3600000));
   const learned = store.get('bime.user');
   if (learned) {
     const b = enc.encode(learned), p = X.ime_alloc(b.length);
     new Uint8Array(X.memory.buffer, p, b.length).set(b);
     X.ime_load_user(p, b.length);
     X.ime_free(p, b.length);
+  }
+  const custom = store.get('bime.custom');
+  if (custom) {
+    $('customWords').value = custom;
+    setCustomWords(custom);
   }
   configure();
   if (!embedded) ed.focus();

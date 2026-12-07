@@ -12,7 +12,7 @@ use std::fs;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::PathBuf;
 
-use burmese_ime_core::{Engine, Key, Purpose, Session, Settings, ToggleKey};
+use burmese_ime_core::{Engine, Key, Purpose, Session, Settings, ToggleKey, UserFiles};
 
 pub const BIME_KEY_CHAR: u32 = 0;
 pub const BIME_KEY_SPACE: u32 = 1;
@@ -38,7 +38,8 @@ pub const BIME_ENGLISH: u32 = 8;
 
 pub struct BimeEngine {
     engine: Engine,
-    user_path: Option<PathBuf>,
+    /// The folder of the learned-data file (custom words, import/reset requests).
+    files: Option<UserFiles>,
 }
 
 pub struct BimeSession {
@@ -83,7 +84,9 @@ fn flags(s: &BimeSession, handled: bool) -> u32 {
 }
 
 /// Create the engine with the built-in dictionary. `user_path` (may be NULL)
-/// is the learned-words file: loaded now if it exists, written by `bime_engine_save`.
+/// is the learned-data file (`…/user.tsv`): it and the other user files in its
+/// folder (custom words, import / reset requests) are loaded now, and
+/// `bime_engine_save` writes it.
 ///
 /// # Safety
 /// `user_path` must be NULL or a valid NUL-terminated string.
@@ -92,10 +95,33 @@ pub unsafe extern "C" fn bime_engine_new(user_path: *const c_char) -> *mut BimeE
     let user_path = path_arg(user_path);
     guard(std::ptr::null_mut(), || {
         let mut engine = Engine::new();
-        if let Some(text) = user_path.as_ref().and_then(|p| fs::read_to_string(p).ok()) {
-            engine.load_user_data(&text);
+        let mut files = user_path
+            .as_ref()
+            .and_then(|p| p.parent())
+            .map(UserFiles::new);
+        if let Some(f) = files.as_mut() {
+            f.refresh(&mut engine);
         }
-        Box::into_raw(Box::new(BimeEngine { engine, user_path }))
+        Box::into_raw(Box::new(BimeEngine { engine, files }))
+    })
+}
+
+/// Pick up changes to the user files made elsewhere: the user's word list,
+/// an import or reset requested from the settings window, learned data saved
+/// by another process. Cheap; call when a text field gets focus. Returns true
+/// if anything changed.
+///
+/// # Safety
+/// `e` must be a live engine.
+#[no_mangle]
+pub unsafe extern "C" fn bime_engine_refresh(e: *mut BimeEngine) -> bool {
+    let Some(e) = e.as_mut() else { return false };
+    guard(false, || match e.files.as_mut() {
+        Some(f) => f.refresh(&mut e.engine),
+        None => {
+            e.engine.tick();
+            false
+        }
     })
 }
 
@@ -131,19 +157,11 @@ pub unsafe extern "C" fn bime_engine_load_dictionary(
 /// # Safety
 /// `e` must be a live engine.
 #[no_mangle]
-pub unsafe extern "C" fn bime_engine_save(e: *const BimeEngine) -> bool {
-    let Some(e) = e.as_ref() else { return false };
-    guard(false, || {
-        let Some(path) = &e.user_path else {
-            return false;
-        };
-        if let Some(dir) = path.parent() {
-            let _ = fs::create_dir_all(dir);
-        }
-        let tmp = path.with_extension("tmp");
-        fs::write(&tmp, e.engine.user_data())
-            .and_then(|_| fs::rename(&tmp, path))
-            .is_ok()
+pub unsafe extern "C" fn bime_engine_save(e: *mut BimeEngine) -> bool {
+    let Some(e) = e.as_mut() else { return false };
+    guard(false, || match e.files.as_mut() {
+        Some(f) => f.save(&e.engine),
+        None => false,
     })
 }
 
@@ -291,6 +309,18 @@ pub unsafe extern "C" fn bime_session_set_purpose(s: *mut BimeSession, purpose: 
             _ => Purpose::Normal,
         });
     }
+}
+
+/// The app this session types into (program name, NULL: unknown). Used when
+/// "learn separately for each app" is on.
+///
+/// # Safety
+/// `s` must be a live session; `app` NULL or a valid NUL-terminated string.
+#[no_mangle]
+pub unsafe extern "C" fn bime_session_set_app(s: *mut BimeSession, app: *const c_char) {
+    let Some(s) = s.as_mut() else { return };
+    let app = (!app.is_null()).then(|| CStr::from_ptr(app).to_string_lossy().into_owned());
+    s.session.set_app(app.as_deref());
 }
 
 /// Text to commit after the last call, or NULL. Free with `bime_string_free`.

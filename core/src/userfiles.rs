@@ -263,7 +263,9 @@ mod tests {
             })
             .unwrap()
             .text;
-        files.add_custom_words(std::slice::from_ref(&spelled)).unwrap();
+        files
+            .add_custom_words(std::slice::from_ref(&spelled))
+            .unwrap();
         assert!(files.refresh(&mut engine));
         assert_eq!(engine.convert("zoat", 1)[0].text, spelled);
 

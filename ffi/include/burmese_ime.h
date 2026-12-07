@@ -51,10 +51,14 @@ enum {
     BIME_PURPOSE_PASSWORD = 2  /* every key passes through untouched */
 };
 
+/* user_data_path: the learned-data file (…/user.tsv); its folder also holds the
+   user's word list (custom.tsv) and import / reset requests from the settings
+   window. bime_engine_refresh picks up changes to them: call it on focus-in. */
 BimeEngine *bime_engine_new(const char *user_data_path /* nullable */);
 void bime_engine_free(BimeEngine *engine);
 int32_t bime_engine_load_dictionary(BimeEngine *engine, const char *tsv_path);
-bool bime_engine_save(const BimeEngine *engine);
+bool bime_engine_save(BimeEngine *engine);
+bool bime_engine_refresh(BimeEngine *engine);
 
 BimeSession *bime_session_new(void);
 void bime_session_free(BimeSession *session);
@@ -62,6 +66,8 @@ uint32_t bime_session_key(BimeEngine *engine, BimeSession *session, uint32_t key
 uint32_t bime_session_select(BimeEngine *engine, BimeSession *session, uint32_t index);
 void bime_session_reset(BimeSession *session);
 void bime_session_set_purpose(BimeSession *session, uint32_t purpose);
+/* The app the session types into (program name), for per-app learning. */
+void bime_session_set_app(BimeSession *session, const char *app /* nullable */);
 
 /* Settings file (NULL path: ~/.config/burmese-ime/settings.toml or
    %APPDATA%\BurmeseIME\settings.toml). Returns BIME_SETTINGS_* bits. */

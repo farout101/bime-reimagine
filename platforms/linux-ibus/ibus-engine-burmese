@@ -93,6 +93,8 @@ def load_library(path):
     sigs = {
         "bime_engine_new": ([cp], vp),
         "bime_engine_save": ([vp], ctypes.c_bool),
+        "bime_engine_refresh": ([vp], ctypes.c_bool),
+        "bime_session_set_app": ([vp, cp], None),
         "bime_session_new": ([], vp),
         "bime_session_free": ([vp], None),
         "bime_session_key": ([vp, vp, u32, u32], u32),
@@ -351,7 +353,17 @@ class BurmeseEngine(IBus.Engine):
 
     def do_focus_in(self):
         self.load_settings()
+        # The user's word list, imports / resets from the settings window.
+        LIB.bime_engine_refresh(ENGINE)
         self.register_properties(self.props)
+
+    if hasattr(IBus.Engine, "do_focus_in_id"):  # IBus 1.5.27+: also says which app
+
+        def do_focus_in_id(self, object_path, client):
+            # client looks like "gtk4-im:org.gnome.TextEditor" or "xim"; keep the app part.
+            app = (client or "").split(":")[-1].strip()
+            LIB.bime_session_set_app(self.session, app.encode() if app else None)
+            self.do_focus_in()
 
     def do_focus_out(self):
         # The client commits the visible preedit itself (PreeditFocusMode.COMMIT).

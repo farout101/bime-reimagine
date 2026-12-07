@@ -158,6 +158,32 @@ pub unsafe extern "C" fn ime_load_user(ptr: *const u8, len: usize) {
     }
 }
 
+/// Set the learning clock (hours since 1970): WebAssembly has no system clock.
+/// Learned words fade and recent ones rank higher by this time.
+#[no_mangle]
+pub extern "C" fn ime_set_hour(hour: u32) {
+    with_state(|s| s.engine.set_hour(hour))
+}
+
+/// Forget everything learned (the user's own words stay).
+#[no_mangle]
+pub extern "C" fn ime_reset_learning() {
+    with_state(|s| s.engine.reset_learning())
+}
+
+/// Replace the user's own words (one per line, UTF-8). Returns how many were taken.
+///
+/// # Safety
+/// `ptr` must point to `len` readable bytes of UTF-8.
+#[no_mangle]
+pub unsafe extern "C" fn ime_set_custom_words(ptr: *const u8, len: usize) -> u32 {
+    let bytes = std::slice::from_raw_parts(ptr, len);
+    match std::str::from_utf8(bytes) {
+        Ok(text) => with_state(|s| s.engine.set_custom_words(text) as u32),
+        Err(_) => 0,
+    }
+}
+
 /// Learned words as TSV in the output buffer; returns its length.
 #[no_mangle]
 pub extern "C" fn ime_user_data() -> u32 {
