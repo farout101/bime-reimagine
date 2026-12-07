@@ -7,3 +7,5 @@
 # Python bytecode
 __pycache__/
 *.pyc
+# Maintainer-only notes and tools (kept out of git)
+/maintainer/

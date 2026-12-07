@@ -84,8 +84,7 @@ by the Linux and Windows adapters.
 - **Install tests in CI** for IBus and Fcitx 5 on Ubuntu 22.04/24.04, Debian 12/13
   and Fedora 42/latest (`packaging/test`), and a Wine COM check of the Windows DLL.
 - **Windows:** underlines for the unfinished text and the word being edited
-  (TSF display attributes); version information; SignPath signing ready
-  (docs/CODE_SIGNING.md); winget manifests (docs/WINGET.md).
+  (TSF display attributes); version information; code signing via SignPath ready to switch on.
 
 ## Engine roadmap
 

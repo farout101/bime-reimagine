@@ -180,7 +180,7 @@ jobs:
           export WINEPREFIX="$(mktemp -d)/wine" XDG_RUNTIME_DIR="$(mktemp -d)"
           WINEDEBUG=-all \
             /usr/lib/wine/wine64 com-test.exe target/x86_64-pc-windows-gnu/release/burmese_ime_tsf.dll
-      # Free code signing by SignPath (docs/CODE_SIGNING.md), for releases only, once
+      # Free code signing by SignPath, for releases only, once
       # the repository variables SIGNPATH_ORGANIZATION_ID / SIGNPATH_PROJECT_SLUG /
       # SIGNPATH_POLICY_SLUG and the secret SIGNPATH_API_TOKEN are set. Each
       # signing request is approved by hand on signpath.io.
