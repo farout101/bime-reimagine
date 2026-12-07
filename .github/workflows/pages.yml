@@ -36,13 +36,18 @@ jobs:
             echo "::warning::REPO_SIGNING_KEY is not set: publishing the site without package repositories"
             exit 0
           fi
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq apt-utils createrepo-c rpm >/dev/null
           mkdir -p "$RUNNER_TEMP/pkgs"
           for tag in $(gh release list --limit 100 --json tagName --jq '.[].tagName'); do
             gh release download "$tag" --dir "$RUNNER_TEMP/pkgs" --pattern '*.deb' --pattern '*.rpm' --clobber
           done
-          packaging/repo/build-repos.sh "$RUNNER_TEMP/pkgs" dist/site/repo
+          # Pinned tool versions: rpmsign's gpg invocation differs between rpm releases.
+          docker run --rm -e REPO_SIGNING_KEY -v "$PWD":/src -v "$RUNNER_TEMP/pkgs":/pkgs:ro -w /src ubuntu:24.04 bash -c '
+            set -e
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update -qq
+            apt-get install -y -qq apt-utils createrepo-c rpm gnupg >/dev/null
+            packaging/repo/build-repos.sh /pkgs dist/site/repo
+            chown -R '"$(id -u):$(id -g)"' dist/site/repo'
           echo "built=true" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v4
         with:
