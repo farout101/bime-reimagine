@@ -140,16 +140,8 @@ sudo dnf install fcitx5-burmese-phonetic</code></pre>
         <h2 id="windows-title">Windows 10 / 11</h2>
         <p class="requirements">Windows 10 (version 1809) or newer, 64-bit · works in 64-bit and 32-bit apps</p>
 
-        <h3><span class="badge">Recommended</span> With winget</h3>
-        <p>winget is Windows’ built-in package manager. It installs the keyboard and later updates it with one command. Open <strong>Terminal</strong> (right-click the Start button → <em>Terminal</em>) and run:</p>
-        <div class="command">
-          <pre id="cmd-winget"><code>winget install farout101.BurmesePhoneticIME</code></pre>
-          <button class="copy" type="button" data-copy="cmd-winget">Copy</button>
-        </div>
-        <p class="status-note" id="winget-status">The package is waiting for Microsoft’s review (<a href="https://github.com/microsoft/winget-pkgs/pull/499009">submission</a>). Until it’s approved, winget won’t find it: use the installer below.</p>
-        <p>Update later with <code>winget upgrade farout101.BurmesePhoneticIME</code> (or <code>winget upgrade --all</code>).</p>
-
-        <h3>Or: download the installer</h3>
+        <h3>Download the installer</h3>
+        <p>The <a href="https://github.com/microsoft/winget-pkgs/pull/499009">Winget submission</a> is awaiting review. Use the <code>.msi</code> to install or update for now.</p>
         <ol>
           <li>Download <a data-download="msi" href="https://github.com/farout101/bime-reimagine/releases/latest">the .msi installer</a> and open it.</li>
           <li>If Windows says <strong>“Windows protected your PC”</strong>, click <strong>More info → Run anyway</strong>. The installer isn’t code-signed yet. Accept the administrator prompt.</li>
@@ -176,16 +168,16 @@ sudo dnf install fcitx5-burmese-phonetic</code></pre>
 
       <section id="verify" aria-labelledby="verify-title">
         <h2 id="verify-title">Check a download</h2>
-        <p>Every release lists the SHA-256 checksum of each file in <a data-download="sums" href="https://github.com/farout101/bime-reimagine/releases/latest">SHA256SUMS</a>. On Linux, in the download folder: <code>sha256sum -c SHA256SUMS --ignore-missing</code>. On Windows (PowerShell): <code>Get-FileHash .\BurmesePhoneticIME-*-x64.msi</code> and compare.</p>
+        <p>Every release lists the SHA-256 checksum of each file in <a data-download="sums" href="https://github.com/farout101/bime-reimagine/releases/latest">SHA256SUMS</a>. On Linux, in the download folder: <code>sha256sum -c SHA256SUMS --ignore-missing</code>. On Windows, use <code>Get-FileHash .\BurmesePhoneticIME-*-x64.msi</code> in PowerShell. On macOS, use <code>shasum -a 256 BurmesePhoneticIME-*-macOS-universal.pkg</code>. Compare the result with the checksum listed for your installer.</p>
         <p>The package repositories are signed. Their key’s fingerprint is <code>804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F</code>.</p>
       </section>
 
       <section id="uninstall" aria-labelledby="uninstall-title">
         <h2 id="uninstall-title">Update or remove</h2>
         <ul>
-          <li><strong>Updates:</strong> with the repository or winget, updates come with your system’s updates. Otherwise install the new release the same way. Learned words and settings are kept.</li>
+          <li><strong>Updates:</strong> on Linux, the signed repository delivers updates through your package manager. For a standalone installer, download and install the newer release. Learned words and settings are kept.</li>
           <li><strong>Remove on Linux:</strong> <code>sudo apt remove ibus-burmese-phonetic</code> or <code>sudo dnf remove ibus-burmese-phonetic</code> (or the <code>fcitx5-</code> package). To remove the repository too: delete <code>/etc/apt/sources.list.d/burmese-phonetic.sources</code> and <code>/etc/apt/keyrings/burmese-phonetic.asc</code>, or <code>/etc/yum.repos.d/burmese-phonetic.repo</code>.</li>
-          <li><strong>Remove on Windows:</strong> <code>winget uninstall farout101.BurmesePhoneticIME</code>, or <strong>Settings → Apps → Installed apps → Burmese Phonetic IME → Uninstall</strong>.</li>
+          <li><strong>Remove on Windows:</strong> <strong>Settings → Apps → Installed apps → Burmese Phonetic IME → Uninstall</strong>.</li>
           <li>Your learned words stay on your computer until you delete them. See <a href="learning.html#files">where they are</a>.</li>
         </ul>
         <p>Something not working? The <a href="https://github.com/farout101/bime-reimagine/blob/master/docs/USER_GUIDE.md#9-troubleshooting">troubleshooting guide</a> covers the common problems.</p>

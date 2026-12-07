@@ -35,7 +35,7 @@
     <article class="story" aria-labelledby="learning-title">
       <header class="story-title">
         <h1 id="learning-title">How it <em>learns your words</em></h1>
-        <p>The keyboard adapts to the way you write. Everything it learns stays in a small file on your own computer. Nothing is sent anywhere.</p>
+        <p>The keyboard adapts to the way you write. It saves learned choices on your computer or in your browser’s site storage.</p>
       </header>
 
       <section id="what" aria-labelledby="what-title">
@@ -45,7 +45,7 @@
           <div><dt>Words in context</dt><dd>It remembers which words <strong>you</strong> write after which, using the one or two words before. If you often write <span lang="my">ကျေးဇူး</span> before a particular word, that word is preferred right after it, even if other people use it differently.</dd></div>
           <div><dt>Old habits fade</dt><dd>Each learned word slowly loses weight when you stop using it: its count <strong>halves every 90 days</strong> without use. A word chosen once and never again is forgotten after about a year, so mistakes and phases don’t stick forever.</dd></div>
           <div><dt>Recent words first</dt><dd>Words you used in the last few days get an extra push (halving every 3 days), so the vocabulary of what you’re writing now comes up quickly.</dd></div>
-          <div><dt>Words it didn’t know</dt><dd>If you spell out a name or new word syllable by syllable, it’s added to the dictionary and offered like any other word from then on.</dd></div>
+          <div><dt>Words it didn’t know</dt><dd>If you spell out a name or new word syllable by syllable, it’s added to the dictionary when you commit it with learning enabled.</dd></div>
         </dl>
       </section>
 
@@ -61,13 +61,14 @@
 
       <section id="moving" aria-labelledby="moving-title">
         <h2 id="moving-title">Take your words with you</h2>
-        <p><strong>Export</strong> saves everything it learned plus your own words in one file. <strong>Import</strong> on another computer (or after reinstalling) adds them to what that keyboard already knows. Nothing is overwritten. The file is the same for Linux, Windows and the web editor, so you can move from one to another.</p>
+        <p><strong>Export</strong> saves everything it learned plus your own words in one file. <strong>Import</strong> on another computer (or after reinstalling) adds them to what that keyboard already knows. Duplicate learned entries are merged. The export format works across Linux, Windows, and the web editor.</p>
         <p>Both are in the settings window (<em>Export…</em> / <em>Import…</em>) and in the web editor’s <em>Your words and learning</em> panel.</p>
       </section>
 
       <section id="per-app" aria-labelledby="per-app-title">
         <h2 id="per-app-title">Different words for different apps</h2>
-        <p>Optional. Turn on <strong>Learn separately for each app</strong> in the settings, and the keyboard also keeps a small record per app: the choices you make in your chat app are preferred there, and your work vocabulary in your editor or office app. What’s learned everywhere still applies on top. It knows the app from the program name, which Windows, Fcitx 5 and IBus 1.5.27+ provide.</p>
+        <p>Turn on <strong>Learn separately for each app</strong> to give choices you make in that app a boost there. Global learning still applies. The keyboard uses the program name when Windows, Fcitx 5, or IBus 1.5.27+ provides it.</p>
+        <p>On Windows, if two apps save from the same earlier state, one save can overwrite choices learned by the other.</p>
       </section>
 
       <section id="reset" aria-labelledby="reset-title">
@@ -75,17 +76,17 @@
         <ul>
           <li><strong>Forget one word:</strong> highlight it in the suggestion list and press <kbd>Ctrl</kbd> + <kbd>Delete</kbd>.</li>
           <li><strong>Forget everything:</strong> <strong>Reset learning</strong> in the settings window or web editor. Your own word list stays. Export first if you may want it back.</li>
-          <li><strong>Learn nothing at all:</strong> switch off <strong>Learn from typing</strong> in the settings.</li>
+          <li><strong>Pause desktop learning:</strong> switch off <strong>Learn from typing</strong> in the desktop settings.</li>
         </ul>
       </section>
 
       <section id="privacy" aria-labelledby="privacy-title">
         <h2 id="privacy-title">Privacy</h2>
         <ul>
-          <li>Everything stays on your computer (in the web editor: in your browser). The keyboard makes no network connections.</li>
-          <li><strong>Password and PIN fields:</strong> the keyboard switches itself off; every key goes straight to the field.</li>
-          <li><strong>Private / incognito windows:</strong> words convert as usual, but nothing is learned.</li>
-          <li>It stores only what you picked from its suggestions (words, and phrases you converted in one go) with how often and when, plus the last 5,000 inputs it converted. It doesn’t record anything you type in English or paste.</li>
+          <li>Conversion and learning run locally. The web editor saves its draft and learned choices in browser storage. Clicking its Google button sends the draft as a search query.</li>
+          <li><strong>Linux and Windows:</strong> conversion pauses when the app or input framework signals a password field. If it signals a private field, conversion continues with learning disabled.</li>
+          <li><strong>macOS:</strong> conversion pauses while Secure Event Input is active. Turn off learning in the settings file for private browsing.</li>
+          <li>The engine saves learned words and context, along with up to 5,000 remembered input-to-output pairs.</li>
         </ul>
       </section>
 

@@ -307,7 +307,7 @@ def render(m):
         {details("Show the numbers as a table", table(["Input length", "Median", "95th percentile", "99th percentile", "Slowest", "Key presses"], lat_rows))}
 
         <h3>Startup and memory</h3>
-        <p>When the keyboard starts, the engine loads its {a['dictionary_words']:,} dictionary entries, {pr['n']:,} word pairs and {(a.get('triples') or {}).get('table', {}).get('n', 0):,} word triples, and indexes the words by sound. After that, the first key press is as fast as any other.</p>
+        <p>When the keyboard starts, the engine loads its {a['dictionary_words']:,} dictionary entries, {pr['n']:,} word pairs and {(a.get('triples') or {}).get('table', {}).get('n', 0):,} word triples, and indexes the words by sound. The table reports the first key press after this startup work.</p>
         {table(["Step", "Result"], startup_rows, f"Median of {s['runs']} fresh processes (fastest–slowest in brackets)")}
 
         <h3>Does it suggest the right word?</h3>

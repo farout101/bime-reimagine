@@ -106,7 +106,7 @@
           <span class="setup-link">or download the <a data-download="fcitx5-deb" href="https://github.com/farout101/bime-reimagine/releases/latest">.deb</a> / <a data-download="fcitx5-rpm" href="https://github.com/farout101/bime-reimagine/releases/latest">.rpm</a></span>
         </article>
         <article class="platform">
-          <span class="format">winget</span>
+          <span class="format">.msi</span>
           <h3>Windows</h3>
           <p>Windows 10 or 11 · x64</p>
           <a class="button button-gold" href="install.html#windows">Install</a>
@@ -146,8 +146,8 @@
       </div>
       <dl class="compatibility-list">
         <div><dt>Ubuntu</dt><dd>Most tested beta so far. Ubuntu is the author’s daily system, and the keyboard uses IBus.</dd></div>
-        <div><dt>Debian, Fedora &amp; KDE</dt><dd>Every build is installed and typed with automatically on Ubuntu 22.04/24.04, Debian 12/13 and Fedora 42/latest, with IBus and with Fcitx 5. Real desktops and apps still need more hands-on testing.</dd></div>
-        <div><dt>Windows</dt><dd>The x64 installer is available for testing. It hasn’t been tried widely on real machines yet: reports are very welcome.</dd></div>
+        <div><dt>Debian, Fedora &amp; KDE</dt><dd>Release CI installs and tests typing on Ubuntu 22.04/24.04, Debian 12/13, and Fedora 42/latest with IBus and Fcitx 5. Real desktops and apps still need more hands-on testing.</dd></div>
+        <div><dt>Windows</dt><dd>The x64 installer is available, and its COM checks pass under Wine. Typing in Windows apps needs more testing. When two apps save learned choices from the same earlier state, one save can overwrite the other.</dd></div>
         <div><dt>macOS</dt><dd>The Apple silicon and Intel builds are experimental. Installation and typing still need hands-on testing on a Mac.</dd></div>
       </dl>
     </section>
@@ -173,7 +173,7 @@
         </details>
         <details class="information">
           <summary>Why didn’t the keyboard appear after installation?</summary>
-          <p>Restart IBus on Linux or sign out and back in. Then add <strong>Burmese (Phonetic)</strong> from your keyboard settings, as in the <a href="install.html">installation guide</a>.</p>
+          <p>Restart the input method framework you installed on Linux, or sign out and back in. Then add <strong>Burmese (Phonetic)</strong> from your keyboard settings, as in the <a href="install.html">installation guide</a>.</p>
         </details>
       </div>
     </section>

@@ -1,12 +1,14 @@
 # Packaging
 
-One script per package format. CI calls these scripts and you can run the same
+CI calls these packaging scripts and you can run the same
 ones locally. Every script writes its output to `dist/`.
 
 | Format | OS | Script | Runs on |
 |---|---|---|---|
 | `.deb` | Ubuntu / Debian | `linux/build-deb.sh` | `rust:1` container |
 | `.rpm` | Fedora | `linux/build-rpm.sh` | `fedora:latest` container |
+| `.deb` (Fcitx 5) | Ubuntu / Debian | `linux/build-fcitx5.sh deb` | Ubuntu 22.04 with Rust and Fcitx 5 development headers |
+| `.rpm` (Fcitx 5) | Fedora | `linux/build-fcitx5.sh rpm` | Fedora 42 with Rust and Fcitx 5 development headers |
 | `.pkg` | macOS 11+ on Apple silicon and Intel (experimental) | `macos/build-pkg.sh` | macOS with Rust and Xcode Command Line Tools |
 | `.msi` | Windows 10/11 (x64; includes 32-bit DLL for 32-bit apps) | `windows/build-msi.sh` | Linux: `rust:1` + MinGW + wixl (see `windows/Dockerfile`) |
 
@@ -15,7 +17,8 @@ Version comes from `[workspace.package] version` in the root `Cargo.toml`.
 ## Releases
 
 The GitHub Actions workflow (`.github/workflows/ci.yml`) builds all four
-packages on pushes to `master`, pull requests, matching version tags, and
+package formats, with separate IBus and Fcitx 5 builds for Linux, on pushes to
+`master`, pull requests, matching version tags, and
 manual runs. Download successful builds from the run's **Artifacts** (kept 30
 days). The browser editor and the macOS development ZIP are separate CI
 artifacts. To publish a release:
@@ -39,6 +42,8 @@ maintainers can publish.
 | Variable | Used by |
 |---|---|
 | `WINDOWS_SIGN_PFX_BASE64` (`base64 -w0 cert.pfx`) / `WINDOWS_SIGN_PASSWORD`, signed with osslsigncode | msi |
+| `SIGNPATH_API_TOKEN` plus repository variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`, and `SIGNPATH_POLICY_SLUG` | Optional SignPath signing for tagged Windows builds |
+| `REPO_SIGNING_KEY` | Signs the Linux repositories published by the Pages workflow |
 
 See `docs/PLATFORM_PLAN.md` for what goes into each package.
 

@@ -7,6 +7,7 @@ Targets are **Linux**, **Windows**, and **experimental macOS**.
 ```
 core/ (Rust) ── Session · engine · dictionary · learning
   ├── ffi/  C ABI ── platforms/linux-ibus   (Python, IBus)     → .deb .rpm
+  ├── ffi/  C ABI ── platforms/linux-fcitx5 (C++, Fcitx 5)    → .deb .rpm
   ├── ffi/  C ABI ── platforms/macos-imk   (InputMethodKit) → .pkg
   ├── platforms/windows-tsf  (Rust, TSF COM DLL)               → .msi
   ├── wasm/ ── web/  (browser editor)
@@ -51,9 +52,10 @@ position on Wayland.
 
 Open: confirm the keyboard's Options/Properties entry (`ITfFnConfigure`, starts
 the settings app) shows up in Windows 10 and 11 language settings; test matrix (Notepad, Word, Chrome, Edge, Firefox, Terminal, a Store app,
-Windows 10 and 11); mouse clicks in the candidate window; display-attribute
-underline; language-bar mode button; confirm password/private detection in
-Edge, Chrome and Win32 password boxes; ARM64; read ACLs for sandboxed apps; code signing (SignPath / Certum).
+Windows 10 and 11); mouse clicks in the candidate window; underline rendering
+across apps; language-bar mode button; confirm password/private detection in
+Edge, Chrome and Win32 password boxes; ARM64; read ACLs for sandboxed apps;
+enable signing; and prevent overlapping app saves from losing learned choices.
 
 ## macOS: InputMethodKit (experimental)
 
@@ -79,8 +81,8 @@ by the Linux and Windows adapters.
 - **Fcitx 5 add-on** (KDE Plasma and others): C++ `InputMethodEngineV2` in
   `platforms/linux-fcitx5`, Rust engine linked statically; `.deb` built on
   Ubuntu 22.04 and `.rpm` on Fedora 42.
-- **Signed apt/dnf repositories** on the project site (`packaging/repo`), once the
-  `REPO_SIGNING_KEY` secret is set.
+- **Signed apt/dnf repositories** on the project site (`packaging/repo`), built
+  by the Pages workflow with the `REPO_SIGNING_KEY` secret.
 - **Install tests in CI** for IBus and Fcitx 5 on Ubuntu 22.04/24.04, Debian 12/13
   and Fedora 42/latest (`packaging/test`), and a Wine COM check of the Windows DLL.
 - **Windows:** underlines for the unfinished text and the word being edited
@@ -88,12 +90,9 @@ by the Linux and Windows adapters.
 
 ## Engine roadmap
 
-1. Dictionary: ~43k indexed corpus entries and ~28k source word pairs from myWord (MIT).
-   Next: user-pair learning, a tool to report words the syllable reader rejects.
-2. Word-pair ranking of phrases and of the word after the last commit — done.
-   Open: a prediction list shown before typing (needs per-platform UI).
-3. Segment editing (← → focus a word, Shift+← → resize it) — done. Open:
-   highlight the focused word inline on Windows (TSF display attributes; the
-   candidate window shows the focused word's input meanwhile).
-4. Learned-word management: user dictionary editor, import/export
-   (Ctrl+Delete to forget a candidate is done).
+The engine uses myWord words, pairs, and three-word statistics to rank
+suggestions. It also supports incremental conversion, contextual learning,
+word-by-word editing, custom words, and import/export of learned choices.
+
+Open: report words the syllable reader rejects, and add prediction lists before
+typing where the platform can display them.

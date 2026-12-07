@@ -15,8 +15,8 @@ mhar / htarr         → မှာ / ထား
 * **Ubuntu / Debian / Fedora:** from the signed package repository, so updates come
   with your system updates; or download the `.deb` / `.rpm`.
 * **KDE Plasma:** the Fcitx 5 package `fcitx5-burmese-phonetic`.
-* **Windows 10/11:** `winget install farout101.BurmesePhoneticIME` (in Microsoft's
-  review queue), or download the `.msi`.
+* **Windows 10/11 (x64):** download the `.msi`.
+  The [Winget submission](https://github.com/microsoft/winget-pkgs/pull/499009) is pending.
 * **macOS:** an experimental universal `.pkg`.
 
 All files are on the [releases page](https://github.com/farout101/bime-reimagine/releases/latest).
@@ -69,8 +69,10 @@ core/            burmese-ime-core: the engine, pure Rust, no dependencies
   engine.rs        beam search: dictionary words, prediction, spelled fallback, learning
   session.rs       keystroke state machine every frontend drives
   settings.rs      the settings file shared by all frontends
-  bigram.rs        word-pair scores for phrases and the next word
-  data/            corpus words + word pairs (from myWord), curated base.tsv
+  bigram.rs        word-pair and triple scores for phrases and the next word
+  learn.rs         contextual learning and frequency decay
+  userfiles.rs     desktop files for personal words, imports, and resets
+  data/            myWord corpus data and curated base.tsv
 cli/             bime: terminal frontend for testing
 wasm/ + web/     WebAssembly build and a single-file web editor
 ffi/             C ABI (libburmese_ime.so + burmese_ime.h) for non-Rust frontends
@@ -80,10 +82,10 @@ platforms/
   windows-tsf/     Windows TSF text service (Rust, cross-built on Linux)
   windows-settings/ Windows settings app (Rust, Win32)
   macos-imk/       macOS InputMethodKit adapter over the Rust C ABI
-packaging/       Linux, Windows and macOS builds, apt/dnf repositories, winget,
+packaging/       Linux, Windows and macOS builds, signed apt/dnf repositories,
                  install tests (packaging/test) and the release script
 tools/           dictionary importer, benchmark (tools/bench) and website metrics
-docs/            user guide, testing checklist, signing, platform status and roadmap
+docs/            user guide, testing checklist, platform status and roadmap
 ```
 
 **Key idea:** typed romanization and dictionary spellings are both reduced to the
@@ -115,9 +117,9 @@ repository's GitHub Pages publishing source is set to **GitHub Actions**.
 
 ## Help test it
 
-Ubuntu is tested daily; CI installs every build on clean Ubuntu, Debian and Fedora
-and types through IBus. Real desktops, apps and **Windows** still need people:
-the [testing checklist](docs/TESTING.md) takes 10–15 minutes and explains how to
+Ubuntu gets everyday testing. Release CI installs and tests both IBus and Fcitx 5
+on Ubuntu, Debian, and Fedora. Desktop apps on Linux, Windows, and macOS still
+need hands-on testing. The [testing checklist](docs/TESTING.md) takes 10–15 minutes and explains how to
 use a virtual machine if you don't have a spare computer. Report problems or
 wrong words with the [issue forms](https://github.com/farout101/bime-reimagine/issues/new/choose).
 
@@ -125,12 +127,13 @@ wrong words with the [issue forms](https://github.com/farout101/bime-reimagine/i
 
 This input method stands on the work of **Sayar Ye Kyaw Thu** (NLP researcher, and
 leader of the [myWord](https://github.com/ye-kyaw-thu/myWord) project). The
-corpus entries in the dictionary and the word-pair statistics that rank its suggestions
-come from the myWord word-segmentation dictionaries, built from a corpus of about
+corpus entries, word pairs, and three-word statistics that rank suggestions
+come from the myWord dictionaries, built from a corpus of about
 12 million words that he and his students and colleagues (the NLP Lab., UTYCC, and
 the other contributors listed in the myWord README) segmented by hand over several
 years. The importer normalizes Burmese spelling encodings and keeps entries
-seen at least three times and word pairs seen at least forty times. The Rust
+seen at least three times and word pairs seen at least forty times. It derives
+three-word statistics from adjacent phrase pairs. The Rust
 engine indexes the spellings it can parse and embeds the same data in every
 build. See [Dictionary data](core/data/README.md) for the source files and counts.
 

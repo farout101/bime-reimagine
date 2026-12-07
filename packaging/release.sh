@@ -44,7 +44,7 @@ $MESSAGE
 | KDE Plasma and other Fcitx 5 desktops | \`$FDEB\` (Ubuntu / Debian), \`$FRPM\` (Fedora) |
 | macOS 11+ (Apple silicon and Intel, experimental) | \`$MAC\` |
 
-**Windows:** \`winget install farout101.BurmesePhoneticIME\` (once Microsoft has approved the package), or run the \`.msi\`, then Settings → Time & language → Language & region → add **Burmese** → Language options → add keyboard **Burmese (Phonetic)**. Switch keyboards with Win+Space.
+**Windows:** run the \`.msi\`, then Settings → Time & language → Language & region → add **Burmese** → Language options → add keyboard **Burmese (Phonetic)**. Switch keyboards with Win+Space.
 
 **Ubuntu / Debian:** \`sudo apt install ./$DEB\`, then \`ibus restart\` (or log out and in) and add **Burmese (Phonetic)** in Settings → Keyboard → Input Sources.
 

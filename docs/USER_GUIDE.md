@@ -175,18 +175,8 @@ when you next switch to Burmese (Phonetic).
 
 ### 1.4 Windows 10 / 11
 
-**Recommended: winget**, Windows' built-in package manager, which also updates the
-keyboard later. Open **Terminal** (right-click the Start button → Terminal) and run:
-
-```powershell
-winget install farout101.BurmesePhoneticIME
-```
-
-Update later with `winget upgrade farout101.BurmesePhoneticIME`. (The package is
-in Microsoft's review queue: until it's approved, winget won't find it. Use the
-installer below meanwhile.)
-
-**Or download the installer** from the
+The [Winget submission](https://github.com/microsoft/winget-pkgs/pull/499009)
+is awaiting review. Download the `.msi` installer from the
 [latest release](https://github.com/farout101/bime-reimagine/releases/latest):
 
 1. Double-click `BurmesePhoneticIME-<version>-x64.msi`.
@@ -205,7 +195,8 @@ menu item **Burmese (Phonetic) Settings**.
 
 ### 1.5 macOS (experimental)
 
-The experimental macOS installer is available with the refreshed v0.1.0 beta.
+Download the experimental macOS installer from the
+[latest release](https://github.com/farout101/bime-reimagine/releases/latest).
 
 1. Double-click `BurmesePhoneticIME-<version>-macOS-universal.pkg` and follow
    Installer. An administrator approves the installation into `/Library/Input Methods`.
@@ -515,8 +506,8 @@ Linux, **My words…** on Windows) or edit the file directly; changes apply the 
 time you click into a text field.
 
 **Export / import:** **Export…** in the settings window saves what it learned
-plus your own words to one file; **Import…** on another computer adds them to
-what that keyboard knows (nothing is overwritten). The file works across Linux,
+plus your own words to one file; **Import…** on another computer merges them with
+what that keyboard knows. The file works across Linux,
 Windows and the web editor.
 
 **Forgetting:**
@@ -525,7 +516,7 @@ Windows and the web editor.
   saved choice and any learned dictionary entry. Standard dictionary entries can
   still appear.
 * Everything: **Reset learning** in the settings window (your own words stay).
-* Nothing at all: switch off **Learn from typing**.
+* Pause desktop learning: switch off **Learn from typing**.
 
 **Privacy:**
 
@@ -633,14 +624,18 @@ settings window, or copy the folder. To **start fresh**, use **Reset learning**
 **Update:** if you installed from the package repository (Linux), updates
 come with your normal system updates (Software Updater, `sudo apt upgrade` or
 `sudo dnf upgrade`). Otherwise download the new release and install it the same
-way. Learned words and settings are kept. On Linux run `ibus restart` afterwards.
+way. Learned words and settings are kept. On Linux, restart IBus or Fcitx 5
+afterwards, depending on which package you use.
 
-The expanded dictionary is a refresh of **v0.1.0**. If you already have
-v0.1.0, download the installer again and verify it against the refreshed
-`SHA256SUMS`. On Ubuntu/Debian use `apt install --reinstall` with the new local
-`.deb`. On Fedora use `dnf reinstall` with the new local `.rpm`. On Windows,
-uninstall the old v0.1.0 installer via **Installed apps** before running the new
-`.msi`. Settings and learned words are stored separately.
+Use the latest release when updating from **v0.1.0**. Compare the installer with
+that release’s `SHA256SUMS`. If you reinstall the same version on Linux, use
+`apt install --reinstall` or `dnf reinstall` with the local package. For a
+same-version Windows reinstall, remove the existing installer via
+**Installed apps** first.
+
+**Windows learning:** the keyboard reloads saved changes from other apps before
+starting a new word. If two apps save learning from the same earlier state,
+one save can overwrite the other.
 
 **Uninstall:**
 
@@ -692,7 +687,7 @@ Windows cross-build, and the native macOS build.
 
 ## Credits
 
-* **Dictionary:** the corpus entries and word-pair statistics come from
+* **Dictionary:** the corpus entries, word pairs, and three-word statistics come from
   [myWord](https://github.com/ye-kyaw-thu/myWord) by **Sayar Ye Kyaw Thu**,
   built from a corpus of about 12 million words that he and his students and
   colleagues (the NLP Lab., UTYCC, and the other contributors listed in the

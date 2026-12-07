@@ -4,14 +4,16 @@
 //! |---|---|---|
 //! | `user.tsv` | learned data (see [`Engine::user_data`]) | the input method |
 //! | `custom.tsv` | the user's own words, one per line | the user / settings window |
-//! | `import.tsv` | learned data to merge in (deleted once merged) | settings window, `bime --import` |
-//! | `reset-learning` | request to forget everything learned (deleted once done) | settings window, `bime --reset` |
+//! | `import.tsv` | learned data to merge in (deleted once merged) | settings window |
+//! | `reset-learning` | request to forget everything learned (deleted once done) | settings window |
 //!
 //! Settings windows and command-line tools never edit `user.tsv` while the
 //! input method may be running: they leave a request file, and every running
 //! input method picks it up the next time a text field gets focus
 //! ([`UserFiles::refresh`]). The input method also re-reads `user.tsv` when
 //! another process (another app on Windows) has saved it.
+//! Two processes can still overwrite each other's changes if they both save
+//! from the same earlier snapshot.
 
 use std::fs;
 use std::io;

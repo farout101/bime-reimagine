@@ -14,6 +14,7 @@ is what this checklist is for.
 
 * [Linux (Ubuntu, Debian, Fedora)](#linux), including [KDE Plasma (Fcitx 5)](#kde-plasma-fcitx-5)
 * [Windows 10 / 11](#windows)
+* [macOS](#macos)
 * [No spare computer? Use a virtual machine](#virtual-machines)
 * [Reporting](#reporting)
 
@@ -133,9 +134,21 @@ that shows no underline.
 
 ---
 
+## macOS
+
+- [ ] Record the macOS version and whether the Mac uses Apple silicon or Intel.
+- [ ] Download the universal `.pkg` from the [latest release](https://github.com/farout101/bime-reimagine/releases/latest)
+      and compare its SHA-256 hash with `SHA256SUMS`. Record any Installer or Gatekeeper message.
+- [ ] Log out and back in. Add **Burmese (Phonetic)** in
+      **System Settings → Keyboard → Text Input → Edit** and select it from the input menu.
+- [ ] In TextEdit, type `mingalarpar`, check that the candidate list appears,
+      navigate with Space, and use Enter to commit **မင်္ဂလာပါ**.
+- [ ] Try selecting a candidate with the mouse and switching between two apps
+      with an unfinished word. Check whether typing in a secure field bypasses conversion.
+
 ## Virtual machines
 
-No spare computer? Both can be tested on your normal computer in a virtual
+You can test Fedora and Windows on your normal computer in a virtual
 machine (VM). Give it 4 GB RAM and 40 GB disk.
 
 **Fedora on Ubuntu:**
