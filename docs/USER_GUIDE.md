@@ -72,15 +72,28 @@ Download the file for your system from the
 
 ### 1.2 Ubuntu, Debian, Linux Mint
 
-1. Open a terminal in the folder with the download (usually **Downloads**) and install it.
-   Keep the `./`: it tells apt to use the file and to fetch everything it needs:
+1. Install it **from the project's package repository** (recommended: new
+   versions then arrive with your normal system updates). Paste this into a terminal:
+
+   ```sh
+   sudo install -d -m 0755 /etc/apt/keyrings
+   sudo curl -fsSL https://farout101.github.io/bime-reimagine/repo/key.asc -o /etc/apt/keyrings/burmese-phonetic.asc
+   sudo curl -fsSL https://farout101.github.io/bime-reimagine/repo/burmese-phonetic.sources -o /etc/apt/sources.list.d/burmese-phonetic.sources
+   sudo apt update
+   sudo apt install ibus-burmese-phonetic
+   ```
+
+   (If `curl` is missing: `sudo apt install curl`.) The repository and its
+   packages are signed; the key's fingerprint is
+   `804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F`.
+
+   **Or** install a downloaded file once (no automatic updates). In the folder with
+   the download, keep the `./` so apt uses the file:
 
    ```sh
    cd ~/Downloads
    sudo apt install ./ibus-burmese-phonetic_*_amd64.deb
    ```
-
-   (Double-clicking the file to open it in the Software app works too.)
 2. Install a Burmese font if Burmese text shows as boxes:
    `sudo apt install fonts-noto-core`
 3. Restart IBus so it sees the new input method: `ibus restart`
@@ -92,7 +105,18 @@ Download the file for your system from the
 
 ### 1.3 Fedora
 
-1. Install it with dnf (it fetches everything it needs):
+1. Install it **from the project's package repository** (recommended: new
+   versions arrive with your normal system updates):
+
+   ```sh
+   sudo curl -fsSL https://farout101.github.io/bime-reimagine/repo/burmese-phonetic.repo -o /etc/yum.repos.d/burmese-phonetic.repo
+   sudo dnf install ibus-burmese-phonetic
+   ```
+
+   dnf asks you to accept the repository's signing key the first time; its
+   fingerprint is `804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F`.
+
+   **Or** install a downloaded file once (no automatic updates):
 
    ```sh
    cd ~/Downloads
@@ -530,8 +554,10 @@ expected and what you got.
 To **back up or move** what it learned, copy `user.tsv`. To **start fresh**,
 delete it.
 
-**Update:** download the new release and install it the same way. Learned words
-and settings are kept. On Linux run `ibus restart` afterwards.
+**Update:** if you installed from the package repository (Linux), updates
+come with your normal system updates (Software Updater, `sudo apt upgrade` or
+`sudo dnf upgrade`). Otherwise download the new release and install it the same
+way. Learned words and settings are kept. On Linux run `ibus restart` afterwards.
 
 The expanded dictionary is a refresh of **v0.1.0**. If you already have
 v0.1.0, download the installer again and verify it against the refreshed
@@ -544,6 +570,9 @@ uninstall the old v0.1.0 installer via **Installed apps** before running the new
 
 * Ubuntu/Debian: `sudo apt remove ibus-burmese-phonetic`
 * Fedora: `sudo dnf remove ibus-burmese-phonetic`
+* To also remove the package repository: Ubuntu/Debian
+  `sudo rm /etc/apt/sources.list.d/burmese-phonetic.sources /etc/apt/keyrings/burmese-phonetic.asc`,
+  Fedora `sudo rm /etc/yum.repos.d/burmese-phonetic.repo`
 * Windows: Settings → Apps → Installed apps → **Burmese Phonetic IME** → Uninstall
 
 Your learned words and settings stay in the folders above until you delete them.

@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# Build signed apt and dnf repositories from released packages, for GitHub Pages.
+#
+#   packaging/repo/build-repos.sh <dir with .deb/.rpm files> <output dir>
+#
+# Needs: apt-ftparchive (apt-utils), createrepo_c, rpmsign (rpm), gpg.
+# The signing key comes from REPO_SIGNING_KEY (ASCII-armored secret key, no
+# passphrase; a GitHub Actions secret). Output layout, under <output dir>:
+#   key.asc                       public key
+#   apt/dists/stable/…            apt: deb [signed-by=…] <url>/apt stable main
+#   apt/pool/main/*.deb
+#   rpm/*.rpm, rpm/repodata/…     dnf (packages and metadata signed)
+#   burmese-phonetic.repo         dnf repo file
+#   burmese-phonetic.sources      apt source (deb822)
+set -euo pipefail
+IN="$(cd "$1" && pwd)"
+OUT="$2"
+URL="${REPO_URL:-https://farout101.github.io/bime-reimagine/repo}"
+: "${REPO_SIGNING_KEY:?REPO_SIGNING_KEY (armored secret key) is not set}"
+
+export GNUPGHOME="$(mktemp -d)"
+trap 'rm -rf "$GNUPGHOME"' EXIT
+chmod 700 "$GNUPGHOME"
+echo "$REPO_SIGNING_KEY" | gpg --batch --quiet --import
+KEYID="$(gpg --batch --with-colons --list-secret-keys | awk -F: '/^fpr/ {print $10; exit}')"
+SIGN=(gpg --batch --yes --pinentry-mode loopback --local-user "$KEYID" --digest-algo SHA256)
+
+rm -rf "$OUT" && mkdir -p "$OUT/apt/pool/main" "$OUT/apt/dists/stable/main/binary-amd64" "$OUT/rpm"
+gpg --batch --armor --export "$KEYID" > "$OUT/key.asc"
+
+# ---- apt
+shopt -s nullglob
+debs=("$IN"/*.deb)
+rpms=("$IN"/*.rpm)
+[ ${#debs[@]} -gt 0 ] || { echo "no .deb files in $IN" >&2; exit 1; }
+[ ${#rpms[@]} -gt 0 ] || { echo "no .rpm files in $IN" >&2; exit 1; }
+cp "${debs[@]}" "$OUT/apt/pool/main/"
+(
+    cd "$OUT/apt"
+    apt-ftparchive packages pool > dists/stable/main/binary-amd64/Packages
+    gzip -9kn dists/stable/main/binary-amd64/Packages
+    apt-ftparchive \
+        -o APT::FTPArchive::Release::Origin="Burmese Phonetic IME" \
+        -o APT::FTPArchive::Release::Label="Burmese Phonetic IME" \
+        -o APT::FTPArchive::Release::Suite=stable \
+        -o APT::FTPArchive::Release::Codename=stable \
+        -o APT::FTPArchive::Release::Architectures=amd64 \
+        -o APT::FTPArchive::Release::Components=main \
+        -o APT::FTPArchive::Release::Description="Burmese (Phonetic) input method" \
+        release dists/stable > dists/stable/Release
+    "${SIGN[@]}" --clearsign -o dists/stable/InRelease dists/stable/Release
+    "${SIGN[@]}" --armor --detach-sign -o dists/stable/Release.gpg dists/stable/Release
+)
+cat > "$OUT/burmese-phonetic.sources" <<SRC
+Types: deb
+URIs: $URL/apt
+Suites: stable
+Components: main
+Signed-By: /etc/apt/keyrings/burmese-phonetic.asc
+SRC
+
+# ---- dnf
+cp "${rpms[@]}" "$OUT/rpm/"
+rpmsign --addsign \
+    --define "_gpg_name $KEYID" --define "_gpg_path $GNUPGHOME" --define "__gpg $(command -v gpg)" \
+    --define "__gpg_sign_cmd %{__gpg} gpg --batch --no-armor --pinentry-mode loopback --digest-algo sha256 -u \"%{_gpg_name}\" -sbo %{__signature_filename} %{__plaintext_filename}" \
+    "$OUT"/rpm/*.rpm >/dev/null
+createrepo_c --quiet "$OUT/rpm"
+"${SIGN[@]}" --armor --detach-sign -o "$OUT/rpm/repodata/repomd.xml.asc" "$OUT/rpm/repodata/repomd.xml"
+cat > "$OUT/burmese-phonetic.repo" <<REPO
+[burmese-phonetic]
+name=Burmese (Phonetic) input method
+baseurl=$URL/rpm
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=$URL/key.asc
+REPO
+
+echo "repositories in $OUT (key $KEYID): ${#debs[@]} deb, ${#rpms[@]} rpm" >&2

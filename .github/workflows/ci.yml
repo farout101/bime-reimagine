@@ -175,6 +175,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -187,3 +188,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: packaging/release.sh
+      # Rebuild the website so its apt/dnf repositories include the new packages.
+      # (Events from GITHUB_TOKEN don't start workflows; workflow_dispatch does.)
+      - name: Update the package repositories
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref master
