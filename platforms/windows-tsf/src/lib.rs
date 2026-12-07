@@ -10,6 +10,7 @@
 //! * `service`    – the text service: activation, key handling, composition
 //! * `candidates` – the candidate popup window
 //! * `keys`       – virtual-key → engine key translation
+//! * `display`    – display attributes (how the unfinished text is underlined)
 //!
 //! On non-Windows targets this crate is empty, so `cargo test --workspace`
 //! still works on Linux.
@@ -17,6 +18,7 @@
 #![allow(non_snake_case)]
 
 mod candidates;
+mod display;
 mod dll;
 mod keys;
 mod purpose;

@@ -403,8 +403,8 @@ is enabled.
 When you type a phrase and only one word is wrong, you don't have to start again:
 
 1. Press **←** or **→** while the phrase is underlined. The phrase splits into
-   words and one word is **highlighted** (on Windows the choice list shows the
-   letters of the focused word).
+   words and one word is **highlighted** (on Windows it gets a thick underline,
+   and the choice list shows the letters of the focused word).
 2. **←** / **→** move between words.
 3. **Space**, **↓**, **↑** or **1**–**9** choose a different word for the
    highlighted part only. The rest stays as it is. (A number picks and moves on to the

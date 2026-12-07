@@ -9,16 +9,18 @@ use windows::core::GUID;
 use windows::core::{implement, Interface, Ref, Result, BOOL};
 use windows::Win32::Foundation::{HWND, LPARAM, RECT, WPARAM};
 use windows::Win32::UI::TextServices::{
-    ITfComposition, ITfCompositionSink, ITfCompositionSink_Impl, ITfContext, ITfContextComposition,
-    ITfEditSession, ITfEditSession_Impl, ITfFnConfigure, ITfFnConfigure_Impl, ITfFunction_Impl,
-    ITfInsertAtSelection, ITfKeyEventSink, ITfKeyEventSink_Impl, ITfKeystrokeMgr, ITfRange,
-    ITfTextInputProcessorEx, ITfTextInputProcessorEx_Impl, ITfTextInputProcessor_Impl,
-    ITfThreadMgr, TF_AE_NONE, TF_ANCHOR_END, TF_ES_READWRITE, TF_ES_SYNC, TF_IAS_QUERYONLY,
-    TF_SELECTION, TF_SELECTIONSTYLE,
+    IEnumTfDisplayAttributeInfo, ITfComposition, ITfCompositionSink, ITfCompositionSink_Impl,
+    ITfContext, ITfContextComposition, ITfDisplayAttributeInfo, ITfDisplayAttributeProvider,
+    ITfDisplayAttributeProvider_Impl, ITfEditSession, ITfEditSession_Impl, ITfFnConfigure,
+    ITfFnConfigure_Impl, ITfFunction_Impl, ITfInsertAtSelection, ITfKeyEventSink,
+    ITfKeyEventSink_Impl, ITfKeystrokeMgr, ITfRange, ITfTextInputProcessorEx,
+    ITfTextInputProcessorEx_Impl, ITfTextInputProcessor_Impl, ITfThreadMgr, TF_AE_NONE,
+    TF_ANCHOR_END, TF_ES_READWRITE, TF_ES_SYNC, TF_IAS_QUERYONLY, TF_SELECTION, TF_SELECTIONSTYLE,
 };
 use windows_core::IUnknownImpl;
 
 use crate::candidates::{CandidateWindow, Style, View};
+use crate::display::{self, Atoms};
 use crate::keys::{translate, Translated};
 use crate::Sta;
 
@@ -33,13 +35,16 @@ struct State {
     toggle: Option<ToggleKey>,
     style: Style,
     window: Option<CandidateWindow>,
+    /// Display attributes (underlines) registered with TSF; `None` if that failed.
+    atoms: Option<Atoms>,
 }
 
 #[implement(
     ITfTextInputProcessorEx,
     ITfKeyEventSink,
     ITfCompositionSink,
-    ITfFnConfigure
+    ITfFnConfigure,
+    ITfDisplayAttributeProvider
 )]
 pub struct TextService {
     state: Sta<Rc<RefCell<State>>>,
@@ -58,6 +63,8 @@ struct Output {
     commit: Option<String>,
     /// `Some` while composing: the inline preedit.
     preedit: Option<String>,
+    /// While editing word by word: the focused word in `preedit`, in UTF-16 units.
+    focus: Option<(usize, usize)>,
     view: Option<View>,
 }
 
@@ -68,6 +75,7 @@ impl TextService_Impl {
             st.thread_mgr = Some(tm.clone());
             st.client_id = tid;
             st.window = CandidateWindow::new(crate::dll::hinstance());
+            st.atoms = Atoms::register();
         }
         let km: ITfKeystrokeMgr = tm.cast()?;
         let sink: ITfKeyEventSink = self.to_interface();
@@ -173,6 +181,10 @@ impl TextService_Impl {
         }
         let s = &st.session;
         let preedit = s.is_composing().then(|| s.preedit().to_string());
+        let focus = s.focus_range().map(|(a, b)| {
+            let utf16 = |n: usize| s.preedit().chars().take(n).map(char::len_utf16).sum();
+            (utf16(a), utf16(b))
+        });
         let view = s.is_composing().then(|| View {
             // While editing word by word: the focused word's input.
             raw: s.focus_input().to_string(),
@@ -182,6 +194,7 @@ impl TextService_Impl {
         Output {
             commit,
             preedit,
+            focus,
             view,
         }
     }
@@ -195,6 +208,7 @@ impl TextService_Impl {
         let Output {
             commit,
             preedit,
+            focus,
             view,
         } = out;
         let anchor: Rc<RefCell<Option<RECT>>> = Rc::new(RefCell::new(None));
@@ -207,6 +221,7 @@ impl TextService_Impl {
                     Some(comp) => {
                         let range = unsafe { comp.GetRange()? };
                         unsafe {
+                            display::clear(&ctx2, ec, &range);
                             range.SetText(ec, 0, &crate::wide(text))?;
                             range.Collapse(ec, TF_ANCHOR_END)?;
                             set_caret(&ctx2, ec, &range)?;
@@ -237,6 +252,9 @@ impl TextService_Impl {
                     let range = unsafe { comp.GetRange()? };
                     unsafe {
                         range.SetText(ec, 0, &crate::wide(text))?;
+                        if let Some(atoms) = st.atoms {
+                            display::mark(&ctx2, ec, &range, atoms, focus);
+                        }
                         let end = range.Clone()?;
                         end.Collapse(ec, TF_ANCHOR_END)?;
                         set_caret(&ctx2, ec, &end)?;
@@ -248,6 +266,7 @@ impl TextService_Impl {
                     if let Some(comp) = st.composition.take() {
                         unsafe {
                             let range = comp.GetRange()?;
+                            display::clear(&ctx2, ec, &range);
                             range.SetText(ec, 0, &[])?;
                             comp.EndComposition(ec)?;
                         }
@@ -389,6 +408,21 @@ impl ITfFnConfigure_Impl for TextService_Impl {
                 .map(drop)
                 .map_err(|_| windows::Win32::Foundation::E_FAIL.into())
         })
+    }
+}
+
+/// TSF asks the text service (created again from its CLSID, registered under
+/// GUID_TFCAT_DISPLAYATTRIBUTEPROVIDER) what its underline styles look like.
+impl ITfDisplayAttributeProvider_Impl for TextService_Impl {
+    fn EnumDisplayAttributeInfo(&self) -> Result<IEnumTfDisplayAttributeInfo> {
+        Ok(display::enumerate())
+    }
+
+    fn GetDisplayAttributeInfo(&self, guid: *const GUID) -> Result<ITfDisplayAttributeInfo> {
+        if guid.is_null() {
+            return Err(windows::Win32::Foundation::E_INVALIDARG.into());
+        }
+        display::info_for(unsafe { &*guid })
     }
 }
 

@@ -23,8 +23,8 @@ use windows::Win32::System::SystemServices::DLL_PROCESS_ATTACH;
 use windows::Win32::UI::Input::KeyboardAndMouse::HKL;
 use windows::Win32::UI::TextServices::{
     CLSID_TF_CategoryMgr, CLSID_TF_InputProcessorProfiles, ITfCategoryMgr,
-    ITfInputProcessorProfileMgr, GUID_TFCAT_TIPCAP_IMMERSIVESUPPORT,
-    GUID_TFCAT_TIPCAP_SYSTRAYSUPPORT, GUID_TFCAT_TIP_KEYBOARD,
+    ITfInputProcessorProfileMgr, GUID_TFCAT_DISPLAYATTRIBUTEPROVIDER,
+    GUID_TFCAT_TIPCAP_IMMERSIVESUPPORT, GUID_TFCAT_TIPCAP_SYSTRAYSUPPORT, GUID_TFCAT_TIP_KEYBOARD,
 };
 
 use crate::service::TextService;
@@ -254,6 +254,7 @@ fn register(dll: &str) -> Result<()> {
             GUID_TFCAT_TIP_KEYBOARD,
             GUID_TFCAT_TIPCAP_IMMERSIVESUPPORT,
             GUID_TFCAT_TIPCAP_SYSTRAYSUPPORT,
+            GUID_TFCAT_DISPLAYATTRIBUTEPROVIDER,
         ] {
             categories.RegisterCategory(&CLSID_TEXT_SERVICE, &cat, &CLSID_TEXT_SERVICE)?;
         }
@@ -270,6 +271,7 @@ fn unregister() -> Result<()> {
                 GUID_TFCAT_TIP_KEYBOARD,
                 GUID_TFCAT_TIPCAP_IMMERSIVESUPPORT,
                 GUID_TFCAT_TIPCAP_SYSTRAYSUPPORT,
+                GUID_TFCAT_DISPLAYATTRIBUTEPROVIDER,
             ] {
                 let _ =
                     categories.UnregisterCategory(&CLSID_TEXT_SERVICE, &cat, &CLSID_TEXT_SERVICE);

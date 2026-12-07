@@ -91,8 +91,10 @@ Do these in **Text Editor** (gedit) first, then repeat steps 1–3 in each app b
 ### Typing
 
 Do steps 1–10 from the [Linux list](#typing)
-in **Notepad** first. Note: on Windows, word-by-word editing (step 6) shows the
-focused word in the suggestion window.
+in **Notepad** first. For step 6 (word-by-word editing), also check that the
+unfinished text has a thin underline and the focused word a **thick** underline,
+in Notepad, Word and a browser. Apps draw these themselves, so note any app
+that shows no underline.
 
 ### Apps (steps 1–3 in each)
 

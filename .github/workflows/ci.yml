@@ -133,6 +133,12 @@ jobs:
           fi
           packaging/windows/build-msi.sh
           rm -f "$RUNNER_TEMP/sign.pfx"
+      - name: COM check of the DLL under Wine
+        run: |
+          apt-get install -y -qq --no-install-recommends wine wine64 >/dev/null
+          x86_64-w64-mingw32-gcc -O1 -o com-test.exe packaging/test/windows-com-test.c -lole32 -loleaut32 -luuid
+          WINEDEBUG=-all WINEPREFIX="$RUNNER_TEMP/wine" XDG_RUNTIME_DIR="$RUNNER_TEMP" \
+            /usr/lib/wine/wine64 com-test.exe target/x86_64-pc-windows-gnu/release/burmese_ime_tsf.dll
       - uses: actions/upload-artifact@v7
         with:
           name: msi
