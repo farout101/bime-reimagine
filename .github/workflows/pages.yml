@@ -17,6 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       repos: ${{ steps.repos.outputs.built }}
+      release: ${{ steps.repos.outputs.release }}
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
@@ -49,6 +50,8 @@ jobs:
             packaging/repo/build-repos.sh /pkgs dist/site/repo
             chown -R '"$(id -u):$(id -g)"' dist/site/repo'
           echo "built=true" >> "$GITHUB_OUTPUT"
+          # The repositories serve the latest release: test it with that release's tests.
+          echo "release=$(gh release list --limit 1 --exclude-drafts --exclude-pre-releases --json tagName --jq '.[0].tagName')" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist/site
@@ -70,7 +73,8 @@ jobs:
       - uses: actions/deploy-pages@v4
         id: deployment
 
-  # Install from the live repositories exactly as the user guide says, then type.
+  # Install from the live repositories exactly as the user guide says, then type
+  # (with the test scripts of the release the repositories serve).
   repo-test:
     needs: [build, deploy]
     if: needs.build.outputs.repos == 'true'
@@ -83,6 +87,8 @@ jobs:
     container: ${{ matrix.image }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.build.outputs.release }}
       - name: Install from the repository and type
         run: |
           packaging/test/smoke.sh "${{ needs.deploy.outputs.page_url }}repo" ${{ matrix.frontend }}
