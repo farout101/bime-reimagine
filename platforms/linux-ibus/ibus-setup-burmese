@@ -17,6 +17,9 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 
+VERSION = "@VERSION@"
+LOGO_PATH = "/usr/share/ibus-burmese/settings-logo.png"
+
 CONFIG_HOME = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
 SETTINGS = os.path.join(CONFIG_HOME, "burmese-ime", "settings.toml")
 # The user's files (core/src/userfiles.rs). The input method owns user.tsv;
@@ -181,6 +184,15 @@ class SettingsWindow(Adw.ApplicationWindow):
         page.add(words)
 
         about = Adw.PreferencesGroup(title="About")
+        identity = Adw.ActionRow(
+            title="Burmese (Phonetic)",
+            subtitle="Development build" if VERSION.startswith("@") else f"Version {VERSION}",
+        )
+        if os.path.isfile(LOGO_PATH):
+            logo = Gtk.Image.new_from_file(LOGO_PATH)
+            logo.set_pixel_size(40)
+            identity.add_prefix(logo)
+        about.add(identity)
         credit = Adw.ActionRow(
             title="Dictionary: myWord by Sayar Ye Kyaw Thu",
             subtitle="Word lists hand-segmented by him and the myWord contributors "

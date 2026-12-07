@@ -668,7 +668,9 @@ cargo build --release -p burmese-ime-ffi        # → target/release/libburmese_
 sudo install -Dm755 target/release/libburmese_ime.so /usr/lib/ibus-burmese/libburmese_ime.so
 sed "s/@VERSION@/dev/" platforms/linux-ibus/ibus-engine-burmese |
   sudo install -Dm755 /dev/stdin /usr/libexec/ibus-engine-burmese
-sudo install -Dm755 platforms/linux-ibus/ibus-setup-burmese /usr/libexec/ibus-setup-burmese
+sed "s/@VERSION@/dev/" platforms/linux-ibus/ibus-setup-burmese |
+  sudo install -Dm755 /dev/stdin /usr/libexec/ibus-setup-burmese
+sudo install -Dm644 web/site/logo.png /usr/share/ibus-burmese/settings-logo.png
 sudo install -Dm644 platforms/linux-ibus/burmese-ime-setup.desktop \
   /usr/share/applications/burmese-ime-setup.desktop
 sudo install -Dm644 platforms/linux-ibus/icon.svg /usr/share/ibus-burmese/icon.svg

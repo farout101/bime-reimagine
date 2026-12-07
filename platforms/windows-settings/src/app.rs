@@ -99,7 +99,7 @@ fn form() -> Vec<Kind> {
             (ID_RESET, "Reset…"),
         ]),
         Kind::Note("My words: names and terms, one per line, never forgotten. Reset forgets what was learned; your own words stay."),
-        Kind::Heading("About"),
+        Kind::Heading(concat!("About · Version ", env!("CARGO_PKG_VERSION"))),
         Kind::Note("Dictionary: myWord by Sayar Ye Kyaw Thu and its contributors (MIT License). Thank you! github.com/ye-kyaw-thu/myWord"),
     ]
 }
