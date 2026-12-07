@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 
 web/build.sh
 mkdir -p dist/site
-install -m644 web/site/theme.css web/site/theme.js web/site/site.css web/site/site.js web/site/logo.png dist/site/
+install -m644 web/site/theme.css web/site/theme.js web/site/site.css web/site/site.js web/site/logo.png web/site/metrics.json dist/site/
 install -m644 web/index.html dist/site/editor.html
 python3 - <<'PY'
 from hashlib import sha256

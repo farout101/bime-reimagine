@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["core", "cli", "wasm", "ffi", "platforms/windows-tsf", "platforms/windows-settings"]
+members = ["core", "cli", "wasm", "ffi", "platforms/windows-tsf", "platforms/windows-settings", "tools/bench"]
 
 [workspace.package]
 version = "0.1.0"

@@ -94,6 +94,52 @@ nav a[aria-current="page"] { color: var(--gold-text); }
 .latency-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .latency-table th, .latency-table td { padding: 8px; border-bottom: 1px solid var(--line); text-align: left; }
 .latency-table td { white-space: nowrap; }
+.latency-table caption { caption-side: bottom; padding-top: 8px; text-align: left; color: var(--muted); font-size: 13px; }
+.latency-table th[scope="row"] { font-weight: 500; color: var(--ink); }
+.table-wrap { overflow-x: auto; margin-block: 14px; }
+.story h3 { margin: 30px 0 8px; color: var(--ink); font-size: 21px; }
+
+/* Speed & accuracy section: charts are static SVG written by tools/metrics/report.py.
+   Series colours are validated for colour-blind separation on both themes
+   (dark surface #101e40, light surface #fffdf7). */
+#performance {
+  --s1: #338ced; --s2: #e76624; --s3: #00a888;
+}
+:root[data-theme="light"] #performance { --s1: #257de0; --s2: #f47230; --s3: #00b894; }
+.metric-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 20px 0 6px; }
+.metric-tiles > div { display: flex; flex-direction: column; gap: 3px; padding: 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+.metric-tiles strong { font: 600 28px/1.1 var(--pixel); color: var(--gold-text); }
+.metric-tiles span { color: var(--ink); font-size: 14px; line-height: 1.3; }
+.metric-tiles small { color: var(--muted); font-size: 12.5px; }
+.chart-figure { margin: 16px 0 6px; padding: 14px 14px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); overflow-x: auto; }
+.chart-figure figcaption { margin-top: 6px; color: var(--muted); font-size: 13px; }
+.chart { display: block; width: 100%; min-width: 560px; height: auto; font-family: Inter, system-ui, sans-serif; }
+.chart .grid { stroke: var(--line); stroke-width: 1; opacity: .55; }
+.chart .axis { stroke: var(--muted); stroke-width: 1; opacity: .7; }
+.chart .tick, .chart .direct-sub, .chart .ref-label { fill: var(--muted); font-size: 12px; }
+.chart .axis-label { fill: var(--muted); font-size: 12.5px; }
+.chart .cat, .chart .direct, .chart .value { fill: var(--ink); font-size: 13px; }
+.chart .direct { font-weight: 600; }
+.chart .ref { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.chart .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .sw-line { stroke-width: 3; stroke-linecap: round; }
+.chart .dot { stroke: var(--paper); stroke-width: 2; }
+.chart .hit { fill: transparent; }
+.chart .hit:hover { fill: var(--ink); fill-opacity: .25; }
+.chart .bar:hover { opacity: .8; }
+.chart .line.s1, .chart .sw-line.s1 { stroke: var(--s1); } .chart .dot.s1, .chart .bar.s1 { fill: var(--s1); }
+.chart .line.s2, .chart .sw-line.s2 { stroke: var(--s2); } .chart .dot.s2, .chart .bar.s2 { fill: var(--s2); }
+.chart .line.s3, .chart .sw-line.s3 { stroke: var(--s3); } .chart .dot.s3, .chart .bar.s3 { fill: var(--s3); }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 8px; color: var(--ink); font-size: 13px; }
+.chart-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.chart-legend .sw { width: 14px; height: 4px; border-radius: 2px; }
+.chart-legend .s1 { background: var(--s1); } .chart-legend .s2 { background: var(--s2); } .chart-legend .s3 { background: var(--s3); }
+.chart-data { margin: 4px 0 10px; color: var(--muted); font-size: 14px; }
+.chart-data summary { cursor: pointer; color: var(--sky); }
+.method-list li { font-size: 15px; }
+@media (forced-colors: active) {
+  .chart .line, .chart .sw-line { stroke: CanvasText; } .chart .bar, .chart .dot { fill: CanvasText; }
+}
 .development-credit { margin: 34px 0 0; padding-top: 15px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
 .story-contents { position: sticky; top: 24px; align-self: start; flex-direction: column; gap: 8px; border-left: 2px solid var(--line); padding-left: 16px; }
 @media (min-width: 1050px) {

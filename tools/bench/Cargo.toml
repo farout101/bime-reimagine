@@ -1,0 +1,14 @@
+[package]
+name = "burmese-ime-bench"
+description = "Measurements for the project website: latency, startup, memory and accuracy"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "bime-bench"
+path = "src/main.rs"
+
+[dependencies]
+burmese-ime-core = { path = "../../core" }
