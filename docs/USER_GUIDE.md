@@ -55,8 +55,9 @@ Details of the Linux packages:
 * libadwaita 1.4 comes with **Ubuntu 24.04+, Debian 13+ and Fedora 39+**. On older
   systems (Ubuntu 22.04, Debian 12) typing works fully, but the settings window
   can't open; edit the settings file by hand instead ([section 8](#8-settings)).
-* GNOME (Ubuntu, Fedora) uses IBus already. On KDE, Xfce and others, see
-  [Other desktops](#other-linux-desktops-kde-xfce-cinnamon) below.
+* GNOME (Ubuntu, Fedora) uses IBus already. On **KDE Plasma**, use the
+  [Fcitx 5 package](#kde-plasma-and-other-fcitx-5-desktops); on Xfce, Cinnamon and others, see
+  [Other desktops](#other-linux-desktops-kde-xfce-cinnamon).
 * Windows 10 and 11 already include a Burmese font ("Myanmar Text").
 
 Download the file for your system from the
@@ -143,8 +144,34 @@ This input method runs inside **IBus**. After installing the package:
 2. Run `ibus-setup` → **Input Method → Add → Burmese → Burmese (Phonetic)**.
 3. Switch with the shortcut shown in `ibus-setup` (default **Super + Space**).
 
-KDE Plasma on Wayland prefers Fcitx 5. If IBus doesn't work there, the IME can't
-be used on that desktop yet (a Fcitx 5 version is planned).
+KDE Plasma (especially on Wayland) works best with Fcitx 5: use the next section instead.
+
+### KDE Plasma and other Fcitx 5 desktops
+
+There is a separate package for **Fcitx 5**, with the same engine, learned words
+and settings as the IBus version.
+
+1. Install `fcitx5-burmese-phonetic`. From the package repository (set it up as in
+   [1.2](#12-ubuntu-debian-linux-mint) / [1.3](#13-fedora), then):
+
+   ```sh
+   sudo apt install fcitx5-burmese-phonetic     # Ubuntu, Debian, KDE neon, Kubuntu
+   sudo dnf install fcitx5-burmese-phonetic     # Fedora KDE
+   ```
+
+   or download `fcitx5-burmese-phonetic_*.deb` / `fcitx5-burmese-phonetic-*.rpm`
+   from the release and install the file the same way.
+2. Make Fcitx 5 your input method framework:
+   * **KDE Plasma on Wayland:** System Settings → Keyboard → **Virtual Keyboard** → **Fcitx 5**, then log out and in.
+   * **Others (Ubuntu/Debian):** `im-config -n fcitx5`, then log out and in.
+3. **System Settings → Input Method** (or run `fcitx5-configtool`) → **Add Input
+   Method** → untick "Only show current language" → search **Burmese** →
+   **Burmese (Phonetic)** → Add.
+4. Switch with **Ctrl + Space** (Fcitx 5's default) or the keyboard icon in the panel.
+
+The settings window comes with the IBus package; with Fcitx 5 only, edit
+`~/.config/burmese-ime/settings.toml` ([section 8](#8-settings)). Changes apply
+when you next switch to Burmese (Phonetic).
 
 ### 1.4 Windows 10 / 11
 

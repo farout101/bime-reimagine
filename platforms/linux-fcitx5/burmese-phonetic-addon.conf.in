@@ -1,0 +1,8 @@
+[Addon]
+Name=Burmese (Phonetic)
+Category=InputMethod
+Version=@BIME_VERSION@
+Library=libburmese-phonetic
+Type=SharedLibrary
+OnDemand=True
+Configurable=False

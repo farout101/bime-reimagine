@@ -84,28 +84,64 @@ jobs:
           path: dist/*.rpm
           retention-days: 30
 
+  # Fcitx 5 add-on (C++): built on the oldest supported release of each family;
+  # newer releases keep the ABI (install-test checks them all).
+  fcitx5-deb:
+    runs-on: ubuntu-latest
+    container: ubuntu:22.04
+    steps:
+      - run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq curl ca-certificates git build-essential \
+            cmake extra-cmake-modules libfcitx5core-dev dpkg-dev >/dev/null
+          curl -sSf https://sh.rustup.rs | sh -s -- -y -q --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - uses: actions/checkout@v7
+      - uses: Swatinem/rust-cache@v2
+      - run: packaging/linux/build-fcitx5.sh deb
+      - uses: actions/upload-artifact@v7
+        with:
+          name: fcitx5-deb
+          path: dist/fcitx5-*.deb
+          retention-days: 30
+
+  fcitx5-rpm:
+    runs-on: ubuntu-latest
+    container: fedora:42
+    steps:
+      - run: dnf -y -q install cargo cmake gcc-c++ extra-cmake-modules fcitx5-devel rpm-build git tar gzip
+      - uses: actions/checkout@v7
+      - uses: Swatinem/rust-cache@v2
+      - run: packaging/linux/build-fcitx5.sh rpm
+      - uses: actions/upload-artifact@v7
+        with:
+          name: fcitx5-rpm
+          path: dist/fcitx5-*.rpm
+          retention-days: 30
+
   # Install the freshly built packages on clean systems and type through IBus
   # (packaging/test/smoke.sh): the releases the user guide promises to support.
   install-test:
-    needs: [deb, rpm]
+    needs: [deb, rpm, fcitx5-deb, fcitx5-rpm]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         image: ["ubuntu:22.04", "ubuntu:24.04", "debian:12", "debian:13", "fedora:42", "fedora:latest"]
+        frontend: [ibus, fcitx5]
     container: ${{ matrix.image }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           path: dist
-          pattern: "{deb,rpm}"
+          pattern: "{deb,rpm,fcitx5-deb,fcitx5-rpm}"
           merge-multiple: true
       - name: Install and type
         run: |
           case "${{ matrix.image }}" in
-            fedora*) pkg="$(ls "$PWD"/dist/*.rpm)" ;;
-            *) pkg="$(ls "$PWD"/dist/*.deb)" ;;
+            fedora*) pkg="$(ls "$PWD"/dist/${{ matrix.frontend }}-*.rpm)" ;;
+            *) pkg="$(ls "$PWD"/dist/${{ matrix.frontend }}-*.deb)" ;;
           esac
           packaging/test/smoke.sh "$pkg"
 
@@ -201,7 +237,7 @@ jobs:
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [lint, test, deb, rpm, install-test, macos, msi]
+    needs: [lint, test, deb, rpm, fcitx5-deb, fcitx5-rpm, install-test, macos, msi]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -211,7 +247,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           path: dist
-          pattern: "{deb,rpm,macos,msi}"
+          pattern: "{deb,rpm,fcitx5-deb,fcitx5-rpm,macos,msi}"
           merge-multiple: true
       - name: Create the GitHub Release
         env:

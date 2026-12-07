@@ -74,10 +74,18 @@ clicks and keyboard navigation, and secure fields. The adapter checks whether
 macOS Secure Event Input is active. Private-field hints are currently handled
 by the Linux and Windows adapters.
 
-## Later
+## Done since the first release
 
-- **Fcitx5 add-on** (KDE and others): C++ `InputMethodEngineV2` over `ffi/`.
-- **apt/dnf repository** so Linux users get updates.
+- **Fcitx 5 add-on** (KDE Plasma and others): C++ `InputMethodEngineV2` in
+  `platforms/linux-fcitx5`, Rust engine linked statically; `.deb` built on
+  Ubuntu 22.04 and `.rpm` on Fedora 42.
+- **Signed apt/dnf repositories** on the project site (`packaging/repo`), once the
+  `REPO_SIGNING_KEY` secret is set.
+- **Install tests in CI** for IBus and Fcitx 5 on Ubuntu 22.04/24.04, Debian 12/13
+  and Fedora 42/latest (`packaging/test`), and a Wine COM check of the Windows DLL.
+- **Windows:** underlines for the unfinished text and the word being edited
+  (TSF display attributes); version information; SignPath signing ready
+  (docs/CODE_SIGNING.md); winget manifests (docs/WINGET.md).
 
 ## Engine roadmap
 

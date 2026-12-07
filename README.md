@@ -67,11 +67,14 @@ wasm/ + web/     WebAssembly build and a single-file web editor
 ffi/             C ABI (libburmese_ime.so + burmese_ime.h) for non-Rust frontends
 platforms/
   linux-ibus/      IBus engine (Python + ffi) and GTK settings window
+  linux-fcitx5/    Fcitx 5 add-on (C++, Rust engine linked statically) for KDE Plasma
   windows-tsf/     Windows TSF text service (Rust, cross-built on Linux)
   windows-settings/ Windows settings app (Rust, Win32)
   macos-imk/       macOS InputMethodKit adapter over the Rust C ABI
-packaging/       Linux, Windows and macOS builds and the release script
-docs/            platform status and roadmap
+packaging/       Linux, Windows and macOS builds, apt/dnf repositories, winget,
+                 install tests (packaging/test) and the release script
+tools/           dictionary importer, benchmark (tools/bench) and website metrics
+docs/            user guide, testing checklist, signing, platform status and roadmap
 ```
 
 **Key idea:** typed romanization and dictionary spellings are both reduced to the

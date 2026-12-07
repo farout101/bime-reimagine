@@ -5,14 +5,14 @@ programmer. Tick each box; for anything that fails, open a
 [bug report](https://github.com/farout101/bime-reimagine/issues/new/choose) (or a
 "Wrong word" report for wrong suggestions) and say which step failed.
 
-**What CI already checks on every change** (so you don't have to): the `.deb`
-installs and types correctly on clean Ubuntu 22.04 / 24.04 and Debian 12 / 13,
-and the `.rpm` on Fedora 42 and the latest Fedora (`packaging/test/smoke.sh`:
+**What CI already checks on every change** (so you don't have to): the IBus and
+Fcitx 5 `.deb` packages install and type correctly on clean Ubuntu 22.04 / 24.04 and
+Debian 12 / 13, and the `.rpm` packages on Fedora 42 and the latest Fedora (`packaging/test/smoke.sh`:
 install, convert `mingalarpar`, commit with Enter, a comma, Space, Esc, password
 fields). It can't check real desktops, real apps, or the settings windows. That
 is what this checklist is for.
 
-* [Linux (Ubuntu, Debian, Fedora)](#linux)
+* [Linux (Ubuntu, Debian, Fedora)](#linux), including [KDE Plasma (Fcitx 5)](#kde-plasma-fcitx-5)
 * [Windows 10 / 11](#windows)
 * [No spare computer? Use a virtual machine](#virtual-machines)
 * [Reporting](#reporting)
@@ -72,6 +72,13 @@ Do these in **Text Editor** (gedit) first, then repeat steps 1–3 in each app b
 
 - [ ] `sudo apt remove ibus-burmese-phonetic` / `sudo dnf remove ibus-burmese-phonetic`, then
       `ibus restart`: Burmese (Phonetic) is gone from Input Sources (remove it from the list if it's still shown).
+
+### KDE Plasma (Fcitx 5)
+
+Install `fcitx5-burmese-phonetic` instead and follow
+[the guide](USER_GUIDE.md#kde-plasma-and-other-fcitx-5-desktops). Then repeat
+**Typing** steps 1–10 in Kate and in Firefox, and note whether the suggestion list
+appears next to the text.
 
 ---
 
