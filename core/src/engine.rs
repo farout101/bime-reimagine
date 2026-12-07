@@ -10,13 +10,19 @@
 //!   to spell out becomes a dictionary word), so choices carry over to new phrases;
 //! * reading memory: the last candidate chosen for an exact input comes first
 //!   the next time that input is typed, like a Japanese IME.
+//!
+//! Conversion is incremental: a word or syllable ending at input position `e`
+//! depends only on the letters up to `e` (plus one letter of look-ahead for a
+//! tone mark), and predictions only ever end at the end of the input. So the
+//! beam at every position before the first changed letter is reused from the
+//! previous call (see [`Lattice`]); typing at the end recomputes only the tail.
 
 use std::collections::{HashMap, HashSet};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, OnceLock};
 
 use crate::bigram::Bigrams;
 use crate::dict::{Dictionary, Tones};
-use crate::phonology::{spellings, SylKey, CHECKED, HIGH};
+use crate::phonology::{spellings, tables, SylKey, CHECKED, HIGH};
 use crate::syllable::{self, is_separator, RSyl};
 
 const WORD_BASE: f32 = 1.0;
@@ -102,6 +108,40 @@ struct Path {
     last: Option<u32>,
 }
 
+/// The search state of the previous conversion, reused by the next one.
+struct Lattice {
+    chars: Vec<char>,
+    prev: Option<u32>,
+    width: usize,
+    prediction: bool,
+    syls: Vec<Vec<RSyl>>,
+    /// `beams[e]` for every `e < chars.len()`: complete, since nothing that
+    /// ends before the end of the input depends on later letters.
+    beams: Vec<Vec<Path>>,
+}
+
+/// Longest stretch of input one syllable reading can depend on: the longest
+/// onset spelling, a medial `w`, the longest rhyme spelling and a tone mark.
+fn max_syllable_span() -> usize {
+    static SPAN: OnceLock<usize> = OnceLock::new();
+    *SPAN.get_or_init(|| {
+        let t = tables();
+        let onset = t
+            .onset_roman
+            .iter()
+            .map(|o| o.roman.len())
+            .max()
+            .unwrap_or(0);
+        let rhyme = t
+            .rhyme_roman
+            .iter()
+            .map(|r| r.roman.len())
+            .max()
+            .unwrap_or(0);
+        onset + 1 + rhyme + 1
+    })
+}
+
 struct Reading {
     text: String,
     seq: u64,
@@ -117,6 +157,8 @@ pub struct Engine {
     learned: HashSet<String>,
     seq: u64,
     pub options: Options,
+    /// Previous conversion's search state (`None` after anything that changes costs).
+    lattice: Mutex<Option<Lattice>>,
 }
 
 impl Default for Engine {
@@ -145,6 +187,7 @@ impl Engine {
             learned: HashSet::new(),
             seq: 0,
             options: Options::default(),
+            lattice: Mutex::new(None),
         }
     }
 
@@ -153,13 +196,20 @@ impl Engine {
     }
 
     pub fn dictionary_mut(&mut self) -> &mut Dictionary {
+        self.invalidate();
         &mut self.dict
+    }
+
+    /// Word costs changed: the cached search state no longer applies.
+    fn invalidate(&mut self) {
+        *self.lattice.get_mut().unwrap_or_else(|e| e.into_inner()) = None;
     }
 
     /// Load learned data: `word<TAB>count` lines, plus `>input<TAB>word` lines
     /// for the reading memory (oldest first). Unknown lines are skipped, so
     /// older versions can still read files written by newer ones.
     pub fn load_user_data(&mut self, src: &str) {
+        self.invalidate();
         for line in src.lines() {
             if let Some(rest) = line.strip_prefix('>') {
                 if let Some((input, text)) = rest.split_once('\t') {
@@ -219,6 +269,7 @@ impl Engine {
     /// time `input` is typed, and its words rank higher everywhere.
     /// Multi-word choices are also remembered as a phrase.
     pub fn learn(&mut self, input: &str, cand: &Candidate) {
+        self.invalidate();
         let segs: Vec<&Segment> = cand
             .segments
             .iter()
@@ -245,6 +296,7 @@ impl Engine {
     /// a word the user taught is removed entirely, a dictionary word drops
     /// back to its normal rank, and no input remembers it as its choice.
     pub fn forget(&mut self, text: &str) {
+        self.invalidate();
         self.user.remove(text);
         if self.learned.remove(text) {
             self.dict.remove(text);
@@ -274,22 +326,54 @@ impl Engine {
             return Vec::new();
         }
         let width = self.options.beam_width.max(limit);
-        let syls: Vec<Vec<RSyl>> = (0..n).map(|i| syllable::parse_at(&chars, i)).collect();
+        let prev_id = prev.and_then(|w| self.dict.lookup(w));
 
-        let mut beams: Vec<Vec<Path>> = vec![Vec::new(); n + 1];
-        beams[0].push(Path {
-            cost: 0.0,
-            text: String::new(),
-            segments: Vec::new(),
-            last: prev.and_then(|w| self.dict.lookup(w)),
+        // Reuse the previous search up to the first changed letter.
+        let mut cache = self.lattice.try_lock().ok();
+        let reused = cache.as_mut().and_then(|c| c.take()).filter(|l| {
+            l.prev == prev_id && l.width == width && l.prediction == self.options.prediction
         });
+        let (mut syls, mut beams, keep) = match reused {
+            Some(l) => {
+                let same = l
+                    .chars
+                    .iter()
+                    .zip(&chars)
+                    .take_while(|(a, b)| a == b)
+                    .count();
+                let keep = same.min(l.chars.len()).min(n);
+                let span = max_syllable_span();
+                let mut syls = l.syls;
+                syls.truncate(keep.saturating_sub(span));
+                let mut beams = l.beams;
+                beams.truncate(keep.max(1));
+                (syls, beams, keep)
+            }
+            None => (Vec::new(), Vec::new(), 0),
+        };
+        for i in syls.len()..n {
+            syls.push(syllable::parse_at(&chars, i));
+        }
+        if beams.is_empty() {
+            beams.push(vec![Path {
+                cost: 0.0,
+                text: String::new(),
+                segments: Vec::new(),
+                last: prev_id,
+            }]);
+        }
+        beams.resize_with(n + 1, Vec::new);
+
         for pos in 0..n {
             if beams[pos].is_empty() {
                 continue;
             }
-            let edges = self.edges_from(&chars, &syls, pos);
-            let current = std::mem::take(&mut beams[pos]);
-            for path in &current {
+            let edges = self.edges_from(&chars, &syls, pos, keep);
+            if edges.is_empty() {
+                continue;
+            }
+            let (head, tail) = beams.split_at_mut(pos + 1);
+            for path in &head[pos] {
                 for e in &edges {
                     let mut next = path.clone();
                     next.cost += e.cost;
@@ -309,10 +393,24 @@ impl Engine {
                             source: e.source,
                         });
                     }
-                    push_beam(&mut beams[e.end], next, width);
+                    push_beam(&mut tail[e.end - pos - 1], next, width);
                 }
             }
         }
+
+        let finals = std::mem::take(&mut beams[n]);
+        if let Some(slot) = cache.as_mut() {
+            beams.truncate(n);
+            **slot = Some(Lattice {
+                chars: chars.clone(),
+                prev: prev_id,
+                width,
+                prediction: self.options.prediction,
+                syls,
+                beams,
+            });
+        }
+        drop(cache);
 
         // Letters passed through unconverted ("hလူ့") are only a last resort: drop
         // such readings whenever the whole input also converts to Burmese.
@@ -321,7 +419,7 @@ impl Engine {
                 .iter()
                 .any(|s| s.source == Source::Raw && s.text.chars().any(char::is_alphabetic))
         };
-        let mut paths = std::mem::take(&mut beams[n]);
+        let mut paths = finals;
         if paths.iter().any(|p| !latin(p)) {
             paths.retain(|p| !latin(p));
         }
@@ -373,9 +471,20 @@ impl Engine {
         }
     }
 
-    fn edges_from(&self, chars: &[char], syls: &[Vec<RSyl>], pos: usize) -> Vec<Edge> {
+    /// Edges leaving `pos` that end at `min_end` or later (earlier ones are
+    /// already in the reused beams).
+    fn edges_from(
+        &self,
+        chars: &[char],
+        syls: &[Vec<RSyl>],
+        pos: usize,
+        min_end: usize,
+    ) -> Vec<Edge> {
         let c = chars[pos];
         if is_separator(c) {
+            if pos + 1 < min_end {
+                return Vec::new();
+            }
             return vec![Edge {
                 end: pos + 1,
                 text: String::new(),
@@ -385,9 +494,9 @@ impl Engine {
         }
         let mut out = Vec::new();
         let mut walk = Walk::default();
-        self.dictionary_edges(chars, syls, pos, pos, &mut walk, 0.0, &mut out);
+        self.dictionary_edges(chars, syls, pos, pos, min_end, &mut walk, 0.0, &mut out);
 
-        for s in &syls[pos] {
+        for s in syls[pos].iter().filter(|s| s.end >= min_end) {
             let tone_choices: Vec<u8> = match s.tone {
                 Some(t) => vec![t],
                 None => s.tone_pref.to_vec(),
@@ -411,12 +520,14 @@ impl Engine {
             }
         }
 
-        out.push(Edge {
-            end: pos + 1,
-            text: c.to_string(),
-            cost: RAW_COST,
-            source: Source::Raw,
-        });
+        if pos + 1 >= min_end {
+            out.push(Edge {
+                end: pos + 1,
+                text: c.to_string(),
+                cost: RAW_COST,
+                source: Source::Raw,
+            });
+        }
         out
     }
 
@@ -429,6 +540,7 @@ impl Engine {
         syls: &[Vec<RSyl>],
         start: usize,
         pos: usize,
+        min_end: usize,
         walk: &mut Walk,
         penalty: f32,
         out: &mut Vec<Edge>,
@@ -439,13 +551,13 @@ impl Engine {
         }
         if pos != start && is_separator(chars[pos]) {
             // Let a word span typed spaces: "kyay zu" → ကျေးဇူး.
-            return self.dictionary_edges(chars, syls, start, pos + 1, walk, penalty, out);
+            return self.dictionary_edges(chars, syls, start, pos + 1, min_end, walk, penalty, out);
         }
         for s in &syls[pos] {
             walk.push(s);
             if self.dict.has_prefix(&walk.key) {
                 let p = penalty + s.penalty;
-                if let Some(entries) = self.dict.get(&walk.key) {
+                if let Some(entries) = self.dict.get(&walk.key).filter(|_| s.end >= min_end) {
                     for e in entries {
                         if let Some(tc) = walk.tone_cost(e.tones) {
                             out.push(Edge {
@@ -460,7 +572,7 @@ impl Engine {
                 if self.options.prediction && s.end == n {
                     self.completions(walk, None, p, n, out);
                 }
-                self.dictionary_edges(chars, syls, start, s.end, walk, p, out);
+                self.dictionary_edges(chars, syls, start, s.end, min_end, walk, p, out);
             }
             walk.pop();
         }
@@ -695,6 +807,67 @@ mod tests {
             checked += 1;
         }
         assert!(checked >= 20, "only {checked} examples found");
+    }
+
+    /// Incremental conversion gives exactly what a fresh search gives.
+    #[test]
+    fn incremental_matches_fresh() {
+        let mut inc = Engine::new();
+        let fresh = |e: &Engine, prev: Option<&str>, input: &str| {
+            *e.lattice.lock().unwrap() = None;
+            e.convert_after(prev, input, 9)
+        };
+        let same = |a: &[Candidate], b: &[Candidate], what: &str| {
+            let ta: Vec<_> = a.iter().map(|c| (&c.text, c.cost.to_bits())).collect();
+            let tb: Vec<_> = b.iter().map(|c| (&c.text, c.cost.to_bits())).collect();
+            assert_eq!(ta, tb, "{what}");
+        };
+        let reference = Engine::new();
+        for phrase in [
+            "mingalarpar",
+            "kyayzutinpartal",
+            "naykaunglar.",
+            "thwar malnaw",
+            "hlu.ka:",
+            "xq",
+        ] {
+            let chars: Vec<char> = phrase.chars().collect();
+            // Type it, delete it again, retype with an edit in the middle.
+            let mut steps: Vec<String> = (1..=chars.len())
+                .map(|k| chars[..k].iter().collect())
+                .collect();
+            steps.extend(
+                (1..chars.len())
+                    .rev()
+                    .map(|k| chars[..k].iter().collect::<String>()),
+            );
+            let mut edited = chars.clone();
+            edited.insert(chars.len() / 2, 'a');
+            steps.push(edited.iter().collect());
+            steps.push(phrase.to_string());
+            for prev in [None, Some("မြန်မာ")] {
+                for step in &steps {
+                    let a = inc.convert_after(prev, step, 9);
+                    same(
+                        &a,
+                        &fresh(&reference, prev, step),
+                        &format!("{prev:?} {step}"),
+                    );
+                }
+            }
+        }
+        // Learning in between invalidates what was cached.
+        inc.convert("thar", 9);
+        let third = inc.convert("thar", 9)[2].clone();
+        inc.learn("thar", &third);
+        assert_eq!(top(&inc, "thar"), third.text);
+        let mut fresh_learned = Engine::new();
+        fresh_learned.learn("thar", &third);
+        same(
+            &inc.convert("tharr", 9),
+            &fresh(&fresh_learned, None, "tharr"),
+            "after learning",
+        );
     }
 
     #[test]
