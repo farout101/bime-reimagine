@@ -14,11 +14,13 @@ from pathlib import Path
 source = Path('web/site')
 output = Path('dist/site')
 footer = (source / 'footer.html').read_text(encoding='utf-8').rstrip().replace('__FOOTER_LOGO__', 'logo.png')
-versions = {js: sha256((source / js).read_bytes()).hexdigest()[:12] for js in ('site.js', 'downloads.js')}
+scripts = ('site.js', 'downloads.js')
+versions = {asset: sha256((source / asset).read_bytes()).hexdigest()[:12] for asset in (*scripts, 'site.css')}
 for name in ('index.html', 'about.html', 'install.html', 'learning.html'):
     page = (source / name).read_text(encoding='utf-8')
     page = page.replace('<!-- Shared site footer -->', footer)
-    for js, v in versions.items():
-        page = page.replace(f'src="{js}"', f'src="{js}?v={v}"')
+    for asset, version in versions.items():
+        attribute = 'src' if asset in scripts else 'href'
+        page = page.replace(f'{attribute}="{asset}"', f'{attribute}="{asset}?v={version}"')
     (output / name).write_text(page, encoding='utf-8')
 PY
