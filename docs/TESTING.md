@@ -1,0 +1,154 @@
+# Testing Burmese (Phonetic) on a real computer
+
+Thank you for testing! This takes about **10–15 minutes**. You don't need to be a
+programmer. Tick each box; for anything that fails, open a
+[bug report](https://github.com/farout101/bime-reimagine/issues/new/choose) (or a
+"Wrong word" report for wrong suggestions) and say which step failed.
+
+**What CI already checks on every change** (so you don't have to): the `.deb`
+installs and types correctly on clean Ubuntu 22.04 / 24.04 and Debian 12 / 13,
+and the `.rpm` on Fedora 42 and the latest Fedora (`packaging/test/smoke.sh`:
+install, convert `mingalarpar`, commit with Enter, a comma, Space, Esc, password
+fields). It can't check real desktops, real apps, or the settings windows. That
+is what this checklist is for.
+
+* [Linux (Ubuntu, Debian, Fedora)](#linux)
+* [Windows 10 / 11](#windows)
+* [No spare computer? Use a virtual machine](#virtual-machines)
+* [Reporting](#reporting)
+
+Write down your system first: distribution and version (or Windows 10/11 and
+its version from **Settings → System → About**), the IME version you installed,
+and desktop (GNOME, KDE…) on Linux.
+
+---
+
+## Linux
+
+### Install
+
+- [ ] Download the `.deb` (Ubuntu/Debian) or `.rpm` (Fedora) from the
+      [latest release](https://github.com/farout101/bime-reimagine/releases/latest).
+- [ ] Install it: `sudo apt install ./ibus-burmese-phonetic_*.deb` or
+      `sudo dnf install ./ibus-burmese-phonetic-*.rpm`. No errors.
+- [ ] `ibus restart` (or log out and in).
+- [ ] **Settings → Keyboard → Input Sources → +** shows **Burmese → Burmese (Phonetic)**. Add it.
+- [ ] **Super + Space** switches to it; the top bar shows **မ**.
+
+### Typing
+
+Do these in **Text Editor** (gedit) first, then repeat steps 1–3 in each app below.
+
+
+1. - [ ] Type `mingalarpar`: underlined **မင်္ဂလာပါ** appears with a list of choices.
+2. - [ ] **Enter** puts မင်္ဂလာပါ in the text; the list disappears.
+3. - [ ] Type `naykaunglar,` → နေကောင်းလား၊
+4. - [ ] Type `sar`, press **Space** a few times: the highlight moves down the list. **Enter** takes the highlighted one.
+5. - [ ] Type `kyaungthar`, press **2**: the second choice goes in.
+6. - [ ] Type `thwarmalnaw`, press **→ →** (one word highlighted), **↓**, then **Enter**: only that word changed.
+7. - [ ] Type `mingalar`, **Backspace** twice, **Esc**: the word disappears, nothing is typed.
+8. - [ ] Tap **Shift** alone: icon changes to **A**, typing gives English. Tap Shift again: back to **မ**.
+9. - [ ] **Ctrl+S**, **Ctrl+C**, **Ctrl+V** still work normally while Burmese is on.
+10. - [ ] Type a word you rarely use, choose the 3rd suggestion, press Enter. Type the same letters again: that word is now **first**.
+
+### Apps (steps 1–3 in each)
+
+- [ ] Firefox (a text box on any website)
+- [ ] Chrome or Chromium
+- [ ] LibreOffice Writer
+- [ ] Terminal
+- [ ] A chat app you use (Telegram, Signal, Discord…)
+- [ ] A **password** field (e.g. a login page): typing gives plain letters, no Burmese list.
+
+### Settings window
+
+- [ ] Open **Burmese (Phonetic) Settings** from the app list (or Input Sources → ⋮ → Preferences).
+      (Needs Ubuntu 24.04+, Debian 13+ or Fedora; on older systems skip this section.)
+- [ ] Change **Space key** to "Commit the word". In gedit, `sar` + Space now puts စား in directly. Change it back.
+- [ ] Switch **Burmese digits** on: typing `123` gives ၁၂၃.
+- [ ] Change **Candidates per page** to 5: the list shows 5 items.
+
+### Remove
+
+- [ ] `sudo apt remove ibus-burmese-phonetic` / `sudo dnf remove ibus-burmese-phonetic`, then
+      `ibus restart`: Burmese (Phonetic) is gone from Input Sources (remove it from the list if it's still shown).
+
+---
+
+## Windows
+
+### Install
+
+- [ ] Download `BurmesePhoneticIME-<version>-x64.msi` from the
+      [latest release](https://github.com/farout101/bime-reimagine/releases/latest).
+- [ ] Run it. If **"Windows protected your PC"** appears: **More info → Run anyway**
+      (expected until the installer is signed). Accept the admin prompt. No errors.
+- [ ] **Settings → Time & language → Language & region → Add a language → Burmese (Myanmar)**.
+- [ ] **Burmese → ⋯ → Language options → Keyboards → Add a keyboard → Burmese (Phonetic)** is in the list. Add it.
+- [ ] **Win + Space** switches to it (the taskbar shows the Burmese keyboard).
+- [ ] Note whether you had to sign out and in before it appeared.
+
+### Typing
+
+Do steps 1–10 from the [Linux list](#typing)
+in **Notepad** first. Note: on Windows, word-by-word editing (step 6) shows the
+focused word in the suggestion window.
+
+### Apps (steps 1–3 in each)
+
+- [ ] Notepad
+- [ ] WordPad or Word
+- [ ] Edge (a text box on any website)
+- [ ] Chrome
+- [ ] Windows search box (Start menu)
+- [ ] A chat app (Telegram, Teams, Discord…)
+- [ ] An app running **as administrator** (e.g. Notepad → right-click → Run as administrator)
+- [ ] A **password** field (e.g. a website login): plain letters, no Burmese list.
+
+### Settings app
+
+- [ ] Start menu → **Burmese (Phonetic) Settings** opens.
+- [ ] Change **Space key**, **Burmese digits**, **Candidates per page** and **Text size**: each change applies to the next word you type (no restart).
+- [ ] **Colours → Dark**: the suggestion window turns dark.
+
+### Remove
+
+- [ ] **Settings → Apps → Installed apps → Burmese Phonetic IME → Uninstall**. Afterwards
+      Burmese (Phonetic) is no longer offered as a keyboard.
+
+---
+
+## Virtual machines
+
+No spare computer? Both can be tested on your normal computer in a virtual
+machine (VM). Give it 4 GB RAM and 40 GB disk.
+
+**Fedora on Ubuntu:**
+
+1. `sudo apt install gnome-boxes`
+2. Open **Boxes → + → Download an operating system → Fedora Workstation**. Boxes
+   downloads and installs it.
+3. Inside the VM, open Firefox, download the `.rpm` and follow the Linux list.
+
+**Windows on Ubuntu:**
+
+1. Download the free **Windows 11 Enterprise evaluation** ISO (90 days) from
+   Microsoft's Evaluation Center: https://www.microsoft.com/evalcenter
+2. `sudo apt install gnome-boxes` → **+ → Install from file** → choose the ISO.
+   (Windows 11 needs TPM and Secure Boot; Boxes enables both by default. If the
+   installer complains, use VirtualBox 7, which offers the same options.)
+3. Install Windows, open Edge, download the `.msi` and follow the Windows list.
+
+A VM can't test everything (e.g. some games or apps with anti-cheat), but it
+covers everything on this list.
+
+---
+
+## Reporting
+
+Open an issue: https://github.com/farout101/bime-reimagine/issues/new/choose
+
+* **Something doesn't work** → which checklist step, system, app, what happened.
+* **Wrong word** → what you typed, what you expected, what you got.
+* **Everything passed?** Please say so too (an issue titled
+  "Tested on <system>: all passed" is perfect). It tells us which systems are known good.

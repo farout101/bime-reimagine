@@ -101,6 +101,14 @@ it with `python3 -m http.server --directory dist/site`. The
 [Pages workflow](.github/workflows/pages.yml) deploys from `master` when the
 repository's GitHub Pages publishing source is set to **GitHub Actions**.
 
+## Help test it
+
+Ubuntu is tested daily; CI installs every build on clean Ubuntu, Debian and Fedora
+and types through IBus. Real desktops, apps and **Windows** still need people:
+the [testing checklist](docs/TESTING.md) takes 10–15 minutes and explains how to
+use a virtual machine if you don't have a spare computer. Report problems or
+wrong words with the [issue forms](https://github.com/farout101/bime-reimagine/issues/new/choose).
+
 ## Acknowledgements
 
 This input method stands on the work of **Sayar Ye Kyaw Thu** (NLP researcher, and
