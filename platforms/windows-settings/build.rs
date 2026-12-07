@@ -1,5 +1,5 @@
-//! Embed the icon and the application manifest (themed controls, DPI
-//! awareness) when cross-building for Windows with MinGW.
+//! Embed the icon, the application manifest (themed controls, DPI awareness)
+//! and version information when cross-building for Windows with MinGW.
 use std::path::PathBuf;
 use std::process::Command;
 
@@ -25,9 +25,10 @@ fn main() {
     std::fs::write(
         &rc,
         format!(
-            "1 ICON \"{}\"\n1 24 \"{}\"\n",
+            "1 ICON \"{}\"\n1 24 \"{}\"\n{}",
             icon.display(),
-            manifest.display()
+            manifest.display(),
+            version_info()
         ),
     )
     .unwrap();
@@ -40,4 +41,39 @@ fn main() {
         .expect("windres (mingw-w64) is needed to build the Windows settings app");
     assert!(status.success(), "windres failed");
     println!("cargo:rustc-link-arg-bins={}", obj.display());
+}
+
+/// VERSIONINFO resource (Properties → Details; code signing checks it).
+fn version_info() -> String {
+    let v = env!("CARGO_PKG_VERSION");
+    let n: Vec<&str> = v.split(['.', '-']).take(3).collect();
+    let comma = format!("{},{},{},0", n[0], n[1], n[2]);
+    format!(
+        r#"1 VERSIONINFO
+FILEVERSION {comma}
+PRODUCTVERSION {comma}
+FILEOS 0x40004
+FILETYPE 1
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName", "Burmese Phonetic IME contributors"
+      VALUE "FileDescription", "Burmese (Phonetic) Settings"
+      VALUE "FileVersion", "{v}"
+      VALUE "InternalName", "bime-settings.exe"
+      VALUE "LegalCopyright", "Apache License 2.0"
+      VALUE "OriginalFilename", "bime-settings.exe"
+      VALUE "ProductName", "Burmese Phonetic IME"
+      VALUE "ProductVersion", "{v}"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END
+"#
+    )
 }

@@ -122,6 +122,9 @@ jobs:
           apt-get install -y -qq --no-install-recommends mingw-w64 msitools wixl osslsigncode >/dev/null
           rustup target add x86_64-pc-windows-gnu i686-pc-windows-gnu
       - uses: Swatinem/rust-cache@v2
+      - name: Version
+        id: version
+        run: echo "version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)" >> "$GITHUB_OUTPUT"
       - name: Build (and sign, if a certificate is configured)
         env:
           PFX_BASE64: ${{ secrets.WINDOWS_SIGN_PFX_BASE64 }}
@@ -141,6 +144,33 @@ jobs:
           export WINEPREFIX="$(mktemp -d)/wine" XDG_RUNTIME_DIR="$(mktemp -d)"
           WINEDEBUG=-all \
             /usr/lib/wine/wine64 com-test.exe target/x86_64-pc-windows-gnu/release/burmese_ime_tsf.dll
+      # Free code signing by SignPath (docs/CODE_SIGNING.md), for releases only, once
+      # the repository variables SIGNPATH_ORGANIZATION_ID / SIGNPATH_PROJECT_SLUG /
+      # SIGNPATH_POLICY_SLUG and the secret SIGNPATH_API_TOKEN are set. Each
+      # signing request is approved by hand on signpath.io.
+      - name: Upload the unsigned installer for signing
+        id: unsigned
+        if: startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/BurmesePhoneticIME-${{ steps.version.outputs.version }}-x64.msi
+          archive: false
+          retention-days: 7
+      - name: Sign the installer with SignPath
+        if: steps.unsigned.outcome == 'success'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: dist
+          skip-decompress: true
+          parameters: |
+            version: "${{ steps.version.outputs.version }}"
       - uses: actions/upload-artifact@v7
         with:
           name: msi
