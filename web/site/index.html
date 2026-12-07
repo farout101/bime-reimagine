@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="site.css">
   <script src="site.js" defer></script>
+  <script src="downloads.js" defer></script>
 </head>
 <body id="top">
   <header class="site-header">
@@ -24,10 +25,10 @@
       </a>
       <nav aria-label="Main navigation">
         <a href="#try">Try it</a>
-        <a href="#downloads">Downloads</a>
+        <a href="install.html">Install</a>
+        <a href="learning.html">How it learns</a>
         <a href="#faq">FAQ</a>
         <a href="about.html">About</a>
-        <a href="#contribute">Contribute</a>
       </nav>
     </div>
   </header>
@@ -77,86 +78,64 @@
     <section id="downloads" class="section wrap" aria-labelledby="downloads-title">
       <div class="section-head">
         <div>
-          <h2 id="downloads-title">Download the keyboard</h2>
-          <p>Choose a package for your operating system.</p>
+          <h2 id="downloads-title">Get the keyboard</h2>
+          <p>The recommended way for each system keeps the keyboard up to date for you. Prefer a file? Each card also links the installer to download.</p>
         </div>
-        <a id="release-link" href="https://github.com/farout101/bime-reimagine/releases/latest">Latest release</a>
+        <a data-release-tag="Latest release · {tag}" href="https://github.com/farout101/bime-reimagine/releases/latest">Latest release</a>
       </div>
       <div class="download-grid">
         <article class="platform">
-          <span class="format">.deb</span>
+          <span class="format">apt</span>
           <h3>Ubuntu &amp; Debian</h3>
-          <p>x86-64 · IBus</p>
-          <a class="button button-blue" id="deb" href="https://github.com/farout101/bime-reimagine/releases/latest">View release</a>
-          <a class="setup-link" href="#install-deb">Install steps</a>
+          <p>Linux Mint too · GNOME · IBus</p>
+          <a class="button button-gold" href="install.html#ubuntu">Install</a>
+          <a class="setup-link" data-download="deb" href="https://github.com/farout101/bime-reimagine/releases/latest">or download the .deb</a>
         </article>
         <article class="platform">
-          <span class="format">.rpm</span>
+          <span class="format">dnf</span>
           <h3>Fedora</h3>
-          <p>x86-64 · IBus</p>
-          <a class="button button-blue" id="rpm" href="https://github.com/farout101/bime-reimagine/releases/latest">View release</a>
-          <a class="setup-link" href="#install-rpm">Install steps</a>
+          <p>GNOME · IBus</p>
+          <a class="button button-gold" href="install.html#fedora">Install</a>
+          <a class="setup-link" data-download="rpm" href="https://github.com/farout101/bime-reimagine/releases/latest">or download the .rpm</a>
         </article>
         <article class="platform">
-          <span class="format">.msi</span>
+          <span class="format">Fcitx 5</span>
+          <h3>KDE Plasma</h3>
+          <p>Kubuntu, KDE neon, Fedora KDE</p>
+          <a class="button button-gold" href="install.html#kde">Install</a>
+          <span class="setup-link">or download the <a data-download="fcitx5-deb" href="https://github.com/farout101/bime-reimagine/releases/latest">.deb</a> / <a data-download="fcitx5-rpm" href="https://github.com/farout101/bime-reimagine/releases/latest">.rpm</a></span>
+        </article>
+        <article class="platform">
+          <span class="format">winget</span>
           <h3>Windows</h3>
           <p>Windows 10 or 11 · x64</p>
-          <a class="button button-blue" id="msi" href="https://github.com/farout101/bime-reimagine/releases/latest">View release</a>
-          <a class="setup-link" href="#install-msi">Install steps</a>
+          <a class="button button-gold" href="install.html#windows">Install</a>
+          <a class="setup-link" data-download="msi" href="https://github.com/farout101/bime-reimagine/releases/latest">or download the .msi</a>
         </article>
         <article class="platform">
           <span class="format">.pkg</span>
           <h3>macOS</h3>
-          <p>macOS 11+ · Apple silicon &amp; Intel · Experimental</p>
-          <span class="button coming-soon" id="mac-status" hidden>Coming soon</span>
-          <a class="button button-blue" id="pkg" href="https://github.com/farout101/bime-reimagine/releases/latest">View release</a>
-          <a class="setup-link" href="#install-pkg">Install steps</a>
+          <p>macOS 11+ · Experimental</p>
+          <a class="button button-blue" data-download="pkg" href="https://github.com/farout101/bime-reimagine/releases/latest">Download .pkg</a>
+          <a class="setup-link" href="install.html#macos">Install steps</a>
         </article>
       </div>
       <div class="download-notes">
-        <a href="https://github.com/farout101/bime-reimagine/blob/master/docs/USER_GUIDE.md">Installation guide</a>
-        <a id="checksums" href="https://github.com/farout101/bime-reimagine/releases/latest">Release checksums</a>
+        <a href="install.html">Full installation guide</a>
+        <a data-download="sums" href="https://github.com/farout101/bime-reimagine/releases/latest">Release checksums</a>
       </div>
     </section>
 
-    <section id="install" class="section wrap" aria-labelledby="install-title">
+    <section id="learns" class="section wrap" aria-labelledby="learns-title">
       <div class="section-head">
-        <h2 id="install-title">Install &amp; enable</h2>
-        <a href="https://github.com/farout101/bime-reimagine/blob/master/docs/USER_GUIDE.md">Full installation guide</a>
+        <h2 id="learns-title">It learns how you write</h2>
+        <a href="learning.html">How it learns</a>
       </div>
       <div class="information-grid">
-        <details class="information" id="install-deb">
-          <summary>Ubuntu &amp; Debian</summary>
-          <ol>
-            <li>Open a terminal in the download folder and run <code>sudo apt install ./ibus-burmese-phonetic_*_amd64.deb</code>.</li>
-            <li>Run <code>ibus restart</code>, or log out and back in.</li>
-            <li>In GNOME, open <strong>Settings → Keyboard → Input Sources</strong> and add <strong>Burmese (Phonetic)</strong> under Burmese. Switch with <kbd>Super</kbd> + <kbd>Space</kbd>.</li>
-          </ol>
-        </details>
-        <details class="information" id="install-rpm">
-          <summary>Fedora</summary>
-          <ol>
-            <li>Open a terminal in the download folder and run <code>sudo dnf install ./ibus-burmese-phonetic-*.x86_64.rpm</code>.</li>
-            <li>Run <code>ibus restart</code>, or log out and back in.</li>
-            <li>In GNOME, open <strong>Settings → Keyboard → Input Sources</strong> and add <strong>Burmese (Phonetic)</strong> under Burmese. Switch with <kbd>Super</kbd> + <kbd>Space</kbd>.</li>
-          </ol>
-        </details>
-        <details class="information" id="install-msi">
-          <summary>Windows</summary>
-          <ol>
-            <li>Open the <code>.msi</code> and follow the installer.</li>
-            <li>In <strong>Settings → Time &amp; language → Language &amp; region</strong>, add <strong>Burmese (Myanmar)</strong>.</li>
-            <li>Open its <strong>Language options → Keyboards</strong> and add <strong>Burmese (Phonetic)</strong>. Switch with <kbd>Win</kbd> + <kbd>Space</kbd>.</li>
-          </ol>
-        </details>
-        <details class="information" id="install-pkg">
-          <summary>macOS (experimental)</summary>
-          <ol>
-            <li>When the <code>.pkg</code> is available, open it and follow Installer.</li>
-            <li>Log out and back in. In <strong>System Settings → Keyboard → Text Input → Edit</strong>, add <strong>Burmese (Phonetic)</strong>. Older macOS versions call this <strong>System Preferences → Keyboard → Input Sources</strong>.</li>
-            <li>Choose <strong>Burmese (Phonetic)</strong> from the input menu.</li>
-          </ol>
-        </details>
+        <div class="information"><h3>Your choices, in context</h3><p>Pick a word once and it comes first next time, especially after the words you usually put before it.</p></div>
+        <div class="information"><h3>Your own words</h3><p>Add names and terms to your word list. They’re offered like common words and never fade.</p></div>
+        <div class="information"><h3>Old habits fade</h3><p>What you stop using slowly loses weight; what you used this week comes up first.</p></div>
+        <div class="information"><h3>Yours to keep</h3><p>Export and import between computers, or reset at any time. It all stays on your computer.</p></div>
       </div>
     </section>
 
@@ -167,8 +146,8 @@
       </div>
       <dl class="compatibility-list">
         <div><dt>Ubuntu</dt><dd>Most tested beta so far. Ubuntu is the author’s daily system, and the keyboard uses IBus.</dd></div>
-        <div><dt>Debian &amp; Fedora</dt><dd>Linux beta builds are available. More testing across desktop environments would help.</dd></div>
-        <div><dt>Windows</dt><dd>The x64 installer is available for testing. If several apps use the keyboard, their saves can overwrite recently learned choices.</dd></div>
+        <div><dt>Debian, Fedora &amp; KDE</dt><dd>Every build is installed and typed with automatically on Ubuntu 22.04/24.04, Debian 12/13 and Fedora 42/latest, with IBus and with Fcitx 5. Real desktops and apps still need more hands-on testing.</dd></div>
+        <div><dt>Windows</dt><dd>The x64 installer is available for testing. It hasn’t been tried widely on real machines yet: reports are very welcome.</dd></div>
         <div><dt>macOS</dt><dd>The Apple silicon and Intel builds are experimental. Installation and typing still need hands-on testing on a Mac.</dd></div>
       </dl>
     </section>
@@ -186,11 +165,15 @@
         </details>
         <details class="information">
           <summary>Where does the keyboard save what it learns?</summary>
-          <p>Native builds keep learned choices in a local <code>user.tsv</code> file. The web editor keeps its draft and learned choices in this browser’s site storage. Its optional Google button opens a search for the current text. See the <a href="https://github.com/farout101/bime-reimagine/blob/master/docs/USER_GUIDE.md#10-files-updates-and-uninstalling">file locations</a> for your platform.</p>
+          <p>On your own computer: in <code>user.tsv</code> (learned) and <code>custom.tsv</code> (your own words) in a folder in your home directory. The web editor keeps its draft and learned choices in this browser’s storage. Its optional Google button opens a search for the current text. See <a href="learning.html#files">where it’s stored</a>.</p>
+        </details>
+        <details class="information">
+          <summary>Can I add my own words, or move them to another computer?</summary>
+          <p>Yes. Add names and terms to your own word list, and use Export / Import in the settings window to move everything to another computer. See <a href="learning.html">how it learns</a>.</p>
         </details>
         <details class="information">
           <summary>Why didn’t the keyboard appear after installation?</summary>
-          <p>Restart IBus on Linux or sign out and back in. Then add <strong>Burmese (Phonetic)</strong> from your keyboard settings using the <a href="#install">install and enable steps</a>.</p>
+          <p>Restart IBus on Linux or sign out and back in. Then add <strong>Burmese (Phonetic)</strong> from your keyboard settings, as in the <a href="install.html">installation guide</a>.</p>
         </details>
       </div>
     </section>

@@ -150,8 +150,8 @@ def latency_chart(m):
     tick = ymax / 4
     g = [f'<svg class="chart" viewBox="0 0 {W} {H}" role="img" aria-labelledby="lat-title lat-desc">',
          '<title id="lat-title">Time to process one key, by how many letters have been typed</title>',
-         '<desc id="lat-desc">Processing time grows roughly linearly with the length of the unfinished '
-         f'input, reaching {ms(rows[-1]["p50_ms"])} (median) at {MAX_LEN} letters.</desc>']
+         '<desc id="lat-desc">Processing time stays low as the unfinished input grows, because each '
+         f'key press reuses the previous search: {ms(rows[-1]["p50_ms"])} (median) at {MAX_LEN} letters.</desc>']
     for i in range(5):
         v = i * tick
         y = ys(v)
@@ -242,7 +242,7 @@ def render(m):
          f"{p(a['plain']['top3_weighted'], 0)} within the first three"),
         (f"{s['engine_ms']['median'] / 1000:.2f} s", "to load the dictionary at startup",
          f"{a['dictionary_words']:,} entries"),
-        (f"{s['engine_memory_mb']:.0f} MB", "of memory for the engine", "dictionary, index and word pairs"),
+        (f"{s['engine_memory_mb']:.0f} MB", "of memory for the engine", "dictionary, word pairs and triples"),
     ]
     tile_html = '<div class="metric-tiles">' + "".join(
         f'<div><strong>{escape(v)}</strong><span>{escape(l)}</span><small>{escape(sub)}</small></div>'
@@ -278,6 +278,19 @@ def render(m):
          p(pr["next_word_after"]["top3_weighted"])),
         ("Both words typed as one phrase", p(pr["phrase"]["top1_weighted"]), p(pr["phrase"]["top3_weighted"])),
     ]
+    tri = a.get("triples") or {}
+    for key, label in (("table", "common"), ("heldout", "rarer")):
+        t = tri.get(key)
+        if not t:
+            continue
+        ctx_rows += [
+            (f"Third word of {t['n']:,} {label} triples, after only the word before",
+             p(t["after_one"]["top1_weighted"]), p(t["after_one"]["top3_weighted"])),
+            (f"… after the two words before", p(t["after_two"]["top1_weighted"]),
+             p(t["after_two"]["top3_weighted"])),
+            (f"… all three typed as one phrase", p(t["phrase"]["top1_weighted"]),
+             p(t["phrase"]["top3_weighted"])),
+        ]
     mw = a["misses_weighted"]
 
     return f"""<section id="performance" aria-labelledby="performance-title">
@@ -286,7 +299,7 @@ def render(m):
         {tile_html}
 
         <h3>Speed per key press</h3>
-        <p>Each key press re-reads the whole unfinished input and searches for the best ways to split it into syllables and words, so the time per key grows with the number of letters typed before you choose a suggestion. A typical word is 2–8 letters. The engine takes a median of <strong>{ms(lat['buckets'][0]['p50_ms'])}</strong> per key for the first five letters and <strong>{ms(lat['buckets'][3]['p50_ms'])}</strong> for 21–30 letters. The slowest key press in {o['n']:,} took {ms(o['max_ms'])}. All of these are far below one screen frame (16.7 ms at 60 Hz), about the shortest delay a person can notice. Choosing a suggestion every few words keeps the input short.</p>
+        <p>Each key press updates the search for the best ways to split the unfinished input into syllables and words. The search is <strong>incremental</strong>: everything before the letter you just typed (or deleted) is reused from the previous key press, so a long phrase costs little more per key than a short word. A typical word is 2–8 letters. The engine takes a median of <strong>{ms(lat['buckets'][0]['p50_ms'])}</strong> per key for the first five letters and <strong>{ms(lat['buckets'][3]['p50_ms'])}</strong> for 21–30 letters. The slowest key press in {o['n']:,} took {ms(o['max_ms'])}. All of these are far below one screen frame (16.7 ms at 60 Hz), about the shortest delay a person can notice. Choosing a suggestion every few words keeps the input short.</p>
         <figure class="chart-figure">
           {latency_chart(m)}
           <figcaption>Engine processing time per key press. Hover over a point for its 99th percentile. The workload ({w['letters']:,} letters) was typed three times after a warm-up pass.</figcaption>
@@ -294,7 +307,7 @@ def render(m):
         {details("Show the numbers as a table", table(["Input length", "Median", "95th percentile", "99th percentile", "Slowest", "Key presses"], lat_rows))}
 
         <h3>Startup and memory</h3>
-        <p>When the keyboard starts, the engine loads its {a['dictionary_words']:,} dictionary entries and {pr['n']:,} word pairs and indexes them by sound. After that, the first key press is as fast as any other.</p>
+        <p>When the keyboard starts, the engine loads its {a['dictionary_words']:,} dictionary entries, {pr['n']:,} word pairs and {(a.get('triples') or {}).get('table', {}).get('n', 0):,} word triples, and indexes the words by sound. After that, the first key press is as fast as any other.</p>
         {table(["Step", "Result"], startup_rows, f"Median of {s['runs']} fresh processes (fastest–slowest in brackets)")}
 
         <h3>Does it suggest the right word?</h3>
@@ -306,8 +319,8 @@ def render(m):
         </figure>
         {details("Show the numbers as a table", table(["Words", "First", "Top 3", "Top 9", "First, with tone marks", "Top 3, with tone marks"], acc_rows))}
 
-        <h3>Using the previous word</h3>
-        <p>The engine also ranks a word by the word before it, using the myWord word-pair counts. For {pr['n']:,} common word pairs (weighted by use):</p>
+        <h3>Using the words before</h3>
+        <p>The engine also ranks a word by the one or two words before it: {pr['n']:,} word pairs from myWord, and word triples derived from myWord’s phrase pairs (myWord has no triple list of its own, but each pair of adjacent phrases holds three-word sequences). Common triples are in the engine’s table; the rarer ones below are real sequences too infrequent for it, which shows the table doesn’t get in the way of ordinary text. Weighted by use:</p>
         {table(["Case", "First suggestion", "Top 3"], ctx_rows)}
 
         <p><strong>What these numbers leave out.</strong> The words come from the same corpus that ranks the suggestions, and each was typed in one standard spelling. Personal spellings, names and words outside the corpus will do worse. On the other hand, the keyboard learns: after you pick a word once, it comes first for that spelling, which these numbers don't include.</p>

@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How to install Burmese (Phonetic) on Ubuntu, Debian, Fedora, KDE Plasma, Windows and macOS, with automatic updates.">
+  <meta name="theme-color" content="#101a3a">
+  <link rel="icon" type="image/png" href="logo.png">
+  <title>Install Burmese (Phonetic)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=Padauk:wght@400;700&amp;display=swap" rel="stylesheet">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="./">
+        <img class="brand-icon" src="logo.png" width="48" height="48" alt="">
+        <span>Burmese <small>PHONETIC IME</small></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="./#try">Try it</a>
+        <a href="install.html" aria-current="page">Install</a>
+        <a href="learning.html">How it learns</a>
+        <a href="about.html">About</a>
+        <a href="https://github.com/farout101/bime-reimagine">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap story-layout">
+    <article class="story install-guide" aria-labelledby="install-title">
+      <header class="story-title">
+        <h1 id="install-title">Install <em>Burmese (Phonetic)</em></h1>
+        <p>Pick your system below. Each one starts with the <strong>recommended</strong> way, which keeps the keyboard up to date for you, followed by a direct download if you prefer to install a file yourself.</p>
+      </header>
+
+      <section id="choose" aria-labelledby="choose-title">
+        <h2 id="choose-title">Which one is mine?</h2>
+        <div class="choose-grid">
+          <a href="#ubuntu"><strong>Ubuntu, Debian, Linux Mint</strong><span>GNOME and most desktops · IBus</span></a>
+          <a href="#fedora"><strong>Fedora</strong><span>GNOME · IBus</span></a>
+          <a href="#kde"><strong>KDE Plasma</strong><span>Kubuntu, KDE neon, Fedora KDE · Fcitx 5</span></a>
+          <a href="#windows"><strong>Windows 10 / 11</strong><span>64-bit</span></a>
+          <a href="#macos"><strong>macOS</strong><span>Experimental</span></a>
+        </div>
+        <p class="note">Not sure which Linux desktop you have? If the top bar has <em>Activities</em> and your settings app is called <em>Settings</em>, it’s GNOME: follow Ubuntu or Fedora. If you have a taskbar with a start menu and <em>System Settings</em>, it’s probably KDE Plasma.</p>
+      </section>
+
+      <section id="ubuntu" aria-labelledby="ubuntu-title">
+        <h2 id="ubuntu-title">Ubuntu, Debian, Linux Mint</h2>
+        <p class="requirements">Ubuntu 22.04 or newer, Debian 12 or newer, Linux Mint 21 or newer · 64-bit PC</p>
+
+        <h3><span class="badge">Recommended</span> From the package repository</h3>
+        <p>Updates then arrive with your normal system updates (Software Updater, or <code>sudo apt upgrade</code>). Open a terminal (<kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd>), paste these lines and press <kbd>Enter</kbd>. It asks for your password.</p>
+        <div class="command">
+          <pre id="cmd-apt"><code>sudo apt install -y curl
+sudo install -d -m 0755 /etc/apt/keyrings
+sudo curl -fsSL https://farout101.github.io/bime-reimagine/repo/key.asc -o /etc/apt/keyrings/burmese-phonetic.asc
+sudo curl -fsSL https://farout101.github.io/bime-reimagine/repo/burmese-phonetic.sources -o /etc/apt/sources.list.d/burmese-phonetic.sources
+sudo apt update
+sudo apt install ibus-burmese-phonetic</code></pre>
+          <button class="copy" type="button" data-copy="cmd-apt">Copy</button>
+        </div>
+        <p class="note">What this does: saves the project’s signing key, adds the repository, and installs the keyboard. Packages are checked against the key, whose fingerprint is <code>804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F</code>.</p>
+
+        <h3>Or: download the package</h3>
+        <p>Download <a data-download="deb" href="https://github.com/farout101/bime-reimagine/releases/latest">the .deb file</a>, then in the folder you saved it to:</p>
+        <div class="command">
+          <pre id="cmd-deb"><code>sudo apt install ./ibus-burmese-phonetic_*_amd64.deb</code></pre>
+          <button class="copy" type="button" data-copy="cmd-deb">Copy</button>
+        </div>
+        <p class="note">Keep the <code>./</code>: it tells apt to use the file. You’ll need to download new versions yourself.</p>
+
+        <h3>Turn it on</h3>
+        <ol>
+          <li>Run <code>ibus restart</code>, or log out and back in.</li>
+          <li>Open <strong>Settings → Keyboard → Input Sources → +</strong>, choose <strong>Burmese → Burmese (Phonetic)</strong> and click <strong>Add</strong>. If Burmese isn’t listed, click <strong>⋮</strong> at the bottom to show more languages.</li>
+          <li>Switch keyboards with <kbd>Super</kbd> + <kbd>Space</kbd>. The top bar shows <strong lang="my">မ</strong>.</li>
+          <li>If Burmese shows as boxes, install a font: <code>sudo apt install fonts-noto-core</code>.</li>
+        </ol>
+      </section>
+
+      <section id="fedora" aria-labelledby="fedora-title">
+        <h2 id="fedora-title">Fedora</h2>
+        <p class="requirements">Fedora 42 or newer · 64-bit PC</p>
+
+        <h3><span class="badge">Recommended</span> From the package repository</h3>
+        <p>Updates arrive with your normal system updates (GNOME Software, or <code>sudo dnf upgrade</code>). In a terminal:</p>
+        <div class="command">
+          <pre id="cmd-dnf"><code>sudo curl -fsSL https://farout101.github.io/bime-reimagine/repo/burmese-phonetic.repo -o /etc/yum.repos.d/burmese-phonetic.repo
+sudo dnf install ibus-burmese-phonetic</code></pre>
+          <button class="copy" type="button" data-copy="cmd-dnf">Copy</button>
+        </div>
+        <p class="note">dnf asks once to import the signing key. Check that it shows the fingerprint <code>804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F</code>, then answer <kbd>y</kbd>.</p>
+
+        <h3>Or: download the package</h3>
+        <p>Download <a data-download="rpm" href="https://github.com/farout101/bime-reimagine/releases/latest">the .rpm file</a>, then in its folder:</p>
+        <div class="command">
+          <pre id="cmd-rpm"><code>sudo dnf install ./ibus-burmese-phonetic-*.x86_64.rpm</code></pre>
+          <button class="copy" type="button" data-copy="cmd-rpm">Copy</button>
+        </div>
+
+        <h3>Turn it on</h3>
+        <ol>
+          <li>Run <code>ibus restart</code>, or log out and back in.</li>
+          <li><strong>Settings → Keyboard → Input Sources → + → Burmese → Burmese (Phonetic)</strong>.</li>
+          <li>Switch with <kbd>Super</kbd> + <kbd>Space</kbd>. Fonts if needed: <code>sudo dnf install google-noto-sans-myanmar-fonts</code>.</li>
+        </ol>
+      </section>
+
+      <section id="kde" aria-labelledby="kde-title">
+        <h2 id="kde-title">KDE Plasma (Fcitx 5)</h2>
+        <p>KDE Plasma works best with the <strong>Fcitx 5</strong> version: the same engine, learned words and settings, in a separate package.</p>
+
+        <h3><span class="badge">Recommended</span> From the package repository</h3>
+        <p>Add the repository as for <a href="#ubuntu">Ubuntu</a> or <a href="#fedora">Fedora</a> (all lines except the last), then install the Fcitx 5 package instead:</p>
+        <div class="command">
+          <pre id="cmd-fcitx"><code># Kubuntu, KDE neon, Debian KDE
+sudo apt install fcitx5-burmese-phonetic
+# Fedora KDE
+sudo dnf install fcitx5-burmese-phonetic</code></pre>
+          <button class="copy" type="button" data-copy="cmd-fcitx">Copy</button>
+        </div>
+        <h3>Or: download the package</h3>
+        <p><a data-download="fcitx5-deb" href="https://github.com/farout101/bime-reimagine/releases/latest">Fcitx 5 .deb</a> (Ubuntu / Debian) or <a data-download="fcitx5-rpm" href="https://github.com/farout101/bime-reimagine/releases/latest">Fcitx 5 .rpm</a> (Fedora), installed with <code>sudo apt install ./…deb</code> or <code>sudo dnf install ./…rpm</code>.</p>
+
+        <h3>Turn it on</h3>
+        <ol>
+          <li>Make Fcitx 5 your input method. On Plasma (Wayland): <strong>System Settings → Keyboard → Virtual Keyboard → Fcitx 5</strong>. Elsewhere on Ubuntu/Debian: <code>im-config -n fcitx5</code>. Then log out and back in.</li>
+          <li><strong>System Settings → Input Method → Add Input Method</strong>, untick <em>Only show current language</em>, search <strong>Burmese</strong>, choose <strong>Burmese (Phonetic)</strong>.</li>
+          <li>Switch with <kbd>Ctrl</kbd> + <kbd>Space</kbd> or the keyboard icon in the panel.</li>
+        </ol>
+      </section>
+
+      <section id="windows" aria-labelledby="windows-title">
+        <h2 id="windows-title">Windows 10 / 11</h2>
+        <p class="requirements">Windows 10 (version 1809) or newer, 64-bit · works in 64-bit and 32-bit apps</p>
+
+        <h3><span class="badge">Recommended</span> With winget</h3>
+        <p>winget is Windows’ built-in package manager. It installs the keyboard and later updates it with one command. Open <strong>Terminal</strong> (right-click the Start button → <em>Terminal</em>) and run:</p>
+        <div class="command">
+          <pre id="cmd-winget"><code>winget install farout101.BurmesePhoneticIME</code></pre>
+          <button class="copy" type="button" data-copy="cmd-winget">Copy</button>
+        </div>
+        <p class="status-note" id="winget-status">The package is waiting for Microsoft’s review (<a href="https://github.com/microsoft/winget-pkgs/pull/499009">submission</a>). Until it’s approved, winget won’t find it: use the installer below.</p>
+        <p>Update later with <code>winget upgrade farout101.BurmesePhoneticIME</code> (or <code>winget upgrade --all</code>).</p>
+
+        <h3>Or: download the installer</h3>
+        <ol>
+          <li>Download <a data-download="msi" href="https://github.com/farout101/bime-reimagine/releases/latest">the .msi installer</a> and open it.</li>
+          <li>If Windows says <strong>“Windows protected your PC”</strong>, click <strong>More info → Run anyway</strong>. The installer isn’t code-signed yet. Accept the administrator prompt.</li>
+        </ol>
+
+        <h3>Turn it on</h3>
+        <ol>
+          <li><strong>Settings → Time &amp; language → Language &amp; region → Add a language → Burmese (Myanmar)</strong>.</li>
+          <li>Next to Burmese: <strong>⋯ → Language options → Keyboards → Add a keyboard → Burmese (Phonetic)</strong>.</li>
+          <li>Switch with <kbd>Win</kbd> + <kbd>Space</kbd>. If it doesn’t appear, sign out and back in once.</li>
+        </ol>
+      </section>
+
+      <section id="macos" aria-labelledby="macos-title">
+        <h2 id="macos-title">macOS (experimental)</h2>
+        <p class="requirements">macOS 11 or newer · Apple silicon and Intel</p>
+        <p>The Mac version hasn’t been tested on a real Mac yet. If you try it, please <a href="https://github.com/farout101/bime-reimagine/issues/new/choose">tell us how it went</a>.</p>
+        <ol>
+          <li>Download <a data-download="pkg" href="https://github.com/farout101/bime-reimagine/releases/latest">the .pkg installer</a> and open it. It isn’t notarized by Apple, so macOS may block it: then use <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>.</li>
+          <li>Log out and back in. <strong>System Settings → Keyboard → Text Input → Edit → +</strong> and add <strong>Burmese (Phonetic)</strong>.</li>
+          <li>Choose it from the input menu in the menu bar.</li>
+        </ol>
+      </section>
+
+      <section id="verify" aria-labelledby="verify-title">
+        <h2 id="verify-title">Check a download</h2>
+        <p>Every release lists the SHA-256 checksum of each file in <a data-download="sums" href="https://github.com/farout101/bime-reimagine/releases/latest">SHA256SUMS</a>. On Linux, in the download folder: <code>sha256sum -c SHA256SUMS --ignore-missing</code>. On Windows (PowerShell): <code>Get-FileHash .\BurmesePhoneticIME-*-x64.msi</code> and compare.</p>
+        <p>The package repositories are signed. Their key’s fingerprint is <code>804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F</code>.</p>
+      </section>
+
+      <section id="uninstall" aria-labelledby="uninstall-title">
+        <h2 id="uninstall-title">Update or remove</h2>
+        <ul>
+          <li><strong>Updates:</strong> with the repository or winget, updates come with your system’s updates. Otherwise install the new release the same way. Learned words and settings are kept.</li>
+          <li><strong>Remove on Linux:</strong> <code>sudo apt remove ibus-burmese-phonetic</code> or <code>sudo dnf remove ibus-burmese-phonetic</code> (or the <code>fcitx5-</code> package). To remove the repository too: delete <code>/etc/apt/sources.list.d/burmese-phonetic.sources</code> and <code>/etc/apt/keyrings/burmese-phonetic.asc</code>, or <code>/etc/yum.repos.d/burmese-phonetic.repo</code>.</li>
+          <li><strong>Remove on Windows:</strong> <code>winget uninstall farout101.BurmesePhoneticIME</code>, or <strong>Settings → Apps → Installed apps → Burmese Phonetic IME → Uninstall</strong>.</li>
+          <li>Your learned words stay on your computer until you delete them. See <a href="learning.html#files">where they are</a>.</li>
+        </ul>
+        <p>Something not working? The <a href="https://github.com/farout101/bime-reimagine/blob/master/docs/USER_GUIDE.md#9-troubleshooting">troubleshooting guide</a> covers the common problems.</p>
+      </section>
+    </article>
+
+    <nav class="story-contents" aria-label="On this page">
+      <a href="#ubuntu">Ubuntu &amp; Debian</a>
+      <a href="#fedora">Fedora</a>
+      <a href="#kde">KDE Plasma</a>
+      <a href="#windows">Windows</a>
+      <a href="#macos">macOS</a>
+      <a href="#verify">Check a download</a>
+      <a href="#uninstall">Update or remove</a>
+    </nav>
+  </main>
+
+<!-- Shared site footer -->
+<script src="downloads.js" defer></script>
+</body>
+</html>

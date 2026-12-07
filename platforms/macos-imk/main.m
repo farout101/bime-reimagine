@@ -61,6 +61,10 @@ static NSString *takeString(char *utf8) {
     [super activateServer:sender];
     _togglePressedAlone = NO;
     [self loadSettings];
+    // The user's word list, imports / resets from settings, per-app learning.
+    bime_engine_refresh(engine);
+    NSString *app = [sender respondsToSelector:@selector(bundleIdentifier)] ? [sender bundleIdentifier] : nil;
+    bime_session_set_app(_session, app.length ? app.UTF8String : NULL);
 }
 
 - (NSUInteger)recognizedEvents:(id)sender {

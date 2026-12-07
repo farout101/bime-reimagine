@@ -10,11 +10,16 @@ naykaunglar          → နေကောင်းလား
 mhar / htarr         → မှာ / ထား
 ```
 
-Download: [Releases](https://github.com/farout101/bime-reimagine/releases/latest)
-(Windows `.msi`, Ubuntu/Debian `.deb`, Fedora `.rpm`, and an experimental
-universal macOS `.pkg`). The refreshed v0.1.0 installers include the expanded
-dictionary. See the [reinstallation instructions](docs/USER_GUIDE.md#10-files-updates-and-uninstalling)
-if you already installed an earlier v0.1.0 build.
+**Install** (full steps: [installation guide](https://farout101.github.io/bime-reimagine/install.html)):
+
+* **Ubuntu / Debian / Fedora:** from the signed package repository, so updates come
+  with your system updates; or download the `.deb` / `.rpm`.
+* **KDE Plasma:** the Fcitx 5 package `fcitx5-burmese-phonetic`.
+* **Windows 10/11:** `winget install farout101.BurmesePhoneticIME` (in Microsoft's
+  review queue), or download the `.msi`.
+* **macOS:** an experimental universal `.pkg`.
+
+All files are on the [releases page](https://github.com/farout101/bime-reimagine/releases/latest).
 
 **[User guide](docs/USER_GUIDE.md)**: installing, every key, how to type every
 Burmese sound, word-by-word editing, settings and troubleshooting.
@@ -44,9 +49,13 @@ Windows the candidate text size and colours. Stored in
 On macOS the [settings file](docs/USER_GUIDE.md#8-settings) is edited directly.
 The browser editor has its own controls and uses **Ctrl+Space** to switch modes.
 
-It learns: the candidate you pick for an input comes first next time, and words you
-use rank higher everywhere. The dictionary has about 43,000 entries, and word-pair statistics
-rank phrases and the word after the one you just typed (`myanmar` then `pyi` → ပြည်). Learned words stay on your
+It learns: the candidate you pick for an input comes first next time, words you use
+rank higher everywhere and especially after the words you usually put before them,
+old habits fade (half-life 90 days) and recent words come first. You can keep your
+own word list, export and import what it learned, keep choices per app, and reset.
+The dictionary has about 43,000 entries; word pairs and three-word sequences from the
+same corpus rank phrases and the next word (`myanmar` then `pyi` → ပြည်). Conversion
+is incremental: each key press reuses the previous search. Learned words stay on your
 computer. See [privacy and learning](docs/USER_GUIDE.md#7-learning-forgetting-and-privacy)
 for how each platform handles secure and private fields.
 

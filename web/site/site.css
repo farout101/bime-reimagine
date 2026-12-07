@@ -53,7 +53,7 @@ kbd { display: inline-block; padding: 0 6px; background: var(--deep); border: 1p
 .burmese { font-family: Padauk, "Myanmar Text", sans-serif; font-size: 1.18em; }
 .example-output { color: var(--ink); }
 .setup-link { font-size: 14px; font-weight: 600; }
-.download-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+.download-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
 .platform { display: flex; flex-direction: column; align-items: flex-start; padding: 19px; min-width: 0; border: 2px solid var(--line); background: var(--panel); box-shadow: 4px 4px 0 var(--shadow); }
 .format { font: 600 18px/1 var(--pixel); color: var(--gold-text); padding: 4px 7px; background: var(--deep); }
 .platform h3 { font-size: 25px; line-height: 1; margin-top: 15px; }
@@ -173,3 +173,27 @@ nav a[aria-current="page"] { color: var(--gold-text); }
   .compatibility-list > div { grid-template-columns: 1fr; gap: 3px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Install and learning pages */
+.information h3 { margin: 0 0 6px; font-size: 18px; color: var(--ink); }
+.information p { margin: 0; }
+.platform span.setup-link a { font-weight: 600; }
+.choose-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 14px 0; }
+.choose-grid a { display: flex; flex-direction: column; gap: 4px; padding: 14px; border: 2px solid var(--line); background: var(--panel); text-decoration: none; box-shadow: 3px 3px 0 var(--shadow); }
+.choose-grid a:hover, .choose-grid a:focus-visible { border-color: var(--gold); }
+.choose-grid strong { color: var(--ink); }
+.choose-grid span { color: var(--muted); font-size: 13px; }
+.story .note, .story .requirements { font-size: 14px; }
+.story .requirements { color: var(--ink); border-left: 3px solid var(--line); padding-left: 12px; }
+.badge { display: inline-block; margin-right: 8px; padding: 2px 8px; font: 600 13px/1.4 var(--pixel); color: var(--on-gold); background: var(--gold); vertical-align: 2px; }
+.command { position: relative; margin: 10px 0 12px; }
+.command pre { margin: 0; padding: 14px 84px 14px 14px; overflow-x: auto; background: var(--deep); border: 1px solid var(--line); }
+.command code { font-size: 14px; line-height: 1.6; white-space: pre; }
+.command .copy { position: absolute; top: 8px; right: 8px; padding: 4px 10px; font: 600 13px/1.4 inherit; color: var(--ink); background: var(--control); border: 1px solid var(--line); cursor: pointer; }
+.command .copy:hover, .command .copy:focus-visible { border-color: var(--gold); }
+.status-note { padding: 10px 12px; border: 1px dashed var(--gold); color: var(--ink); font-size: 14px; }
+.feature-list { display: grid; gap: 14px; margin: 14px 0; }
+.feature-list div { padding: 14px; border: 1px solid var(--line); background: var(--paper); }
+.feature-list dt { color: var(--ink); font-weight: 700; margin-bottom: 4px; }
+.feature-list dd { margin: 0; color: var(--muted); }
+div.information { padding: 16px 18px; }

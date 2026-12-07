@@ -20,7 +20,7 @@ for _ in $(seq 30); do $BENCH startup; done > "$RAW/startup.jsonl"
 echo "per-key latency…" >&2
 $BENCH latency "$RAW/workload.txt" > "$RAW/native.json"
 echo "accuracy…" >&2
-$BENCH accuracy > "$RAW/accuracy.json"
+BIME_HELDOUT_TRIPLES=tools/metrics/heldout-triples.tsv $BENCH accuracy > "$RAW/accuracy.json"
 
 {
     echo "cpu=$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | sed 's/^ *//')"

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How Burmese (Phonetic) learns your words: context, fading old habits, your own word list, export and import, per-app vocabulary, and reset. All on your own computer.">
+  <meta name="theme-color" content="#101a3a">
+  <link rel="icon" type="image/png" href="logo.png">
+  <title>How Burmese (Phonetic) learns</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=Padauk:wght@400;700&amp;display=swap" rel="stylesheet">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="./">
+        <img class="brand-icon" src="logo.png" width="48" height="48" alt="">
+        <span>Burmese <small>PHONETIC IME</small></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="./#try">Try it</a>
+        <a href="install.html">Install</a>
+        <a href="learning.html" aria-current="page">How it learns</a>
+        <a href="about.html">About</a>
+        <a href="https://github.com/farout101/bime-reimagine">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap story-layout">
+    <article class="story" aria-labelledby="learning-title">
+      <header class="story-title">
+        <h1 id="learning-title">How it <em>learns your words</em></h1>
+        <p>The keyboard adapts to the way you write. Everything it learns stays in a small file on your own computer. Nothing is sent anywhere.</p>
+      </header>
+
+      <section id="what" aria-labelledby="what-title">
+        <h2 id="what-title">What it learns</h2>
+        <dl class="feature-list">
+          <div><dt>Your choices</dt><dd>When you pick a suggestion, that word comes <strong>first</strong> the next time you type the same letters, and it ranks higher everywhere else too.</dd></div>
+          <div><dt>Words in context</dt><dd>It remembers which words <strong>you</strong> write after which, using the one or two words before. If you often write <span lang="my">ကျေးဇူး</span> before a particular word, that word is preferred right after it, even if other people use it differently.</dd></div>
+          <div><dt>Old habits fade</dt><dd>Each learned word slowly loses weight when you stop using it: its count <strong>halves every 90 days</strong> without use. A word chosen once and never again is forgotten after about a year, so mistakes and phases don’t stick forever.</dd></div>
+          <div><dt>Recent words first</dt><dd>Words you used in the last few days get an extra push (halving every 3 days), so the vocabulary of what you’re writing now comes up quickly.</dd></div>
+          <div><dt>Words it didn’t know</dt><dd>If you spell out a name or new word syllable by syllable, it’s added to the dictionary and offered like any other word from then on.</dd></div>
+        </dl>
+      </section>
+
+      <section id="own-words" aria-labelledby="own-title">
+        <h2 id="own-title">Your own words</h2>
+        <p>Add names, places and terms you use often to <strong>your own word list</strong>: one word per line, in Unicode Burmese. They’re offered like common words, <strong>never fade</strong>, and stay even when you reset learning.</p>
+        <ul>
+          <li><strong>Linux:</strong> Burmese (Phonetic) Settings → <em>Your words</em> → <strong>Edit</strong>. It opens the list in your text editor; save it, and the words work the next time you click into a text field.</li>
+          <li><strong>Windows:</strong> Burmese (Phonetic) Settings → <strong>My words…</strong> (opens Notepad).</li>
+          <li><strong>Web editor:</strong> <a href="editor.html">open the editor</a> → <em>Your words and learning</em> below it.</li>
+        </ul>
+      </section>
+
+      <section id="moving" aria-labelledby="moving-title">
+        <h2 id="moving-title">Take your words with you</h2>
+        <p><strong>Export</strong> saves everything it learned plus your own words in one file. <strong>Import</strong> on another computer (or after reinstalling) adds them to what that keyboard already knows. Nothing is overwritten. The file is the same for Linux, Windows and the web editor, so you can move from one to another.</p>
+        <p>Both are in the settings window (<em>Export…</em> / <em>Import…</em>) and in the web editor’s <em>Your words and learning</em> panel.</p>
+      </section>
+
+      <section id="per-app" aria-labelledby="per-app-title">
+        <h2 id="per-app-title">Different words for different apps</h2>
+        <p>Optional. Turn on <strong>Learn separately for each app</strong> in the settings, and the keyboard also keeps a small record per app: the choices you make in your chat app are preferred there, and your work vocabulary in your editor or office app. What’s learned everywhere still applies on top. It knows the app from the program name, which Windows, Fcitx 5 and IBus 1.5.27+ provide.</p>
+      </section>
+
+      <section id="reset" aria-labelledby="reset-title">
+        <h2 id="reset-title">Start over</h2>
+        <ul>
+          <li><strong>Forget one word:</strong> highlight it in the suggestion list and press <kbd>Ctrl</kbd> + <kbd>Delete</kbd>.</li>
+          <li><strong>Forget everything:</strong> <strong>Reset learning</strong> in the settings window or web editor. Your own word list stays. Export first if you may want it back.</li>
+          <li><strong>Learn nothing at all:</strong> switch off <strong>Learn from typing</strong> in the settings.</li>
+        </ul>
+      </section>
+
+      <section id="privacy" aria-labelledby="privacy-title">
+        <h2 id="privacy-title">Privacy</h2>
+        <ul>
+          <li>Everything stays on your computer (in the web editor: in your browser). The keyboard makes no network connections.</li>
+          <li><strong>Password and PIN fields:</strong> the keyboard switches itself off; every key goes straight to the field.</li>
+          <li><strong>Private / incognito windows:</strong> words convert as usual, but nothing is learned.</li>
+          <li>It stores only what you picked from its suggestions (words, and phrases you converted in one go) with how often and when, plus the last 5,000 inputs it converted. It doesn’t record anything you type in English or paste.</li>
+        </ul>
+      </section>
+
+      <section id="files" aria-labelledby="files-title">
+        <h2 id="files-title">Where it’s stored</h2>
+        <div class="table-wrap"><table class="latency-table">
+          <thead><tr><th scope="col">System</th><th scope="col">Folder</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Linux</th><td><code>~/.local/share/burmese-ime/</code></td></tr>
+            <tr><th scope="row">Windows</th><td><code>%APPDATA%\BurmeseIME\</code></td></tr>
+            <tr><th scope="row">macOS</th><td><code>~/Library/Application Support/BurmeseIME/</code></td></tr>
+            <tr><th scope="row">Web editor</th><td>this browser’s storage for the site</td></tr>
+          </tbody>
+        </table></div>
+        <div class="table-wrap"><table class="latency-table">
+          <thead><tr><th scope="col">File</th><th scope="col">What</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>user.tsv</code></th><td>What it learned. Plain text, one entry per line.</td></tr>
+            <tr><th scope="row"><code>custom.tsv</code></th><td>Your own words. Edit it in any text editor.</td></tr>
+          </tbody>
+        </table></div>
+        <p><strong>It stays small.</strong> At most 20,000 learned words, 20,000 word pairs, 10,000 three-word sequences, 20 apps and 5,000 remembered inputs. Faded entries are dropped when it saves. In practice the file is a few hundred kilobytes at most.</p>
+        <p>To back up by hand, copy the folder. To delete everything, delete the folder.</p>
+      </section>
+    </article>
+
+    <nav class="story-contents" aria-label="On this page">
+      <a href="#what">What it learns</a>
+      <a href="#own-words">Your own words</a>
+      <a href="#moving">Export &amp; import</a>
+      <a href="#per-app">Per app</a>
+      <a href="#reset">Start over</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#files">Where it’s stored</a>
+    </nav>
+  </main>
+
+<!-- Shared site footer -->
+</body>
+</html>

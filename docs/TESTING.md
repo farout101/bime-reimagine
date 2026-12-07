@@ -67,6 +67,10 @@ Do these in **Text Editor** (gedit) first, then repeat steps 1–3 in each app b
 - [ ] Change **Space key** to "Commit the word". In gedit, `sar` + Space now puts စား in directly. Change it back.
 - [ ] Switch **Burmese digits** on: typing `123` gives ၁၂၃.
 - [ ] Change **Candidates per page** to 5: the list shows 5 items.
+- [ ] **Your words → Edit**: add a name (in Burmese) on its own line and save. Click
+      into Text Editor, type how it sounds: it's the first suggestion.
+- [ ] **Export…** to a file, **Reset learning**, check a word you taught is gone,
+      then **Import…** the file: the word is back after you click into a text field.
 
 ### Remove
 
@@ -119,6 +123,8 @@ that shows no underline.
 - [ ] Start menu → **Burmese (Phonetic) Settings** opens.
 - [ ] Change **Space key**, **Burmese digits**, **Candidates per page** and **Text size**: each change applies to the next word you type (no restart).
 - [ ] **Colours → Dark**: the suggestion window turns dark.
+- [ ] **My words…** opens Notepad; add a word, save, and it's offered first in Notepad.
+- [ ] **Export…**, **Reset…**, **Import…** as in the Linux list.
 
 ### Remove
 

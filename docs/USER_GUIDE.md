@@ -175,6 +175,20 @@ when you next switch to Burmese (Phonetic).
 
 ### 1.4 Windows 10 / 11
 
+**Recommended: winget**, Windows' built-in package manager, which also updates the
+keyboard later. Open **Terminal** (right-click the Start button → Terminal) and run:
+
+```powershell
+winget install farout101.BurmesePhoneticIME
+```
+
+Update later with `winget upgrade farout101.BurmesePhoneticIME`. (The package is
+in Microsoft's review queue: until it's approved, winget won't find it. Use the
+installer below meanwhile.)
+
+**Or download the installer** from the
+[latest release](https://github.com/farout101/bime-reimagine/releases/latest):
+
 1. Double-click `BurmesePhoneticIME-<version>-x64.msi`.
    * If Windows says **"Windows protected your PC"**, click **More info → Run anyway**.
      The installer isn't code-signed yet; this warning is expected.
@@ -474,16 +488,44 @@ choice for `thwarmalnaw`.
 
 ## 7. Learning, forgetting and privacy
 
-**It learns from what you choose:**
+Everything it learns stays in a small file on your computer. See also
+[How it learns](https://farout101.github.io/bime-reimagine/learning.html) on the website.
 
-* The word you pick for an input comes **first next time** you type that input.
-* Words you use often move up everywhere.
-* Words you spell out yourself (names, new words) are **added to its dictionary**.
-* It ranks the next word by the previous one: after မြန်မာ, `pyi` gives ပြည်.
+**What it learns:**
 
-**Forgetting:** highlight a wrong word in the list and press **Ctrl + Delete**.
-This removes the saved choice and any learned dictionary entry. Standard
-dictionary entries and spellings the engine can generate can still appear.
+* **Your choices:** the word you pick for an input comes **first next time** you
+  type that input, and ranks higher everywhere.
+* **Words in context:** it remembers which words *you* write after which (one or
+  two words back), and prefers them there.
+* **Old habits fade:** a word's learned weight halves every 90 days you don't use
+  it. A word chosen once and never again is forgotten after about a year.
+* **Recent words first:** words used in the last few days get an extra push.
+* **New words:** words you spell out yourself (names, new words) are **added to its
+  dictionary**.
+* **Per app** (optional, off by default): with **Learn separately for each app**
+  on, it also keeps your choices per app, so chat and work vocabulary don't mix.
+
+It also uses the corpus statistics: after မြန်မာ, `pyi` gives ပြည်, and common
+three-word sequences are recognised.
+
+**Your own words:** a list of names, places and terms, one word per line in
+Unicode Burmese (`custom.tsv`). They're offered like common words, never fade,
+and stay when you reset. Open it from the settings window (**Your words → Edit** on
+Linux, **My words…** on Windows) or edit the file directly; changes apply the next
+time you click into a text field.
+
+**Export / import:** **Export…** in the settings window saves what it learned
+plus your own words to one file; **Import…** on another computer adds them to
+what that keyboard knows (nothing is overwritten). The file works across Linux,
+Windows and the web editor.
+
+**Forgetting:**
+
+* One word: highlight it in the list and press **Ctrl + Delete**. This removes the
+  saved choice and any learned dictionary entry. Standard dictionary entries can
+  still appear.
+* Everything: **Reset learning** in the settings window (your own words stay).
+* Nothing at all: switch off **Learn from typing**.
 
 **Privacy:**
 
@@ -495,7 +537,8 @@ dictionary entries and spellings the engine can generate can still appear.
   works with learning disabled.
 * **macOS:** the adapter pauses conversion while macOS Secure Event Input is
   active. For private browsing, turn learning off in the settings file.
-* On desktop, you can disable learning in [Settings](#8-settings).
+* It keeps at most 20,000 learned words, 20,000 word pairs, 10,000 word triples,
+  20 apps and the last 5,000 inputs, and drops what has faded when it saves.
 
 ---
 
@@ -522,10 +565,14 @@ Apps do not need to be restarted.
 | Candidates per page | 1–9 | 9 |
 | Layout | Vertical or Horizontal list | Vertical |
 | Learn from typing | on / off | on |
+| Learn separately for each app | on / off (also keeps choices per app) | off |
 | Text size (Windows) | 10–32 pt | 14 pt |
 | Colours (Windows) | Same as Windows, Light, Dark | Same as Windows |
 
 On Linux the candidate list's font and colours follow your desktop theme.
+
+The settings window also has **Your words**: edit your own word list, export,
+import and reset learning ([section 7](#7-learning-forgetting-and-privacy)).
 
 The settings are a small text file you can also edit by hand:
 `~/.config/burmese-ime/settings.toml` (Linux) or
@@ -576,10 +623,12 @@ expected and what you got.
 | What | Linux | Windows | macOS |
 |---|---|---|---|
 | Learned words | `~/.local/share/burmese-ime/user.tsv` | `%APPDATA%\BurmeseIME\user.tsv` | `~/Library/Application Support/BurmeseIME/user.tsv` |
+| Your own words | `~/.local/share/burmese-ime/custom.tsv` | `%APPDATA%\BurmeseIME\custom.tsv` | `~/Library/Application Support/BurmeseIME/custom.tsv` |
 | Settings | `~/.config/burmese-ime/settings.toml` | `%APPDATA%\BurmeseIME\settings.toml` | `~/Library/Application Support/BurmeseIME/settings.toml` |
 
-To **back up or move** what it learned, copy `user.tsv`. To **start fresh**,
-delete it.
+To **back up or move** what it learned, use **Export…** / **Import…** in the
+settings window, or copy the folder. To **start fresh**, use **Reset learning**
+(or delete `user.tsv` while the keyboard isn't in use).
 
 **Update:** if you installed from the package repository (Linux), updates
 come with your normal system updates (Software Updater, `sudo apt upgrade` or
