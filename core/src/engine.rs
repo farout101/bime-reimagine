@@ -32,13 +32,13 @@ const USER_WEIGHT: f32 = 3.0;
 /// so learned words compete with common dictionary words.
 const LEARNED_BASE: f32 = 8.0;
 /// Extra cost per step down a spelling's tone preference ("ar": low, high, creaky).
-const TONE_PREF_STEP: f32 = 0.5;
+const TONE_PREF_STEP: f32 = 0.75;
 /// The same for spellings that mark the tone themselves ("arr", "rr", "inn" → high).
 const TONE_PREF_STEP_STRONG: f32 = 6.0;
 /// Reading memory size kept on disk (most recent first).
 const MAX_READINGS: usize = 5000;
 /// Cost removed per nat of word-pair association (see `bigram.rs`).
-const BIGRAM_WEIGHT: f32 = 0.7;
+const BIGRAM_WEIGHT: f32 = 1.0;
 const MAX_WORD_SYLLABLES: usize = 12;
 const COMPLETION_SCAN: usize = 400;
 const COMPLETIONS_PER_PREFIX: usize = 4;
@@ -314,8 +314,19 @@ impl Engine {
             }
         }
 
-        let mut out: Vec<Candidate> = beams[n]
-            .drain(..)
+        // Letters passed through unconverted ("hလူ့") are only a last resort: drop
+        // such readings whenever the whole input also converts to Burmese.
+        let latin = |p: &Path| {
+            p.segments
+                .iter()
+                .any(|s| s.source == Source::Raw && s.text.chars().any(char::is_alphabetic))
+        };
+        let mut paths = std::mem::take(&mut beams[n]);
+        if paths.iter().any(|p| !latin(p)) {
+            paths.retain(|p| !latin(p));
+        }
+        let mut out: Vec<Candidate> = paths
+            .into_iter()
             .take(limit)
             .map(|p| Candidate {
                 text: p.text,
@@ -684,6 +695,22 @@ mod tests {
             checked += 1;
         }
         assert!(checked >= 20, "only {checked} examples found");
+    }
+
+    #[test]
+    fn latin_letters_only_when_nothing_converts() {
+        let e = Engine::new();
+        for input in ["hlu.", "hmar", "kyaw"] {
+            for c in e.convert(input, 9) {
+                assert!(
+                    !c.text.chars().any(|ch| ch.is_ascii_alphabetic()),
+                    "{input}: {}",
+                    c.text
+                );
+            }
+        }
+        // Input with no Burmese reading still gets a (Latin) candidate.
+        assert!(!e.convert("xq", 9).is_empty());
     }
 
     #[test]
