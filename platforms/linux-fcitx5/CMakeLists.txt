@@ -3,7 +3,7 @@
 #   cargo rustc --release -p burmese-ime-ffi --crate-type staticlib
 #   cmake -B build -DBIME_STATICLIB=$PWD/target/release/libburmese_ime.a platforms/linux-fcitx5
 cmake_minimum_required(VERSION 3.16)
-project(fcitx5-burmese-phonetic VERSION 0.1.0 LANGUAGES CXX)
+project(fcitx5-burmese-phonetic LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)  # newer Fcitx 5 headers use std::span
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
@@ -11,7 +11,7 @@ find_package(Fcitx5Core REQUIRED)
 include(GNUInstallDirs)
 
 set(BIME_STATICLIB "" CACHE FILEPATH "libburmese_ime.a built from the ffi crate")
-set(BIME_VERSION "${PROJECT_VERSION}" CACHE STRING "version written to the add-on file")
+set(BIME_VERSION "dev" CACHE STRING "version written to the add-on file")
 if(NOT BIME_STATICLIB)
   message(FATAL_ERROR "set -DBIME_STATICLIB=/path/to/libburmese_ime.a")
 endif()

@@ -10,14 +10,14 @@ checksum = "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
 
 [[package]]
 name = "burmese-ime-bench"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "burmese-ime-core",
 ]
 
 [[package]]
 name = "burmese-ime-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "burmese-ime-core",
  "crossterm",
@@ -25,18 +25,18 @@ dependencies = [
 
 [[package]]
 name = "burmese-ime-core"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "burmese-ime-ffi"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "burmese-ime-core",
 ]
 
 [[package]]
 name = "burmese-ime-settings"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "burmese-ime-core",
  "windows",
@@ -44,7 +44,7 @@ dependencies = [
 
 [[package]]
 name = "burmese-ime-tsf"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "burmese-ime-core",
  "windows",
@@ -53,7 +53,7 @@ dependencies = [
 
 [[package]]
 name = "burmese-ime-wasm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "burmese-ime-core",
 ]
