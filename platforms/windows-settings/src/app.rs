@@ -147,7 +147,7 @@ pub fn run() {
         let Ok(hwnd) = CreateWindowExW(
             WINDOW_EX_STYLE::default(),
             class,
-            w!("Burmese (Phonetic) Settings"),
+            w!("Bime Settings"),
             WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX,
             CW_USEDEFAULT,
             CW_USEDEFAULT,
@@ -474,7 +474,7 @@ fn message(hwnd: HWND, text: &str, style: MESSAGEBOX_STYLE) -> MESSAGEBOX_RESULT
         MessageBoxW(
             Some(hwnd),
             PCWSTR(text.as_ptr()),
-            w!("Burmese (Phonetic) Settings"),
+            w!("Bime Settings"),
             style,
         )
     }
@@ -625,7 +625,7 @@ fn save(hwnd: HWND) -> bool {
                 MessageBoxW(
                     Some(hwnd),
                     PCWSTR(text.as_ptr()),
-                    w!("Burmese (Phonetic) Settings"),
+                    w!("Bime Settings"),
                     MB_OK | MB_ICONERROR,
                 );
             }

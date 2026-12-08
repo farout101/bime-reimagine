@@ -33,7 +33,7 @@ cp THIRD_PARTY_NOTICES.txt "$STAGE/"
 sign() {
     [ -n "${WINDOWS_SIGN_PFX:-}" ] || return 0
     osslsigncode sign -pkcs12 "$WINDOWS_SIGN_PFX" -pass "${WINDOWS_SIGN_PASSWORD:-}" \
-        -n "Burmese Phonetic IME" -t http://timestamp.digicert.com -in "$1" -out "$1.signed"
+        -n "Bime" -t http://timestamp.digicert.com -in "$1" -out "$1.signed"
     mv "$1.signed" "$1"
 }
 sign "$STAGE/burmese_ime_tsf64.dll"

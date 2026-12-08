@@ -31,12 +31,12 @@ Upstream-Name: bime-reimagine
 Source: https://github.com/farout101/bime-reimagine
 
 Files: *
-Copyright: Burmese IME contributors
+Copyright: 2026 Mg Pyue
 License: Apache-2.0
  On Debian systems, the full text of the Apache License 2.0 can be found
  in /usr/share/common-licenses/Apache-2.0.
 
-Files: core/data/corpus.tsv core/data/bigrams.tsv
+Files: core/data/corpus.tsv core/data/bigrams.tsv core/data/trigrams.tsv
 Copyright: 2021 Ye Kyaw Thu
 Comment: Word and word-pair lists derived from myWord
  (https://github.com/ye-kyaw-thu/myWord), built into libburmese_ime.so.
@@ -58,7 +58,7 @@ Recommends: gir1.2-gtk-4.0, gir1.2-adw-1 (>= 1.4)
 Section: utils
 Priority: optional
 Homepage: https://github.com/farout101/bime-reimagine
-Description: Burmese phonetic input method for IBus
+Description: Bime: Burmese phonetic input method for IBus
  Type Burmese the way it sounds in Latin letters and get Unicode Burmese,
  like a Japanese romaji IME: mingalarpar -> မင်္ဂလာပါ. Shows an inline
  preedit and a candidate list, learns the words you choose, and toggles
@@ -71,7 +71,7 @@ cat > "$STAGE/DEBIAN/postinst" <<'POSTINST'
 #!/bin/sh
 set -e
 if [ "$1" = "configure" ]; then
-    echo "Burmese (Phonetic) installed. Run 'ibus restart' (or log out and in),"
+    echo "Bime installed. Run 'ibus restart' (or log out and in),"
     echo "then add it in Settings > Keyboard > Input Sources > + > Burmese."
 fi
 exit 0

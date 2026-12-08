@@ -59,13 +59,13 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "CompanyName", "Burmese Phonetic IME contributors"
-      VALUE "FileDescription", "Burmese (Phonetic) Settings"
+      VALUE "CompanyName", "Bime contributors"
+      VALUE "FileDescription", "Bime Settings"
       VALUE "FileVersion", "{v}"
       VALUE "InternalName", "bime-settings.exe"
-      VALUE "LegalCopyright", "Apache License 2.0"
+      VALUE "LegalCopyright", "Copyright 2026 Mg Pyue. Apache License 2.0"
       VALUE "OriginalFilename", "bime-settings.exe"
-      VALUE "ProductName", "Burmese Phonetic IME"
+      VALUE "ProductName", "Bime"
       VALUE "ProductVersion", "{v}"
     END
   END

@@ -37,7 +37,7 @@ cat > "$TOP/SPECS/$PKG.spec" <<SPEC
 Name:           $PKG
 Version:        $VERSION
 Release:        1
-Summary:        Burmese phonetic input method for IBus
+Summary:        Bime: Burmese phonetic input method for IBus
 License:        Apache-2.0 AND MIT
 URL:            https://github.com/farout101/bime-reimagine
 Requires:       ibus >= 1.5.0
@@ -70,11 +70,11 @@ cp -a $STAGE/. %{buildroot}/
 %license /usr/share/licenses/%{name}/THIRD_PARTY_NOTICES.txt
 
 %post
-echo "Burmese (Phonetic) installed. Run 'ibus restart' (or log out and in),"
+echo "Bime installed. Run 'ibus restart' (or log out and in),"
 echo "then add it in Settings > Keyboard > Input Sources > + > Burmese."
 
 %changelog
-* $(LC_ALL=C date -u +"%a %b %d %Y") Burmese IME contributors - $VERSION-1
+* $(LC_ALL=C date -u +"%a %b %d %Y") Bime contributors - $VERSION-1
 - Release $VERSION
 SPEC
 

@@ -3,7 +3,7 @@
 installing the .deb / .rpm on a clean system; see packaging/test/smoke.sh).
 
 Talks to a running ibus-daemon like an app would: creates an input context,
-selects Burmese (Phonetic), sends key presses and checks the committed text.
+selects Burmese (Bime), sends key presses and checks the committed text.
 """
 
 import sys

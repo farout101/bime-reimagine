@@ -1,6 +1,6 @@
 [package]
 name = "burmese-ime-tsf"
-description = "Windows TSF text service (input method) for the Burmese phonetic IME"
+description = "Windows TSF text service (input method) for Bime"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

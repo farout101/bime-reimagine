@@ -29,7 +29,7 @@ cat SHA256SUMS
 # The annotated tag's message becomes the top of the release notes.
 git fetch -q --force origin "refs/tags/$TAG:refs/tags/$TAG"
 MESSAGE="$(git for-each-ref "refs/tags/$TAG" --format='%(contents)' | sed '/-----BEGIN PGP SIGNATURE-----/,$d')"
-[ -n "$MESSAGE" ] || MESSAGE="Burmese Phonetic IME $VERSION"
+[ -n "$MESSAGE" ] || MESSAGE="Bime $VERSION"
 
 cat > notes.md <<NOTES
 $MESSAGE
@@ -44,17 +44,17 @@ $MESSAGE
 | KDE Plasma and other Fcitx 5 desktops | \`$FDEB\` (Ubuntu / Debian), \`$FRPM\` (Fedora) |
 | macOS 11+ (Apple silicon and Intel, experimental) | \`$MAC\` |
 
-**Windows:** run the \`.msi\`, then Settings → Time & language → Language & region → add **Burmese** → Language options → add keyboard **Burmese (Phonetic)**. Switch keyboards with Win+Space.
+**Windows:** run the \`.msi\`, then Settings → Time & language → Language & region → add **Burmese** → Language options → add keyboard **Burmese (Bime)**. Switch keyboards with Win+Space.
 
-**Ubuntu / Debian:** \`sudo apt install ./$DEB\`, then \`ibus restart\` (or log out and in) and add **Burmese (Phonetic)** in Settings → Keyboard → Input Sources.
+**Ubuntu / Debian:** \`sudo apt install ./$DEB\`, then \`ibus restart\` (or log out and in) and add **Burmese (Bime)** in Settings → Keyboard → Input Sources.
 
 **Fedora:** \`sudo dnf install ./$RPM\`, then \`ibus restart\` and add the input source the same way.
 
-**Fcitx 5 (KDE Plasma):** install the \`fcitx5-burmese-phonetic\` package instead, restart Fcitx 5, and add **Burmese (Phonetic)** in System Settings → Input Method.
+**Fcitx 5 (KDE Plasma):** install the \`fcitx5-burmese-phonetic\` package instead, restart Fcitx 5, and add **Burmese (Bime)** in System Settings → Input Method.
 
 **Automatic updates on Linux:** install from the project's signed apt/dnf repository instead. See [Install](https://github.com/farout101/bime-reimagine/blob/master/docs/USER_GUIDE.md#12-ubuntu-debian-linux-mint) in the user guide.
 
-**macOS:** open the installer, then log out and back in and add **Burmese (Phonetic)** under Keyboard → Input Sources. The CI installer has no Apple notarization ticket. If macOS blocks it, build it locally using the repository's packaging guide.
+**macOS:** open the installer, then log out and back in and add **Burmese (Bime)** under Keyboard → Input Sources. The CI installer has no Apple notarization ticket. If macOS blocks it, build it locally using the repository's packaging guide.
 
 ## Typing
 
@@ -71,7 +71,7 @@ NOTES
 
 gh release create "$TAG" "$DEB" "$RPM" "$FDEB" "$FRPM" "$MAC" "$MSI" SHA256SUMS \
     --repo "$GITHUB_REPOSITORY" \
-    --title "Burmese Phonetic IME $VERSION" \
+    --title "Bime $VERSION" \
     --notes-file notes.md \
     --verify-tag
 rm notes.md

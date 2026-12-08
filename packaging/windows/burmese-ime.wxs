@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Windows installer for the Burmese phonetic IME. Built on Linux with wixl
+<!-- Windows installer for Bime. Built on Linux with wixl
      (packaging/windows/build-msi.sh). Installs the 64-bit and 32-bit TSF DLLs
-     and the settings app (Start menu: "Burmese (Phonetic) Settings"), and
+     and the settings app (Start menu: "Bime Settings"), and
      registers both DLLs (COM class + TSF profile under Burmese + keyboard
      categories) through their exported MsiRegister custom action. -->
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
   <Product Id="*"
-           Name="Burmese Phonetic IME"
+           Name="Bime"
            Language="1033"
            Version="$(var.Version)"
-           Manufacturer="Burmese IME contributors"
+           Manufacturer="Bime contributors"
            UpgradeCode="E9C5EB2D-BFE1-4E7A-AB6C-F2E7F227E3E6">
     <Package InstallerVersion="500"
              Compressed="yes"
@@ -39,8 +39,8 @@
           <Component Id="SettingsApp" Guid="3E6A1F0B-58C2-4A9D-9E7B-2C4D6F8A1B3C" Win64="yes">
             <File Id="SettingsExe" Name="bime-settings.exe" Source="bime-settings.exe" KeyPath="yes">
               <Shortcut Id="SettingsShortcut" Directory="ProgramMenuFolder"
-                        Name="Burmese (Phonetic) Settings" WorkingDirectory="INSTALLDIR"
-                        Description="Settings for the Burmese phonetic input method"
+                        Name="Bime Settings" WorkingDirectory="INSTALLDIR"
+                        Description="Settings for Bime, the Burmese phonetic input method"
                         Icon="AppIcon" IconIndex="0" />
             </File>
           </Component>
@@ -55,7 +55,7 @@
       <Directory Id="ProgramMenuFolder" />
     </Directory>
 
-    <Feature Id="Complete" Title="Burmese Phonetic IME" Level="1">
+    <Feature Id="Complete" Title="Bime" Level="1">
       <ComponentRef Id="Ime64" />
       <ComponentRef Id="Ime32" />
       <ComponentRef Id="SettingsApp" />

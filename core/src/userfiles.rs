@@ -29,7 +29,7 @@ pub const RESET_FILE: &str = "reset-learning";
 
 /// Header written at the top of a new `custom.tsv`.
 pub const CUSTOM_HEADER: &str = "\
-# Your own words for Burmese (Phonetic): one word per line, in Unicode Burmese.
+# Your own words for Bime: one word per line, in Unicode Burmese.
 # They are offered like common words, are never forgotten, and survive
 # \"Reset learning\". Lines starting with # are ignored.
 ";

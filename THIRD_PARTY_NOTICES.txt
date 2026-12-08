@@ -1,4 +1,4 @@
-Third-party material in Burmese Phonetic IME
+Third-party material in Bime
 ============================================
 
 With gratitude to Sayar Ye Kyaw Thu, whose myWord project gives this input

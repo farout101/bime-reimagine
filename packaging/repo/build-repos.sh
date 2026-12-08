@@ -15,7 +15,7 @@
 set -euo pipefail
 IN="$(cd "$1" && pwd)"
 OUT="$2"
-URL="${REPO_URL:-https://farout101.github.io/bime-reimagine/repo}"
+URL="${REPO_URL:-https://b-ime.site/repo}"
 : "${REPO_SIGNING_KEY:?REPO_SIGNING_KEY (armored secret key) is not set}"
 
 export GNUPGHOME="$(mktemp -d)"
@@ -40,13 +40,13 @@ cp "${debs[@]}" "$OUT/apt/pool/main/"
     apt-ftparchive packages pool > dists/stable/main/binary-amd64/Packages
     gzip -9kn dists/stable/main/binary-amd64/Packages
     apt-ftparchive \
-        -o APT::FTPArchive::Release::Origin="Burmese Phonetic IME" \
-        -o APT::FTPArchive::Release::Label="Burmese Phonetic IME" \
+        -o APT::FTPArchive::Release::Origin="Bime" \
+        -o APT::FTPArchive::Release::Label="Bime" \
         -o APT::FTPArchive::Release::Suite=stable \
         -o APT::FTPArchive::Release::Codename=stable \
         -o APT::FTPArchive::Release::Architectures=amd64 \
         -o APT::FTPArchive::Release::Components=main \
-        -o APT::FTPArchive::Release::Description="Burmese (Phonetic) input method" \
+        -o APT::FTPArchive::Release::Description="Bime: Burmese phonetic input method" \
         release dists/stable > dists/stable/Release
     "${SIGN[@]}" --clearsign -o dists/stable/InRelease dists/stable/Release
     "${SIGN[@]}" --armor --detach-sign -o dists/stable/Release.gpg dists/stable/Release
@@ -69,7 +69,7 @@ createrepo_c --quiet "$OUT/rpm"
 "${SIGN[@]}" --armor --detach-sign -o "$OUT/rpm/repodata/repomd.xml.asc" "$OUT/rpm/repodata/repomd.xml"
 cat > "$OUT/burmese-phonetic.repo" <<REPO
 [burmese-phonetic]
-name=Burmese (Phonetic) input method
+name=Bime (Burmese phonetic input method)
 baseurl=$URL/rpm
 enabled=1
 gpgcheck=1

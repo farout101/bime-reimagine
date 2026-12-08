@@ -1,4 +1,4 @@
-# Burmese IME: CI and releases.
+# Bime: CI and releases.
 #   every push / PR : lint, test, web build, and deb + rpm + macOS + msi packages
 #                     (downloadable from the run's "Artifacts", kept 30 days)
 #   tag vX.Y.Z      : + release: a GitHub Release with the four packages

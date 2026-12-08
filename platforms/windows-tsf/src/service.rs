@@ -396,7 +396,7 @@ impl ITfKeyEventSink_Impl for TextService_Impl {
 
 impl ITfFunction_Impl for TextService_Impl {
     fn GetDisplayName(&self) -> Result<windows::core::BSTR> {
-        Ok(windows::core::BSTR::from("Burmese (Phonetic) Settings"))
+        Ok(windows::core::BSTR::from("Bime Settings"))
     }
 }
 

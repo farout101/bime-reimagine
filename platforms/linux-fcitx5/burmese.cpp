@@ -1,4 +1,4 @@
-// Fcitx 5 adapter for the Burmese phonetic IME (KDE Plasma and other desktops
+// Fcitx 5 adapter for Bime (KDE Plasma and other desktops
 // that use Fcitx 5). Mirrors platforms/linux-ibus/ibus-engine-burmese: it only
 // translates keys and draws; all input behaviour lives in the Rust core
 // (linked statically, see CMakeLists.txt). Shares learned words and settings

@@ -24,7 +24,11 @@ fn main() {
     let rc = out.join("version.rc");
     std::fs::write(
         &rc,
-        version_info("burmese_ime_tsf.dll", "Burmese (Phonetic) input method", 2),
+        version_info(
+            "burmese_ime_tsf.dll",
+            "Bime: Burmese phonetic input method",
+            2,
+        ),
     )
     .unwrap();
     let obj = out.join("version.res.o");
@@ -54,13 +58,13 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "CompanyName", "Burmese Phonetic IME contributors"
+      VALUE "CompanyName", "Bime contributors"
       VALUE "FileDescription", "{description}"
       VALUE "FileVersion", "{v}"
       VALUE "InternalName", "{file}"
-      VALUE "LegalCopyright", "Apache License 2.0"
+      VALUE "LegalCopyright", "Copyright 2026 Mg Pyue. Apache License 2.0"
       VALUE "OriginalFilename", "{file}"
-      VALUE "ProductName", "Burmese Phonetic IME"
+      VALUE "ProductName", "Bime"
       VALUE "ProductVersion", "{v}"
     END
   END

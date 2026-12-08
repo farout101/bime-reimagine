@@ -1,4 +1,4 @@
-//! `bime`: terminal frontend for the Burmese IME engine.
+//! `bime`: terminal frontend for the Bime engine.
 //!
 //!   bime                 line mode: type romanized text, see candidates
 //!   bime mingalarpar     convert arguments and exit
@@ -67,7 +67,9 @@ fn print_candidates(engine: &Engine, input: &str) {
 }
 
 fn line_mode(engine: &Engine) -> io::Result<()> {
-    println!("Burmese IME: type romanized Burmese (e.g. mingalarpar, kyay zu tin par tal). Ctrl-D to quit.");
+    println!(
+        "Bime: type romanized Burmese (e.g. mingalarpar, kyay zu tin par tal). Ctrl-D to quit."
+    );
     println!("Legend: … predicted   ? spelled by rule   ! unconverted\n");
     let stdin = io::stdin();
     loop {
@@ -98,7 +100,7 @@ fn live_loop(engine: &mut Engine) -> io::Result<()> {
     let mut committed = String::new();
     queue!(
         out,
-        Print("Live Burmese IME. Type romanized text. Space/↑↓ choose, 1-9 or Enter commit, Esc cancel, ←→ edit word by word, Ctrl-Del forget, Ctrl-C quit.\r\n\r\n")
+        Print("Bime (live). Type romanized text. Space/↑↓ choose, 1-9 or Enter commit, Esc cancel, ←→ edit word by word, Ctrl-Del forget, Ctrl-C quit.\r\n\r\n")
     )?;
     loop {
         render(&mut out, &session, &committed)?;

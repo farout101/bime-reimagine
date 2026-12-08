@@ -1,6 +1,6 @@
 [package]
 name = "burmese-ime-ffi"
-description = "C ABI for the IBus and macOS Burmese IME adapters"
+description = "C ABI for the IBus and macOS Bime adapters"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

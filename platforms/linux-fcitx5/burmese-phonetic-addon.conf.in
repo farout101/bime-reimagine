@@ -1,5 +1,5 @@
 [Addon]
-Name=Burmese (Phonetic)
+Name=Burmese (Bime)
 Category=InputMethod
 Version=@BIME_VERSION@
 Library=libburmese-phonetic

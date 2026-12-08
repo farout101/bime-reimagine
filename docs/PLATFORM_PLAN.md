@@ -1,6 +1,6 @@
 # Platforms: status and roadmap
 
-Goal: "Burmese (Phonetic)" in each OS's own keyboard list, typing romanized Burmese
+Goal: "Burmese (Bime)" in each OS's own keyboard list, typing romanized Burmese
 in every app with an inline preedit, a candidate window, and Unicode output.
 Targets are **Linux**, **Windows**, and **experimental macOS**.
 
@@ -28,7 +28,7 @@ platform-specific focus and input-field signals.
 - Settings window `ibus-setup-burmese` (GTK 4 + libadwaita), opened from the
   engine's Preferences in GNOME; the engine re-reads `settings.toml` on focus.
 - Registered by `/usr/share/ibus/component/burmese-phonetic.xml`
-  (GNOME shows it as "Burmese (Phonetic)").
+  (GNOME shows it as "Burmese (Bime)").
 - Packages: `.deb` (`packaging/linux/build-deb.sh`), `.rpm` (`build-rpm.sh`).
 
 Open: test in Firefox, Chromium/Electron, LibreOffice, terminals; candidate
@@ -40,7 +40,7 @@ position on Wayland.
   `core` directly. Implements `ITfTextInputProcessorEx`, `ITfKeyEventSink`,
   `ITfCompositionSink`; synchronous edit sessions; own candidate popup placed
   with `ITfContextView::GetTextExt`.
-- Registered under LANGID 0x0455 as "Burmese (Phonetic)". x64 + x86 DLLs.
+- Registered under LANGID 0x0455 as "Burmese (Bime)". x64 + x86 DLLs.
 - Field purpose (`purpose.rs`): keyboard-disabled / empty-context compartments
   and password/PIN input scopes → no IME; `IS_PRIVATE` → convert, never learn.
 - `platforms/windows-settings`: Win32 settings app (Start menu shortcut, and the

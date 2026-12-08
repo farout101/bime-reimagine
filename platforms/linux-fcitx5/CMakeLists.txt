@@ -1,4 +1,4 @@
-# Fcitx 5 add-on for the Burmese phonetic IME. Build with packaging/linux/build-fcitx5.sh
+# Fcitx 5 add-on for Bime. Build with packaging/linux/build-fcitx5.sh
 # (it builds the Rust engine as a static library first), or:
 #   cargo rustc --release -p burmese-ime-ffi --crate-type staticlib
 #   cmake -B build -DBIME_STATICLIB=$PWD/target/release/libburmese_ime.a platforms/linux-fcitx5

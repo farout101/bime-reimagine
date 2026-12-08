@@ -35,7 +35,7 @@ body:
     attributes:
       label: What you did
       placeholder: |
-        1. Switched to Burmese (Phonetic) with Win+Space
+        1. Switched to Burmese (Bime) with Win+Space
         2. Typed mingalarpar
     validations:
       required: true

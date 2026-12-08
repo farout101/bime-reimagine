@@ -1,7 +1,7 @@
 #!/usr/bin/python3
-# Settings window for the Burmese phonetic IME (GTK 4 + libadwaita).
+# Settings window for Bime (GTK 4 + libadwaita).
 #
-# GNOME opens it from Settings > Keyboard > Input Sources > Burmese (Phonetic)
+# GNOME opens it from Settings > Keyboard > Input Sources > Burmese (Bime)
 # > Preferences (the component file names it as the engine's <setup>).
 # Every change is written to ~/.config/burmese-ime/settings.toml at once; the
 # input method picks it up the next time a text field gets focus.
@@ -27,7 +27,7 @@ SETTINGS = os.path.join(CONFIG_HOME, "burmese-ime", "settings.toml")
 DATA_HOME = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
 USER_DIR = os.path.join(DATA_HOME, "burmese-ime")
 CUSTOM_HEADER = (
-    "# Your own words for Burmese (Phonetic): one word per line, in Unicode Burmese.\n"
+    "# Your own words for Bime: one word per line, in Unicode Burmese.\n"
     "# They are offered like common words, are never forgotten, and survive\n"
     '# "Reset learning". Lines starting with # are ignored.\n'
 )
@@ -117,7 +117,7 @@ def save(values):
             return "true" if v else "false"
         return str(v) if isinstance(v, int) else f'"{v}"'
 
-    text = "# Burmese Phonetic IME settings (written by the settings window).\n"
+    text = "# Bime settings (written by the settings window).\n"
     text += "".join(f"{k} = {fmt(values[k])}\n" for k in DEFAULTS)
     os.makedirs(os.path.dirname(SETTINGS), exist_ok=True)
     tmp = SETTINGS + ".tmp"
@@ -128,7 +128,7 @@ def save(values):
 
 class SettingsWindow(Adw.ApplicationWindow):
     def __init__(self, app):
-        super().__init__(application=app, title="Burmese (Phonetic) Settings")
+        super().__init__(application=app, title="Bime Settings")
         self.set_default_size(560, 640)
         self.values = load()
 
@@ -185,7 +185,7 @@ class SettingsWindow(Adw.ApplicationWindow):
 
         about = Adw.PreferencesGroup(title="About")
         identity = Adw.ActionRow(
-            title="Burmese (Phonetic)",
+            title="Bime",
             subtitle="Development build" if VERSION.startswith("@") else f"Version {VERSION}",
         )
         if os.path.isfile(LOGO_PATH):

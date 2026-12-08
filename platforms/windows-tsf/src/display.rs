@@ -37,13 +37,13 @@ struct Attr {
 static ATTRS: [Attr; 2] = [
     Attr {
         guid: GUID_ATTR_INPUT,
-        description: "Burmese (Phonetic): unfinished text",
+        description: "Bime: unfinished text",
         bold: false,
         kind: TF_ATTR_CONVERTED,
     },
     Attr {
         guid: GUID_ATTR_FOCUS,
-        description: "Burmese (Phonetic): word being edited",
+        description: "Bime: word being edited",
         bold: true,
         kind: TF_ATTR_TARGET_CONVERTED,
     },

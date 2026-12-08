@@ -1,4 +1,4 @@
-# Testing Burmese (Phonetic) on a real computer
+# Testing Bime on a real computer
 
 Thank you for testing! This takes about **10–15 minutes**. You don't need to be a
 programmer. Tick each box; for anything that fails, open a
@@ -33,7 +33,7 @@ and desktop (GNOME, KDE…) on Linux.
 - [ ] Install it: `sudo apt install ./ibus-burmese-phonetic_*.deb` or
       `sudo dnf install ./ibus-burmese-phonetic-*.rpm`. No errors.
 - [ ] `ibus restart` (or log out and in).
-- [ ] **Settings → Keyboard → Input Sources → +** shows **Burmese → Burmese (Phonetic)**. Add it.
+- [ ] **Settings → Keyboard → Input Sources → +** shows **Burmese → Burmese (Bime)**. Add it.
 - [ ] **Super + Space** switches to it; the top bar shows **မ**.
 
 ### Typing
@@ -63,7 +63,7 @@ Do these in **Text Editor** (gedit) first, then repeat steps 1–3 in each app b
 
 ### Settings window
 
-- [ ] Open **Burmese (Phonetic) Settings** from the app list (or Input Sources → ⋮ → Preferences).
+- [ ] Open **Bime Settings** from the app list (or Input Sources → ⋮ → Preferences).
       (Needs Ubuntu 24.04+, Debian 13+ or Fedora; on older systems skip this section.)
 - [ ] Change **Space key** to "Commit the word". In gedit, `sar` + Space now puts စား in directly. Change it back.
 - [ ] Switch **Burmese digits** on: typing `123` gives ၁၂၃.
@@ -76,7 +76,7 @@ Do these in **Text Editor** (gedit) first, then repeat steps 1–3 in each app b
 ### Remove
 
 - [ ] `sudo apt remove ibus-burmese-phonetic` / `sudo dnf remove ibus-burmese-phonetic`, then
-      `ibus restart`: Burmese (Phonetic) is gone from Input Sources (remove it from the list if it's still shown).
+      `ibus restart`: Burmese (Bime) is gone from Input Sources (remove it from the list if it's still shown).
 
 ### KDE Plasma (Fcitx 5)
 
@@ -96,7 +96,7 @@ appears next to the text.
 - [ ] Run it. If **"Windows protected your PC"** appears: **More info → Run anyway**
       (expected until the installer is signed). Accept the admin prompt. No errors.
 - [ ] **Settings → Time & language → Language & region → Add a language → Burmese (Myanmar)**.
-- [ ] **Burmese → ⋯ → Language options → Keyboards → Add a keyboard → Burmese (Phonetic)** is in the list. Add it.
+- [ ] **Burmese → ⋯ → Language options → Keyboards → Add a keyboard → Burmese (Bime)** is in the list. Add it.
 - [ ] **Win + Space** switches to it (the taskbar shows the Burmese keyboard).
 - [ ] Note whether you had to sign out and in before it appeared.
 
@@ -121,7 +121,7 @@ that shows no underline.
 
 ### Settings app
 
-- [ ] Start menu → **Burmese (Phonetic) Settings** opens.
+- [ ] Start menu → **Bime Settings** opens.
 - [ ] Change **Space key**, **Burmese digits**, **Candidates per page** and **Text size**: each change applies to the next word you type (no restart).
 - [ ] **Colours → Dark**: the suggestion window turns dark.
 - [ ] **My words…** opens Notepad; add a word, save, and it's offered first in Notepad.
@@ -129,8 +129,8 @@ that shows no underline.
 
 ### Remove
 
-- [ ] **Settings → Apps → Installed apps → Burmese Phonetic IME → Uninstall**. Afterwards
-      Burmese (Phonetic) is no longer offered as a keyboard.
+- [ ] **Settings → Apps → Installed apps → Bime → Uninstall**. Afterwards
+      Burmese (Bime) is no longer offered as a keyboard.
 
 ---
 
@@ -139,7 +139,7 @@ that shows no underline.
 - [ ] Record the macOS version and whether the Mac uses Apple silicon or Intel.
 - [ ] Download the universal `.pkg` from the [latest release](https://github.com/farout101/bime-reimagine/releases/latest)
       and compare its SHA-256 hash with `SHA256SUMS`. Record any Installer or Gatekeeper message.
-- [ ] Log out and back in. Add **Burmese (Phonetic)** in
+- [ ] Log out and back in. Add **Burmese (Bime)** in
       **System Settings → Keyboard → Text Input → Edit** and select it from the input menu.
 - [ ] In TextEdit, type `mingalarpar`, check that the candidate list appears,
       navigate with Space, and use Enter to commit **မင်္ဂလာပါ**.

@@ -1,6 +1,6 @@
-# Burmese IME (reimagined)
+# Bime
 
-Burmese (Phonetic) is a modern reimagining of Burglish-style typing.
+Bime is a free, open-source phonetic Burmese keyboard, a modern reimagining of Burglish-style typing.
 Spell Burmese sounds using your English keyboard and get Unicode Burmese.
 
 ```
@@ -10,7 +10,7 @@ naykaunglar          → နေကောင်းလား
 mhar / htarr         → မှာ / ထား
 ```
 
-**Install** (full steps: [installation guide](https://farout101.github.io/bime-reimagine/install.html)):
+**Install** (full steps: [installation guide](https://b-ime.site/install.html)):
 
 * **Ubuntu / Debian / Fedora:** from the signed package repository, so updates come
   with your system updates; or download the `.deb` / `.rpm`.
@@ -39,8 +39,8 @@ Burmese sound, word-by-word editing, settings and troubleshooting.
 | `.` `:` after a syllable | creaky / high tone (`nay.` → နေ့, `kar:` → ကား) |
 | `,` `.` outside a word | ၊ ။ |
 
-**Settings:** on Linux, GNOME Settings → Keyboard → Burmese (Phonetic) → Preferences
-(or "Burmese (Phonetic) Settings" in the app list); on Windows, "Burmese (Phonetic)
+**Settings:** on Linux, GNOME Settings → Keyboard → Burmese (Bime) → Preferences
+(or "Bime Settings" in the app list); on Windows, "Burmese (Bime)
 Settings" in the Start menu. They cover the Space key, the toggle key, Burmese
 digits and punctuation, candidates per page, list layout, learning on/off, and on
 Windows the candidate text size and colours. Stored in
@@ -145,7 +145,8 @@ myWord: Syllable, Word and Phrase Segmenter for Burmese, Ye Kyaw Thu, Sept 2021,
 
 ## License
 
-Apache License 2.0, see [`LICENSE`](LICENSE). The dictionary is built from the
+Copyright 2026 Mg Pyue. Licensed under the Apache License 2.0, see
+[`LICENSE`](LICENSE). The dictionary is built from the
 [myWord](https://github.com/ye-kyaw-thu/myWord) word lists by Ye Kyaw Thu (MIT),
 see [`THIRD_PARTY_NOTICES.txt`](THIRD_PARTY_NOTICES.txt) and
 [`core/data/README.md`](core/data/README.md).

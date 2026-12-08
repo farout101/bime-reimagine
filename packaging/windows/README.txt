@@ -1,4 +1,4 @@
-Burmese Phonetic IME for Windows
+Bime for Windows
 ================================
 
 Type Burmese the way it sounds, in Latin letters, and get Unicode Burmese:
@@ -7,7 +7,7 @@ Type Burmese the way it sounds, in Latin letters, and get Unicode Burmese:
 Turn it on (once):
   Settings > Time & language > Language & region > Add a language > Burmese
   (Myanmar). Then Burmese > Language options > Keyboards > Add a keyboard >
-  Burmese (Phonetic).
+  Burmese (Bime).
 
 Switch keyboards: Win + Space.
 
@@ -23,7 +23,7 @@ Typing:
   : (in a word)       high tone (kar: -> ကား)
   , and . otherwise   ၊ and ။
 
-Settings: Start menu > "Burmese (Phonetic) Settings" (Space key, toggle key,
+Settings: Start menu > "Bime Settings" (Space key, toggle key,
 Burmese digits/punctuation, candidates per page, layout, text size, colours,
 learning). Changes apply from the next word you type.
 
