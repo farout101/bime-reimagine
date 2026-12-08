@@ -20,15 +20,15 @@ if [[ "$PKG" == http* ]]; then
         apt-get update -qq && apt-get install -y -qq ca-certificates curl dbus-daemon >/dev/null
         # --- as in docs/USER_GUIDE.md
         install -d -m 0755 /etc/apt/keyrings
-        curl -fsSL "$PKG/burmify.asc" -o /etc/apt/keyrings/burmify.asc
-        curl -fsSL "$PKG/burmify.sources" -o /etc/apt/sources.list.d/burmify.sources
+        curl -fsSL "$PKG/key.asc" -o /etc/apt/keyrings/burmese-phonetic.asc
+        curl -fsSL "$PKG/burmese-phonetic.sources" -o /etc/apt/sources.list.d/burmese-phonetic.sources
         apt-get update -qq
         apt-get install -y -qq $NAME >/dev/null
         # ---
     else
         dnf install -y -q dbus-daemon >/dev/null
         # --- as in docs/USER_GUIDE.md
-        curl -fsSL "$PKG/burmify.repo" -o /etc/yum.repos.d/burmify.repo
+        curl -fsSL "$PKG/burmese-phonetic.repo" -o /etc/yum.repos.d/burmese-phonetic.repo
         dnf install -y -q $NAME >/dev/null
         # ---
         rpm -q --qf '%{NAME} signed: %{SIGPGP:pgpsig}%{RSAHEADER:pgpsig}\n' $NAME

@@ -6,12 +6,12 @@
 # Needs: apt-ftparchive (apt-utils), createrepo_c, rpmsign (rpm), gpg.
 # The signing key comes from REPO_SIGNING_KEY (ASCII-armored secret key, no
 # passphrase; a GitHub Actions secret). Output layout, under <output dir>:
-#   burmify.asc                   public key
+#   key.asc                       public key
 #   apt/dists/stable/…            apt: deb [signed-by=…] <url>/apt stable main
 #   apt/pool/main/*.deb
 #   rpm/*.rpm, rpm/repodata/…     dnf (packages and metadata signed)
-#   burmify.repo                  dnf repo file
-#   burmify.sources               apt source (deb822)
+#   burmese-phonetic.repo         dnf repo file
+#   burmese-phonetic.sources      apt source (deb822)
 set -euo pipefail
 IN="$(cd "$1" && pwd)"
 OUT="$2"
@@ -26,8 +26,7 @@ KEYID="$(gpg --batch --with-colons --list-secret-keys | awk -F: '/^fpr/ {print $
 SIGN=(gpg --batch --yes --pinentry-mode loopback --local-user "$KEYID" --digest-algo SHA256)
 
 rm -rf "$OUT" && mkdir -p "$OUT/apt/pool/main" "$OUT/apt/dists/stable/main/binary-amd64" "$OUT/rpm"
-gpg --batch --armor --export "$KEYID" > "$OUT/burmify.asc"
-cp "$OUT/burmify.asc" "$OUT/key.asc"
+gpg --batch --armor --export "$KEYID" > "$OUT/key.asc"
 
 # ---- apt
 shopt -s nullglob
@@ -61,8 +60,6 @@ Suites: stable
 Components: main
 Signed-By: /etc/apt/keyrings/burmese-phonetic.asc
 SRC
-sed 's@/etc/apt/keyrings/burmese-phonetic.asc@/etc/apt/keyrings/burmify.asc@' \
-    "$OUT/burmese-phonetic.sources" > "$OUT/burmify.sources"
 
 # ---- dnf
 cp "${rpms[@]}" "$OUT/rpm/"
@@ -81,6 +78,5 @@ gpgcheck=1
 repo_gpgcheck=1
 gpgkey=$URL/key.asc
 REPO
-sed 's@/key\.asc$@/burmify.asc@' "$OUT/burmese-phonetic.repo" > "$OUT/burmify.repo"
 
 echo "repositories in $OUT (key $KEYID): ${#debs[@]} deb, ${#rpms[@]} rpm" >&2

@@ -78,8 +78,8 @@ Download the file for your system from the
 
    ```sh
    sudo install -d -m 0755 /etc/apt/keyrings
-   sudo curl -fsSL https://burmify.site/repo/burmify.asc -o /etc/apt/keyrings/burmify.asc
-   sudo curl -fsSL https://burmify.site/repo/burmify.sources -o /etc/apt/sources.list.d/burmify.sources && sudo rm -f /etc/apt/sources.list.d/burmese-phonetic.sources
+   sudo curl -fsSL https://burmify.site/repo/key.asc -o /etc/apt/keyrings/burmese-phonetic.asc
+   sudo curl -fsSL https://burmify.site/repo/burmese-phonetic.sources -o /etc/apt/sources.list.d/burmese-phonetic.sources
    sudo apt update
    sudo apt install burmify-ibus
    ```
@@ -110,7 +110,7 @@ Download the file for your system from the
    versions arrive with your normal system updates):
 
    ```sh
-   sudo curl -fsSL https://burmify.site/repo/burmify.repo -o /etc/yum.repos.d/burmify.repo && sudo rm -f /etc/yum.repos.d/burmese-phonetic.repo
+   sudo curl -fsSL https://burmify.site/repo/burmese-phonetic.repo -o /etc/yum.repos.d/burmese-phonetic.repo
    sudo dnf install burmify-ibus
    ```
 
@@ -650,8 +650,8 @@ one save can overwrite the other.
 * Ubuntu/Debian: `sudo apt remove burmify-ibus`
 * Fedora: `sudo dnf remove burmify-ibus`
 * To also remove the package repository: Ubuntu/Debian
-  `sudo rm /etc/apt/sources.list.d/burmify.sources /etc/apt/keyrings/burmify.asc`,
-  Fedora `sudo rm /etc/yum.repos.d/burmify.repo`
+  `sudo rm /etc/apt/sources.list.d/burmese-phonetic.sources /etc/apt/keyrings/burmese-phonetic.asc`,
+  Fedora `sudo rm /etc/yum.repos.d/burmese-phonetic.repo`
 * Windows: Settings → Apps → Installed apps → **Burmify** → Uninstall
 
 Your learned words and settings stay in the folders above until you delete them.
