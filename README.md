@@ -14,7 +14,7 @@ mhar / htarr         → မှာ / ထား
 
 * **Ubuntu / Debian / Fedora:** from the signed package repository, so updates come
   with your system updates; or download the `.deb` / `.rpm`.
-* **KDE Plasma:** the Fcitx 5 package `fcitx5-burmese-phonetic`.
+* **KDE Plasma:** the Fcitx 5 package `burmify-fcitx5`.
 * **Windows 10/11 (x64):** download the `.msi`.
   The [Winget submission](https://github.com/microsoft/winget-pkgs/pull/499558) is pending.
 * **macOS:** an experimental universal `.pkg`.

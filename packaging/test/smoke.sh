@@ -3,16 +3,16 @@
 #   packaging/test/smoke.sh <package.deb|package.rpm>
 #   packaging/test/smoke.sh <repository URL> [ibus|fcitx5]
 #       (…/repo: the apt/dnf repositories, added exactly as the user guide says)
-# A fcitx5-burmese-phonetic package (or "fcitx5" with a URL) is tested through a
+# A burmify-fcitx5 package (or "fcitx5" with a URL) is tested through a
 # headless Fcitx 5 instead of IBus.
 # Meant for a throwaway container (CI runs it in ubuntu, debian and fedora
 # images): it installs packages system-wide.
 set -euo pipefail
 PKG="$1"
 FLAVOR="${2:-ibus}"
-case "$(basename "$PKG")" in fcitx5-*) FLAVOR=fcitx5 ;; esac
-NAME=ibus-burmese-phonetic
-[ "$FLAVOR" = fcitx5 ] && NAME=fcitx5-burmese-phonetic
+case "$(basename "$PKG")" in burmify-fcitx5[-_]*|fcitx5-burmese-phonetic[-_]*) FLAVOR=fcitx5 ;; esac
+NAME=burmify-ibus
+[ "$FLAVOR" = fcitx5 ] && NAME=burmify-fcitx5
 cd "$(dirname "$0")"
 if [[ "$PKG" == http* ]]; then
     if command -v apt-get >/dev/null; then

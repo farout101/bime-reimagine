@@ -64,7 +64,7 @@ sudo install -d -m 0755 /etc/apt/keyrings
 sudo curl -fsSL https://burmify.site/repo/key.asc -o /etc/apt/keyrings/burmese-phonetic.asc
 sudo curl -fsSL https://burmify.site/repo/burmese-phonetic.sources -o /etc/apt/sources.list.d/burmese-phonetic.sources
 sudo apt update
-sudo apt install ibus-burmese-phonetic</code></pre>
+sudo apt install burmify-ibus</code></pre>
           <button class="copy" type="button" data-copy="cmd-apt">Copy</button>
         </div>
         <p class="note">What this does: saves the project’s signing key, adds the repository, and installs the keyboard. Packages are checked against its signature (see <a href="#verify">check a download</a>).</p>
@@ -72,7 +72,7 @@ sudo apt install ibus-burmese-phonetic</code></pre>
         <h3>Or: download the package</h3>
         <p>Download <a data-download="deb" href="https://github.com/farout101/burmify/releases/latest" target="_blank" rel="noopener">the .deb file</a>, then in the folder you saved it to:</p>
         <div class="command">
-          <pre id="cmd-deb"><code>sudo apt install ./ibus-burmese-phonetic_*_amd64.deb</code></pre>
+          <pre id="cmd-deb"><code>sudo apt install ./burmify-ibus_*_amd64.deb</code></pre>
           <button class="copy" type="button" data-copy="cmd-deb">Copy</button>
         </div>
         <p class="note">Keep the <code>./</code>: it tells apt to use the file. You’ll need to download new versions yourself.</p>
@@ -94,7 +94,7 @@ sudo apt install ibus-burmese-phonetic</code></pre>
         <p>Updates arrive with your normal system updates (GNOME Software, or <code>sudo dnf upgrade</code>). In a terminal:</p>
         <div class="command">
           <pre id="cmd-dnf"><code>sudo curl -fsSL https://burmify.site/repo/burmese-phonetic.repo -o /etc/yum.repos.d/burmese-phonetic.repo
-sudo dnf install ibus-burmese-phonetic</code></pre>
+sudo dnf install burmify-ibus</code></pre>
           <button class="copy" type="button" data-copy="cmd-dnf">Copy</button>
         </div>
         <p class="note">dnf asks once to import the signing key. Check that it shows the fingerprint <code>804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F</code>, then answer <kbd>y</kbd>.</p>
@@ -102,7 +102,7 @@ sudo dnf install ibus-burmese-phonetic</code></pre>
         <h3>Or: download the package</h3>
         <p>Download <a data-download="rpm" href="https://github.com/farout101/burmify/releases/latest" target="_blank" rel="noopener">the .rpm file</a>, then in its folder:</p>
         <div class="command">
-          <pre id="cmd-rpm"><code>sudo dnf install ./ibus-burmese-phonetic-*.x86_64.rpm</code></pre>
+          <pre id="cmd-rpm"><code>sudo dnf install ./burmify-ibus-*.x86_64.rpm</code></pre>
           <button class="copy" type="button" data-copy="cmd-rpm">Copy</button>
         </div>
 
@@ -118,9 +118,9 @@ sudo dnf install ibus-burmese-phonetic</code></pre>
         <p>Add the repository as for <a href="#ubuntu">Ubuntu</a> or <a href="#fedora">Fedora</a> (all lines except the last), then install the Fcitx 5 package instead:</p>
         <div class="command">
           <pre id="cmd-fcitx"><code># Kubuntu, KDE neon, Debian KDE
-sudo apt install fcitx5-burmese-phonetic
+sudo apt install burmify-fcitx5
 # Fedora KDE
-sudo dnf install fcitx5-burmese-phonetic</code></pre>
+sudo dnf install burmify-fcitx5</code></pre>
           <button class="copy" type="button" data-copy="cmd-fcitx">Copy</button>
         </div>
         <h3>Or: download the package</h3>
@@ -174,7 +174,7 @@ sudo dnf install fcitx5-burmese-phonetic</code></pre>
         <h2 id="uninstall-title">Update or remove</h2>
         <ul>
           <li><strong>Updates:</strong> on Linux, the signed repository delivers updates through your package manager. For a standalone installer, download and install the newer release. Learned words and settings are kept.</li>
-          <li><strong>Remove on Linux:</strong> <code>sudo apt remove ibus-burmese-phonetic</code> or <code>sudo dnf remove ibus-burmese-phonetic</code> (or the <code>fcitx5-</code> package). To remove the repository too: delete <code>/etc/apt/sources.list.d/burmese-phonetic.sources</code> and <code>/etc/apt/keyrings/burmese-phonetic.asc</code>, or <code>/etc/yum.repos.d/burmese-phonetic.repo</code>.</li>
+          <li><strong>Remove on Linux:</strong> <code>sudo apt remove burmify-ibus</code> or <code>sudo dnf remove burmify-ibus</code> (or the <code>fcitx5-</code> package). To remove the repository too: delete <code>/etc/apt/sources.list.d/burmese-phonetic.sources</code> and <code>/etc/apt/keyrings/burmese-phonetic.asc</code>, or <code>/etc/yum.repos.d/burmese-phonetic.repo</code>.</li>
           <li><strong>Remove on Windows:</strong> <strong>Settings → Apps → Installed apps → Burmify → Uninstall</strong>.</li>
           <li>Your learned words stay on your computer until you delete them. See <a href="learning.html#files">where they are</a>.</li>
         </ul>

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build dist/ibus-burmese-phonetic-<version>-1.<arch>.rpm for Fedora.
+# Build dist/burmify-ibus-<version>-1.<arch>.rpm for Fedora.
 # Needs: cargo, rpmbuild. Easiest in a Fedora container:
 #   docker run --rm -v "$PWD":/src -w /src fedora:latest sh -c \
 #     'dnf -y -q install cargo rpm-build && packaging/linux/build-rpm.sh'
@@ -7,7 +7,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 
-PKG=ibus-burmese-phonetic
+PKG=burmify-ibus
 VERSION="$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)"
 TOP="$ROOT/target/rpm"
 STAGE="$TOP/stage"
@@ -43,6 +43,8 @@ URL:            https://burmify.site
 Requires:       ibus >= 1.5.0
 Requires:       python3 >= 3.8
 Requires:       python3-gobject
+Provides:       ibus-burmese-phonetic = %{version}-%{release}
+Obsoletes:      ibus-burmese-phonetic < %{version}-%{release}
 # For the settings window only.
 Recommends:     gtk4
 Recommends:     libadwaita >= 1.4

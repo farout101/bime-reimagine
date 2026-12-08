@@ -17,13 +17,14 @@ if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null; then
 fi
 
 cd dist
-DEB="$(ls ibus-burmese-phonetic_"$VERSION"_*.deb)"
-RPM="$(ls ibus-burmese-phonetic-"$VERSION"-*.rpm)"
-FDEB="$(ls fcitx5-burmese-phonetic_"$VERSION"_*.deb)"
-FRPM="$(ls fcitx5-burmese-phonetic-"$VERSION"-*.rpm)"
+DEB="$(ls burmify-ibus_"$VERSION"_*.deb)"
+RPM="$(ls burmify-ibus-"$VERSION"-*.rpm)"
+FDEB="$(ls burmify-fcitx5_"$VERSION"_*.deb)"
+FRPM="$(ls burmify-fcitx5-"$VERSION"-*.rpm)"
 MAC="BurmesePhoneticIME-$VERSION-macOS-universal.pkg"
 MSI="$(ls BurmesePhoneticIME-"$VERSION"-x64.msi)"
-sha256sum "$DEB" "$RPM" "$FDEB" "$FRPM" "$MAC" "$MSI" > SHA256SUMS
+TRANSITIONS=(ibus-burmese-phonetic_"${VERSION}"_*.deb fcitx5-burmese-phonetic_"${VERSION}"_*.deb)
+sha256sum "$DEB" "$RPM" "$FDEB" "$FRPM" "$MAC" "$MSI" "${TRANSITIONS[@]}" > SHA256SUMS
 cat SHA256SUMS
 
 # The annotated tag's message becomes the top of the release notes.
@@ -50,7 +51,7 @@ $MESSAGE
 
 **Fedora:** \`sudo dnf install ./$RPM\`, then \`ibus restart\` and add the input source the same way.
 
-**Fcitx 5 (KDE Plasma):** install the \`fcitx5-burmese-phonetic\` package instead, restart Fcitx 5, and add **Burmese (Burmify)** in System Settings → Input Method.
+**Fcitx 5 (KDE Plasma):** install the \`burmify-fcitx5\` package instead, restart Fcitx 5, and add **Burmese (Burmify)** in System Settings → Input Method.
 
 **Automatic updates on Linux:** install from the project's signed apt/dnf repository instead. See [Install](https://github.com/farout101/burmify/blob/master/docs/USER_GUIDE.md#12-ubuntu-debian-linux-mint) in the user guide.
 
@@ -69,7 +70,7 @@ The dictionary comes from [myWord](https://github.com/ye-kyaw-thu/myWord) by **S
 If the Windows package is unsigned, SmartScreen may ask you to confirm. Check downloads against \`SHA256SUMS\`.
 NOTES
 
-gh release create "$TAG" "$DEB" "$RPM" "$FDEB" "$FRPM" "$MAC" "$MSI" SHA256SUMS \
+gh release create "$TAG" "$DEB" "$RPM" "$FDEB" "$FRPM" "$MAC" "$MSI" "${TRANSITIONS[@]}" SHA256SUMS \
     --repo "$GITHUB_REPOSITORY" \
     --title "Burmify $VERSION" \
     --notes-file notes.md \

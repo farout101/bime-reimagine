@@ -102,7 +102,9 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: fcitx5-deb
-          path: dist/fcitx5-*.deb
+          path: |
+            dist/burmify-fcitx5_*.deb
+            dist/fcitx5-burmese-phonetic_*.deb
           retention-days: 30
 
   fcitx5-rpm:
@@ -116,7 +118,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: fcitx5-rpm
-          path: dist/fcitx5-*.rpm
+          path: dist/burmify-fcitx5-*.rpm
           retention-days: 30
 
   # Install the freshly built packages on clean systems and type through IBus
@@ -140,8 +142,8 @@ jobs:
       - name: Install and type
         run: |
           case "${{ matrix.image }}" in
-            fedora*) pkg="$(ls "$PWD"/dist/${{ matrix.frontend }}-*.rpm)" ;;
-            *) pkg="$(ls "$PWD"/dist/${{ matrix.frontend }}-*.deb)" ;;
+            fedora*) pkg="$(ls "$PWD"/dist/burmify-${{ matrix.frontend }}-*.rpm)" ;;
+            *) pkg="$(ls "$PWD"/dist/burmify-${{ matrix.frontend }}_*.deb)" ;;
           esac
           packaging/test/smoke.sh "$pkg"
 

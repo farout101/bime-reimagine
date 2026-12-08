@@ -65,8 +65,8 @@ Download the file for your system from the
 
 | File | For |
 |---|---|
-| `ibus-burmese-phonetic_<version>_amd64.deb` | Ubuntu, Debian, Linux Mint |
-| `ibus-burmese-phonetic-<version>-1.x86_64.rpm` | Fedora |
+| `burmify-ibus_<version>_amd64.deb` | Ubuntu, Debian, Linux Mint |
+| `burmify-ibus-<version>-1.x86_64.rpm` | Fedora |
 | `BurmesePhoneticIME-<version>-x64.msi` | Windows 10 / 11 |
 | `BurmesePhoneticIME-<version>-macOS-universal.pkg` | macOS |
 | `SHA256SUMS` | optional: check the download with `sha256sum -c SHA256SUMS --ignore-missing` |
@@ -81,7 +81,7 @@ Download the file for your system from the
    sudo curl -fsSL https://burmify.site/repo/key.asc -o /etc/apt/keyrings/burmese-phonetic.asc
    sudo curl -fsSL https://burmify.site/repo/burmese-phonetic.sources -o /etc/apt/sources.list.d/burmese-phonetic.sources
    sudo apt update
-   sudo apt install ibus-burmese-phonetic
+   sudo apt install burmify-ibus
    ```
 
    (If `curl` is missing: `sudo apt install curl`.) The repository and its
@@ -93,7 +93,7 @@ Download the file for your system from the
 
    ```sh
    cd ~/Downloads
-   sudo apt install ./ibus-burmese-phonetic_*_amd64.deb
+   sudo apt install ./burmify-ibus_*_amd64.deb
    ```
 2. Install a Burmese font if Burmese text shows as boxes:
    `sudo apt install fonts-noto-core`
@@ -111,7 +111,7 @@ Download the file for your system from the
 
    ```sh
    sudo curl -fsSL https://burmify.site/repo/burmese-phonetic.repo -o /etc/yum.repos.d/burmese-phonetic.repo
-   sudo dnf install ibus-burmese-phonetic
+   sudo dnf install burmify-ibus
    ```
 
    dnf asks you to accept the repository's signing key the first time; its
@@ -121,7 +121,7 @@ Download the file for your system from the
 
    ```sh
    cd ~/Downloads
-   sudo dnf install ./ibus-burmese-phonetic-*.x86_64.rpm
+   sudo dnf install ./burmify-ibus-*.x86_64.rpm
    ```
 2. If Burmese text shows as boxes: `sudo dnf install google-noto-sans-myanmar-fonts`
 3. `ibus restart` (or log out and back in).
@@ -151,15 +151,15 @@ KDE Plasma (especially on Wayland) works best with Fcitx 5: use the next section
 There is a separate package for **Fcitx 5**, with the same engine, learned words
 and settings as the IBus version.
 
-1. Install `fcitx5-burmese-phonetic`. From the package repository (set it up as in
+1. Install `burmify-fcitx5`. From the package repository (set it up as in
    [1.2](#12-ubuntu-debian-linux-mint) / [1.3](#13-fedora), then):
 
    ```sh
-   sudo apt install fcitx5-burmese-phonetic     # Ubuntu, Debian, KDE neon, Kubuntu
-   sudo dnf install fcitx5-burmese-phonetic     # Fedora KDE
+   sudo apt install burmify-fcitx5     # Ubuntu, Debian, KDE neon, Kubuntu
+   sudo dnf install burmify-fcitx5     # Fedora KDE
    ```
 
-   or download `fcitx5-burmese-phonetic_*.deb` / `fcitx5-burmese-phonetic-*.rpm`
+   or download `burmify-fcitx5_*.deb` / `burmify-fcitx5-*.rpm`
    from the release and install the file the same way.
 2. Make Fcitx 5 your input method framework:
    * **KDE Plasma on Wayland:** System Settings → Keyboard → **Virtual Keyboard** → **Fcitx 5**, then log out and in.
@@ -647,8 +647,8 @@ one save can overwrite the other.
 
 **Uninstall:**
 
-* Ubuntu/Debian: `sudo apt remove ibus-burmese-phonetic`
-* Fedora: `sudo dnf remove ibus-burmese-phonetic`
+* Ubuntu/Debian: `sudo apt remove burmify-ibus`
+* Fedora: `sudo dnf remove burmify-ibus`
 * To also remove the package repository: Ubuntu/Debian
   `sudo rm /etc/apt/sources.list.d/burmese-phonetic.sources /etc/apt/keyrings/burmese-phonetic.asc`,
   Fedora `sudo rm /etc/yum.repos.d/burmese-phonetic.repo`

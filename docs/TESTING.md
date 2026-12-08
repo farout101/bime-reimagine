@@ -30,8 +30,8 @@ and desktop (GNOME, KDE…) on Linux.
 
 - [ ] Download the `.deb` (Ubuntu/Debian) or `.rpm` (Fedora) from the
       [latest release](https://github.com/farout101/burmify/releases/latest).
-- [ ] Install it: `sudo apt install ./ibus-burmese-phonetic_*.deb` or
-      `sudo dnf install ./ibus-burmese-phonetic-*.rpm`. No errors.
+- [ ] Install it: `sudo apt install ./burmify-ibus_*.deb` or
+      `sudo dnf install ./burmify-ibus-*.rpm`. No errors.
 - [ ] `ibus restart` (or log out and in).
 - [ ] **Settings → Keyboard → Input Sources → +** shows **Burmese → Burmese (Burmify)**. Add it.
 - [ ] **Super + Space** switches to it; the top bar shows **မ**.
@@ -75,12 +75,12 @@ Do these in **Text Editor** (gedit) first, then repeat steps 1–3 in each app b
 
 ### Remove
 
-- [ ] `sudo apt remove ibus-burmese-phonetic` / `sudo dnf remove ibus-burmese-phonetic`, then
+- [ ] `sudo apt remove burmify-ibus` / `sudo dnf remove burmify-ibus`, then
       `ibus restart`: Burmese (Burmify) is gone from Input Sources (remove it from the list if it's still shown).
 
 ### KDE Plasma (Fcitx 5)
 
-Install `fcitx5-burmese-phonetic` instead and follow
+Install `burmify-fcitx5` instead and follow
 [the guide](USER_GUIDE.md#kde-plasma-and-other-fcitx-5-desktops). Then repeat
 **Typing** steps 1–10 in Kate and in Firefox, and note whether the suggestion list
 appears next to the text.

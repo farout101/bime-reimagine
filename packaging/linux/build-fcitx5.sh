@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Build the Fcitx 5 add-on package: dist/fcitx5-burmese-phonetic_<version>_amd64.deb
-# or dist/fcitx5-burmese-phonetic-<version>-1.x86_64.rpm.
+# Build the Fcitx 5 add-on package: dist/burmify-fcitx5_<version>_amd64.deb
+# or dist/burmify-fcitx5-<version>-1.x86_64.rpm.
 #
 #   packaging/linux/build-fcitx5.sh deb    (on the oldest Debian/Ubuntu to support)
 #   packaging/linux/build-fcitx5.sh rpm    (on the oldest Fedora to support)
@@ -13,7 +13,7 @@ set -euo pipefail
 KIND="${1:?usage: build-fcitx5.sh deb|rpm}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
-PKG=fcitx5-burmese-phonetic
+PKG=burmify-fcitx5
 VERSION="$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)"
 TARGET_DIR="${CARGO_TARGET_DIR:-target}"
 WORK="$TARGET_DIR/fcitx5"
@@ -37,7 +37,7 @@ install -Dm644 THIRD_PARTY_NOTICES.txt "$STAGE/$DOC/THIRD_PARTY_NOTICES.txt"
 DESCRIPTION="Type Burmese the way it sounds in Latin letters and get Unicode Burmese,
 like a Japanese romaji IME: mingalarpar -> မင်္ဂလာပါ. This is the Fcitx 5
 version (KDE Plasma and other desktops that use Fcitx 5); the same engine,
-learned words and settings as ibus-burmese-phonetic.
+learned words and settings as burmify-ibus.
 
 The dictionary is derived from myWord by Ye Kyaw Thu
 (https://github.com/ye-kyaw-thu/myWord, MIT License)."
@@ -57,6 +57,8 @@ if [ "$KIND" = deb ]; then
         echo "Installed-Size: $(du -sk "$STAGE/usr" | cut -f1)"
         echo "Depends: fcitx5, $DEPS"
         echo "Recommends: fonts-noto-core | fonts-padauk"
+        echo "Breaks: fcitx5-burmese-phonetic (<< $VERSION)"
+        echo "Replaces: fcitx5-burmese-phonetic (<< $VERSION)"
         echo "Section: utils"
         echo "Priority: optional"
         echo "Homepage: https://burmify.site"
@@ -65,6 +67,7 @@ if [ "$KIND" = deb ]; then
     } > "$STAGE/DEBIAN/control"
     OUT="dist/${PKG}_${VERSION}_${ARCH}.deb"
     dpkg-deb --root-owner-group --build "$STAGE" "$OUT"
+    bash packaging/linux/build-transition-deb.sh fcitx5-burmese-phonetic "$PKG" "$VERSION" "$ARCH"
 else
     TOP="$ROOT/$WORK/rpm"
     mkdir -p "$TOP"/{BUILD,RPMS,SPECS,SRPMS,SOURCES}
@@ -77,6 +80,8 @@ Summary:        Burmify: phonetic Burmese input method for Fcitx 5
 License:        Apache-2.0 AND MIT
 URL:            https://burmify.site
 Requires:       fcitx5
+Provides:       fcitx5-burmese-phonetic = %{version}-%{release}
+Obsoletes:      fcitx5-burmese-phonetic < %{version}-%{release}
 
 %description
 $DESCRIPTION
