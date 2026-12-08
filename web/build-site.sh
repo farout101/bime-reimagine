@@ -6,6 +6,7 @@ cd "$(dirname "$0")/.."
 web/build.sh
 mkdir -p dist/site
 install -m644 web/site/theme.css web/site/theme.js web/site/nav.js web/site/site.css web/site/site.js web/site/downloads.js web/site/docs.js web/site/logo.png web/site/metrics.json dist/site/
+install -m644 packaging/windows/burmese.ico dist/site/favicon.ico
 python3 - <<'PY'
 import re
 from hashlib import sha256
