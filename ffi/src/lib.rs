@@ -1,4 +1,4 @@
-//! C ABI over the Bime engine, shared by every native frontend.
+//! C ABI over the Burmify engine, shared by every native frontend.
 //! The matching header is `ffi/include/burmese_ime.h`.
 //!
 //! Model: one `BimeEngine` per process (dictionary + learned words), one

@@ -158,7 +158,7 @@ impl Settings {
 
     pub fn to_toml(&self) -> String {
         format!(
-            "# Bime settings (written by the settings window).\n\
+            "# Burmify settings (written by the settings window).\n\
              page_size = {}            # candidates per page, 1-9\n\
              orientation = \"{}\"   # vertical | horizontal\n\
              space = \"{}\"              # next: Space moves to the next candidate | commit\n\

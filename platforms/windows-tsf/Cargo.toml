@@ -1,6 +1,6 @@
 [package]
 name = "burmese-ime-tsf"
-description = "Windows TSF text service (input method) for Bime"
+description = "Windows TSF text service (input method) for Burmify"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

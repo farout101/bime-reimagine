@@ -4,7 +4,7 @@
 // that kind (they already point at the release page if GitHub's API is
 // unavailable). Buttons marked data-copy="<id>" copy that element's text.
 
-const repository = 'farout101/bime-reimagine';
+const repository = 'farout101/burmify';
 const assetBase = 'https://github.com/' + repository + '/releases/download/';
 const kinds = {
   'deb': name => name.startsWith('ibus-burmese-phonetic_') && name.endsWith('.deb'),

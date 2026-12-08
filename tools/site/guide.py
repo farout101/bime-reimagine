@@ -2,12 +2,12 @@
 """Fill the generated parts of web/site/typing.html and web/site/engine.html
 from the engine itself, so the typing guide can't drift from what it does.
 
-    tools/site/guide.py            (needs target/release/bime-bench: cargo build --release -p burmese-ime-bench)
+    tools/site/guide.py            (needs target/release/burmify-bench: cargo build --release -p burmese-ime-bench)
 
 Replaces everything between <!-- guide:NAME:start --> and <!-- guide:NAME:end -->:
 spelling tables (from the engine's tables), the ruleset and its measured
-accuracy (`bime-bench rules --final`), and every example conversion
-(`bime-bench guide`): the suggestions shown are the engine's real ones.
+accuracy (`burmify-bench rules --final`), and every example conversion
+(`burmify-bench guide`): the suggestions shown are the engine's real ones.
 """
 
 import json
@@ -18,7 +18,7 @@ from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-BENCH = ROOT / "target/release/bime-bench"
+BENCH = ROOT / "target/release/burmify-bench"
 PAGES = [ROOT / "web/site/typing.html", ROOT / "web/site/engine.html"]
 
 # Example groups: name -> inputs ("context words|input" for context).

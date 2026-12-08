@@ -3,7 +3,7 @@
 installing the .deb / .rpm on a clean system; see packaging/test/smoke.sh).
 
 Talks to a running ibus-daemon like an app would: creates an input context,
-selects Burmese (Bime), sends key presses and checks the committed text.
+selects Burmese (Burmify), sends key presses and checks the committed text.
 """
 
 import sys
@@ -36,7 +36,7 @@ assert "burmese-phonetic" in names, f"engine not registered; have {names[:10]}â€
 # (1.5.35, Fedora) ignores per-context engine requests from ordinary clients.
 assert bus.set_global_engine("burmese-phonetic"), "can't select the engine"
 pump(1500)  # the engine process starts and loads its dictionary
-ic = bus.create_input_context("bime-smoke")
+ic = bus.create_input_context("burmify-smoke")
 ic.set_capabilities(IBus.Capabilite.PREEDIT_TEXT | IBus.Capabilite.FOCUS)
 committed = []
 preedit = []

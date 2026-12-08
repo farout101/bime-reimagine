@@ -7,9 +7,9 @@
     <key>CFBundleExecutable</key>
     <string>burmese-ime</string>
     <key>CFBundleName</key>
-    <string>Bime</string>
+    <string>Burmify</string>
     <key>CFBundleDisplayName</key>
-    <string>Burmese (Bime)</string>
+    <string>Burmese (Burmify)</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleDevelopmentRegion</key>

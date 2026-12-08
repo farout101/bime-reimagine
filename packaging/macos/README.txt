@@ -1,4 +1,4 @@
-Bime for macOS
+Burmify for macOS
 ==============
 
 This development ZIP supports Apple silicon and Intel on macOS 11 and later.
@@ -15,7 +15,7 @@ If you switch methods, remove the old app copy first and log out.
 2. Create an Input Methods folder if needed and copy Burmese Phonetic IME.app
    there (~/Library/Input Methods).
 3. Log out and back in. Under System Settings > Keyboard > Text Input > Edit,
-   add Burmese (Bime). Select it from the input menu.
+   add Burmese (Burmify). Select it from the input menu.
    On older macOS versions, use System Preferences > Keyboard > Input Sources.
 4. In TextEdit, type mingalarpar, use Space to browse candidates, and press
    Enter to commit. Tap Shift on its own to switch Burmese / English.
@@ -26,4 +26,4 @@ out after the change. To uninstall, also remove it from your input sources.
 Settings and learning use ~/Library/Application Support/BurmeseIME/.
 Website: https://b-ime.site
 See the repository's packaging guide for building from source:
-https://github.com/farout101/bime-reimagine
+https://github.com/farout101/burmify

@@ -32,7 +32,7 @@ for _ in range(100):
         pump(100)
 
 path, _ = call("/org/freedesktop/portal/inputmethod", "org.fcitx.Fcitx.InputMethod1",
-               "CreateInputContext", GLib.Variant("(a(ss))", ([("program", "bime-smoke")],)),
+               "CreateInputContext", GLib.Variant("(a(ss))", ([("program", "burmify-smoke")],)),
                reply="(oay)").unpack()
 IC = "org.fcitx.Fcitx.InputContext1"
 committed, preedit = [], []

@@ -27,8 +27,8 @@ sed -i "s/@VERSION@/$VERSION/" "$STAGE/usr/share/ibus/component/burmese-phonetic
 install -Dm644 platforms/linux-ibus/icon.svg "$STAGE/usr/share/ibus-burmese/icon.svg"
 install -Dm644 /dev/stdin "$STAGE/usr/share/doc/$PKG/copyright" <<COPYRIGHT
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: bime-reimagine
-Source: https://github.com/farout101/bime-reimagine
+Upstream-Name: burmify
+Source: https://github.com/farout101/burmify
 
 Files: *
 Copyright: 2026 Mg Pyue
@@ -58,7 +58,7 @@ Recommends: gir1.2-gtk-4.0, gir1.2-adw-1 (>= 1.4)
 Section: utils
 Priority: optional
 Homepage: https://b-ime.site
-Description: Bime: phonetic Burmese input method for IBus
+Description: Burmify: phonetic Burmese input method for IBus
  Type Burmese the way it sounds in Latin letters and get Unicode Burmese,
  like a Japanese romaji IME: mingalarpar -> မင်္ဂလာပါ. Shows an inline
  preedit and a candidate list, learns the words you choose, and toggles
@@ -71,7 +71,7 @@ cat > "$STAGE/DEBIAN/postinst" <<'POSTINST'
 #!/bin/sh
 set -e
 if [ "$1" = "configure" ]; then
-    echo "Bime installed. Run 'ibus restart' (or log out and in),"
+    echo "Burmify installed. Run 'ibus restart' (or log out and in),"
     echo "then add it in Settings > Keyboard > Input Sources > + > Burmese."
 fi
 exit 0

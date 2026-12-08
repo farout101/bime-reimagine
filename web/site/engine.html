@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="How Bime turns Latin letters into Burmese words: sound keys, splitting the input, and how each suggestion is scored.">
+  <meta name="description" content="How Burmify turns Latin letters into Burmese words: sound keys, splitting the input, and how each suggestion is scored.">
   <meta name="theme-color" content="#f8f1e3">
   <link rel="icon" href="favicon.ico">
-  <title>How it chooses words · Bime</title>
+  <title>How it chooses words · Burmify</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=Padauk:wght@400;700&amp;display=swap" rel="stylesheet">
@@ -19,7 +19,7 @@
     <div class="header-row">
       <a class="brand" href="./">
         <img class="brand-icon" src="logo.png" width="48" height="48" alt="">
-        <span>Bime <small>PHONETIC IME</small></span>
+        <span>Burmify <small>PHONETIC IME</small></span>
       </a>
       <nav aria-label="Main navigation">
         <a href="editor.html">Try it</a>
@@ -28,7 +28,7 @@
         <a href="learning.html">How it learns</a>
         <a href="./#faq">FAQ</a>
         <a href="about.html">About</a>
-        <a href="https://github.com/farout101/bime-reimagine" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/farout101/burmify" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </div>
   </header>
@@ -105,9 +105,9 @@
           <li><strong>Homophones:</strong> words with the same sound and tone but different spelling can only be told apart by frequency and context. The more common one comes first until you pick the other.</li>
           <li><strong>Tone left out:</strong> without a mark, a very common word in another tone can win. A tone mark fixes it (<a href="typing.html#similar-tones">examples</a>).</li>
           <li><strong>Words outside the corpus:</strong> new words and many names aren’t in the dictionary. They are spelled out syllable by syllable and learned when you pick them, or add them to your own word list.</li>
-          <li><strong>Unusual spellings:</strong> a spelling the tables don’t know is read as something else. If you find one people really use, <a href="https://github.com/farout101/bime-reimagine/issues/new/choose" target="_blank" rel="noopener">report it</a> and it can be added.</li>
+          <li><strong>Unusual spellings:</strong> a spelling the tables don’t know is read as something else. If you find one people really use, <a href="https://github.com/farout101/burmify/issues/new/choose" target="_blank" rel="noopener">report it</a> and it can be added.</li>
         </ul>
-        <p>The engine is open source: <a href="https://github.com/farout101/bime-reimagine/tree/master/core/src" target="_blank" rel="noopener">core/src</a> (<code>phonology.rs</code> for the spellings, <code>engine.rs</code> for the scores).</p>
+        <p>The engine is open source: <a href="https://github.com/farout101/burmify/tree/master/core/src" target="_blank" rel="noopener">core/src</a> (<code>phonology.rs</code> for the spellings, <code>engine.rs</code> for the scores).</p>
       </section>
     </article>
 

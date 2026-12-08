@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <component>
   <name>org.freedesktop.IBus.BurmesePhonetic</name>
-  <description>Bime: phonetic Burmese input method</description>
+  <description>Burmify: phonetic Burmese input method</description>
   <exec>/usr/libexec/ibus-engine-burmese --ibus</exec>
   <version>@VERSION@</version>
-  <author>Bime contributors</author>
+  <author>Burmify contributors</author>
   <license>Apache-2.0</license>
   <homepage>https://b-ime.site</homepage>
   <textdomain>ibus-burmese</textdomain>
@@ -13,11 +13,11 @@
       <name>burmese-phonetic</name>
       <language>my</language>
       <license>Apache-2.0</license>
-      <author>Bime contributors</author>
+      <author>Burmify contributors</author>
       <icon>/usr/share/ibus-burmese/icon.svg</icon>
       <layout>us</layout>
-      <!-- GNOME shows "<language> (<longname>)": Burmese (Bime) -->
-      <longname>Bime</longname>
+      <!-- GNOME shows "<language> (<longname>)": Burmese (Burmify) -->
+      <longname>Burmify</longname>
       <description>Type Burmese by sound in Latin letters, e.g. mingalarpar → မင်္ဂလာပါ</description>
       <rank>80</rank>
       <symbol>မ</symbol>

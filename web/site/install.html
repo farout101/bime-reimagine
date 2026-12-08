@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="How to install Bime on Ubuntu, Debian, Fedora, KDE Plasma, Windows and macOS, with automatic updates.">
+  <meta name="description" content="How to install Burmify on Ubuntu, Debian, Fedora, KDE Plasma, Windows and macOS, with automatic updates.">
   <meta name="theme-color" content="#f8f1e3">
   <link rel="icon" href="favicon.ico">
-  <title>Install · Bime</title>
+  <title>Install · Burmify</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=Padauk:wght@400;700&amp;display=swap" rel="stylesheet">
@@ -19,7 +19,7 @@
     <div class="header-row">
       <a class="brand" href="./">
         <img class="brand-icon" src="logo.png" width="48" height="48" alt="">
-        <span>Bime <small>PHONETIC IME</small></span>
+        <span>Burmify <small>PHONETIC IME</small></span>
       </a>
       <nav aria-label="Main navigation">
         <a href="editor.html">Try it</a>
@@ -28,7 +28,7 @@
         <a href="learning.html">How it learns</a>
         <a href="./#faq">FAQ</a>
         <a href="about.html">About</a>
-        <a href="https://github.com/farout101/bime-reimagine" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/farout101/burmify" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </div>
   </header>
@@ -36,7 +36,7 @@
   <main class="wrap story-layout">
     <article class="story install-guide" aria-labelledby="install-title">
       <header class="story-title">
-        <h1 id="install-title" class="one-line">Install <em>Bime</em></h1>
+        <h1 id="install-title" class="one-line">Install <em>Burmify</em></h1>
         <p>Pick your system below. Each one starts with the <strong>recommended</strong> way, which keeps the keyboard up to date for you, followed by a direct download if you prefer to install a file yourself.</p>
       </header>
 
@@ -70,7 +70,7 @@ sudo apt install ibus-burmese-phonetic</code></pre>
         <p class="note">What this does: saves the project’s signing key, adds the repository, and installs the keyboard. Packages are checked against its signature (see <a href="#verify">check a download</a>).</p>
 
         <h3>Or: download the package</h3>
-        <p>Download <a data-download="deb" href="https://github.com/farout101/bime-reimagine/releases/latest" target="_blank" rel="noopener">the .deb file</a>, then in the folder you saved it to:</p>
+        <p>Download <a data-download="deb" href="https://github.com/farout101/burmify/releases/latest" target="_blank" rel="noopener">the .deb file</a>, then in the folder you saved it to:</p>
         <div class="command">
           <pre id="cmd-deb"><code>sudo apt install ./ibus-burmese-phonetic_*_amd64.deb</code></pre>
           <button class="copy" type="button" data-copy="cmd-deb">Copy</button>
@@ -80,7 +80,7 @@ sudo apt install ibus-burmese-phonetic</code></pre>
         <h3 id="turn-on-gnome">Turn it on</h3>
         <ol>
           <li>Run <code>ibus restart</code>, or log out and back in.</li>
-          <li>Open <strong>Settings → Keyboard → Input Sources → +</strong>, choose <strong>Burmese → Burmese (Bime)</strong> and click <strong>Add</strong>. If Burmese isn’t listed, click <strong>⋮</strong> at the bottom to show more languages.</li>
+          <li>Open <strong>Settings → Keyboard → Input Sources → +</strong>, choose <strong>Burmese → Burmese (Burmify)</strong> and click <strong>Add</strong>. If Burmese isn’t listed, click <strong>⋮</strong> at the bottom to show more languages.</li>
           <li>Switch keyboards with <kbd>Super</kbd> + <kbd>Space</kbd>. The top bar shows <strong lang="my">မ</strong>.</li>
           <li>If Burmese shows as boxes, install a font: <code>sudo apt install fonts-noto-core</code>.</li>
         </ol>
@@ -100,7 +100,7 @@ sudo dnf install ibus-burmese-phonetic</code></pre>
         <p class="note">dnf asks once to import the signing key. Check that it shows the fingerprint <code>804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F</code>, then answer <kbd>y</kbd>.</p>
 
         <h3>Or: download the package</h3>
-        <p>Download <a data-download="rpm" href="https://github.com/farout101/bime-reimagine/releases/latest" target="_blank" rel="noopener">the .rpm file</a>, then in its folder:</p>
+        <p>Download <a data-download="rpm" href="https://github.com/farout101/burmify/releases/latest" target="_blank" rel="noopener">the .rpm file</a>, then in its folder:</p>
         <div class="command">
           <pre id="cmd-rpm"><code>sudo dnf install ./ibus-burmese-phonetic-*.x86_64.rpm</code></pre>
           <button class="copy" type="button" data-copy="cmd-rpm">Copy</button>
@@ -124,12 +124,12 @@ sudo dnf install fcitx5-burmese-phonetic</code></pre>
           <button class="copy" type="button" data-copy="cmd-fcitx">Copy</button>
         </div>
         <h3>Or: download the package</h3>
-        <p><a data-download="fcitx5-deb" href="https://github.com/farout101/bime-reimagine/releases/latest" target="_blank" rel="noopener">Fcitx 5 .deb</a> (Ubuntu / Debian) or <a data-download="fcitx5-rpm" href="https://github.com/farout101/bime-reimagine/releases/latest" target="_blank" rel="noopener">Fcitx 5 .rpm</a> (Fedora), installed with <code>sudo apt install ./…deb</code> or <code>sudo dnf install ./…rpm</code>.</p>
+        <p><a data-download="fcitx5-deb" href="https://github.com/farout101/burmify/releases/latest" target="_blank" rel="noopener">Fcitx 5 .deb</a> (Ubuntu / Debian) or <a data-download="fcitx5-rpm" href="https://github.com/farout101/burmify/releases/latest" target="_blank" rel="noopener">Fcitx 5 .rpm</a> (Fedora), installed with <code>sudo apt install ./…deb</code> or <code>sudo dnf install ./…rpm</code>.</p>
 
         <h3>Turn it on</h3>
         <ol>
           <li>Make Fcitx 5 your input method. On Plasma (Wayland): <strong>System Settings → Keyboard → Virtual Keyboard → Fcitx 5</strong>. Elsewhere on Ubuntu/Debian: <code>im-config -n fcitx5</code>. Then log out and back in.</li>
-          <li><strong>System Settings → Input Method → Add Input Method</strong>, untick <em>Only show current language</em>, search <strong>Burmese</strong>, choose <strong>Burmese (Bime)</strong>.</li>
+          <li><strong>System Settings → Input Method → Add Input Method</strong>, untick <em>Only show current language</em>, search <strong>Burmese</strong>, choose <strong>Burmese (Burmify)</strong>.</li>
           <li>Switch with <kbd>Ctrl</kbd> + <kbd>Space</kbd> or the keyboard icon in the panel.</li>
         </ol>
       </section>
@@ -141,14 +141,14 @@ sudo dnf install fcitx5-burmese-phonetic</code></pre>
         <h3>Download the installer</h3>
         <p>The <a href="https://github.com/microsoft/winget-pkgs/pull/499558" target="_blank" rel="noopener">Winget submission</a> is awaiting review. Use the <code>.msi</code> to install or update for now.</p>
         <ol>
-          <li>Download <a data-download="msi" href="https://github.com/farout101/bime-reimagine/releases/latest" target="_blank" rel="noopener">the .msi installer</a> and open it.</li>
+          <li>Download <a data-download="msi" href="https://github.com/farout101/burmify/releases/latest" target="_blank" rel="noopener">the .msi installer</a> and open it.</li>
           <li>If Windows says <strong>“Windows protected your PC”</strong>, click <strong>More info → Run anyway</strong>. The installer isn’t code-signed yet. Accept the administrator prompt.</li>
         </ol>
 
         <h3>Turn it on</h3>
         <ol>
           <li><strong>Settings → Time &amp; language → Language &amp; region → Add a language → Burmese (Myanmar)</strong>.</li>
-          <li>Next to Burmese: <strong>⋯ → Language options → Keyboards → Add a keyboard → Burmese (Bime)</strong>.</li>
+          <li>Next to Burmese: <strong>⋯ → Language options → Keyboards → Add a keyboard → Burmese (Burmify)</strong>.</li>
           <li>Switch with <kbd>Win</kbd> + <kbd>Space</kbd>. If it doesn’t appear, sign out and back in once.</li>
         </ol>
       </section>
@@ -156,17 +156,17 @@ sudo dnf install fcitx5-burmese-phonetic</code></pre>
       <section id="macos" aria-labelledby="macos-title">
         <h2 id="macos-title">macOS (experimental)</h2>
         <p class="requirements">macOS 11 or newer · Apple silicon and Intel</p>
-        <p>The Mac version hasn’t been tested on a real Mac yet. If you try it, please <a href="https://github.com/farout101/bime-reimagine/issues/new/choose" target="_blank" rel="noopener">tell us how it went</a>.</p>
+        <p>The Mac version hasn’t been tested on a real Mac yet. If you try it, please <a href="https://github.com/farout101/burmify/issues/new/choose" target="_blank" rel="noopener">tell us how it went</a>.</p>
         <ol>
-          <li>Download <a data-download="pkg" href="https://github.com/farout101/bime-reimagine/releases/latest" target="_blank" rel="noopener">the .pkg installer</a> and open it. It isn’t notarized by Apple, so macOS may block it: then use <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>.</li>
-          <li>Log out and back in. <strong>System Settings → Keyboard → Text Input → Edit → +</strong> and add <strong>Burmese (Bime)</strong>.</li>
+          <li>Download <a data-download="pkg" href="https://github.com/farout101/burmify/releases/latest" target="_blank" rel="noopener">the .pkg installer</a> and open it. It isn’t notarized by Apple, so macOS may block it: then use <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>.</li>
+          <li>Log out and back in. <strong>System Settings → Keyboard → Text Input → Edit → +</strong> and add <strong>Burmese (Burmify)</strong>.</li>
           <li>Choose it from the input menu in the menu bar.</li>
         </ol>
       </section>
 
       <section id="verify" aria-labelledby="verify-title">
         <h2 id="verify-title">Check a download</h2>
-        <p>Every release lists the SHA-256 checksum of each file in <a data-download="sums" href="https://github.com/farout101/bime-reimagine/releases/latest" target="_blank" rel="noopener">SHA256SUMS</a>. On Linux, in the download folder: <code>sha256sum -c SHA256SUMS --ignore-missing</code>. On Windows, use <code>Get-FileHash .\BurmesePhoneticIME-*-x64.msi</code> in PowerShell. On macOS, use <code>shasum -a 256 BurmesePhoneticIME-*-macOS-universal.pkg</code>. Compare the result with the checksum listed for your installer.</p>
+        <p>Every release lists the SHA-256 checksum of each file in <a data-download="sums" href="https://github.com/farout101/burmify/releases/latest" target="_blank" rel="noopener">SHA256SUMS</a>. On Linux, in the download folder: <code>sha256sum -c SHA256SUMS --ignore-missing</code>. On Windows, use <code>Get-FileHash .\BurmesePhoneticIME-*-x64.msi</code> in PowerShell. On macOS, use <code>shasum -a 256 BurmesePhoneticIME-*-macOS-universal.pkg</code>. Compare the result with the checksum listed for your installer.</p>
         <p>The package repositories are signed. Their key’s fingerprint is <code>804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F</code>.</p>
       </section>
 
@@ -175,10 +175,10 @@ sudo dnf install fcitx5-burmese-phonetic</code></pre>
         <ul>
           <li><strong>Updates:</strong> on Linux, the signed repository delivers updates through your package manager. For a standalone installer, download and install the newer release. Learned words and settings are kept.</li>
           <li><strong>Remove on Linux:</strong> <code>sudo apt remove ibus-burmese-phonetic</code> or <code>sudo dnf remove ibus-burmese-phonetic</code> (or the <code>fcitx5-</code> package). To remove the repository too: delete <code>/etc/apt/sources.list.d/burmese-phonetic.sources</code> and <code>/etc/apt/keyrings/burmese-phonetic.asc</code>, or <code>/etc/yum.repos.d/burmese-phonetic.repo</code>.</li>
-          <li><strong>Remove on Windows:</strong> <strong>Settings → Apps → Installed apps → Bime → Uninstall</strong>.</li>
+          <li><strong>Remove on Windows:</strong> <strong>Settings → Apps → Installed apps → Burmify → Uninstall</strong>.</li>
           <li>Your learned words stay on your computer until you delete them. See <a href="learning.html#files">where they are</a>.</li>
         </ul>
-        <p>Something not working? The <a href="https://github.com/farout101/bime-reimagine/blob/master/docs/USER_GUIDE.md#9-troubleshooting" target="_blank" rel="noopener">troubleshooting guide</a> covers the common problems.</p>
+        <p>Something not working? The <a href="https://github.com/farout101/burmify/blob/master/docs/USER_GUIDE.md#9-troubleshooting" target="_blank" rel="noopener">troubleshooting guide</a> covers the common problems.</p>
       </section>
     </article>
 

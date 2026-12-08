@@ -12,7 +12,7 @@ trap 'rm -rf "$RAW"' EXIT
 
 echo "building…" >&2
 cargo build -q --release -p burmese-ime-bench
-BENCH=target/release/bime-bench
+BENCH=target/release/burmify-bench
 
 $BENCH workload > "$RAW/workload.txt"
 echo "startup (30 fresh processes)…" >&2

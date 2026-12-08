@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-# IBus adapter for Bime.
+# IBus adapter for Burmify.
 #
 # This file only translates IBus events into calls to the Rust engine
 # (libburmese_ime.so, see ffi/include/burmese_ime.h) and draws what it returns.
@@ -404,11 +404,11 @@ class Factory(IBus.Factory):
 def dev_component():
     component = IBus.Component(
         name=BUS_NAME,
-        description="Bime: phonetic Burmese input (development)",
+        description="Burmify: phonetic Burmese input (development)",
         version=VERSION,
         license="Apache-2.0",
-        author="Bime contributors",
-        homepage="https://github.com/farout101/bime-reimagine",
+        author="Burmify contributors",
+        homepage="https://github.com/farout101/burmify",
         command_line="",
         textdomain="ibus-burmese",
     )
@@ -419,7 +419,7 @@ def dev_component():
             description="Type Burmese by sound",
             language="my",
             license="Apache-2.0",
-            author="Bime contributors",
+            author="Burmify contributors",
             icon="",
             layout="us",
             symbol="မ",

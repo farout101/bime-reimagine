@@ -59,13 +59,13 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "CompanyName", "Bime contributors"
-      VALUE "FileDescription", "Bime Settings"
+      VALUE "CompanyName", "Burmify contributors"
+      VALUE "FileDescription", "Burmify Settings"
       VALUE "FileVersion", "{v}"
       VALUE "InternalName", "bime-settings.exe"
       VALUE "LegalCopyright", "Copyright 2026 Mg Pyue. Apache License 2.0"
       VALUE "OriginalFilename", "bime-settings.exe"
-      VALUE "ProductName", "Bime"
+      VALUE "ProductName", "Burmify"
       VALUE "ProductVersion", "{v}"
     END
   END

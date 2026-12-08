@@ -429,7 +429,7 @@ impl Engine {
         if out.is_empty() {
             return out; // nothing learned
         }
-        "# Bime learned data (format 2). It stays on this computer.\n".to_string() + &out
+        "# Burmify learned data (format 2). It stays on this computer.\n".to_string() + &out
     }
 
     fn remember_key(&mut self, key: String, text: &str) {

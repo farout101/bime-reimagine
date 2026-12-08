@@ -1,9 +1,9 @@
-//! Settings window for Bime on Windows.
+//! Settings window for Burmify on Windows.
 //!
 //! Edits `%APPDATA%\BurmeseIME\settings.toml` (format: `core/src/settings.rs`).
 //! The input method reads that file again before each new word, so changes
 //! apply without restarting apps. Installed with a Start menu shortcut,
-//! "Bime Settings".
+//! "Burmify Settings".
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 #[cfg(windows)]

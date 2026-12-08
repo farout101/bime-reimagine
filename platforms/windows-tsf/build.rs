@@ -26,7 +26,7 @@ fn main() {
         &rc,
         version_info(
             "burmese_ime_tsf.dll",
-            "Bime: phonetic Burmese input method",
+            "Burmify: phonetic Burmese input method",
             2,
         ),
     )
@@ -58,13 +58,13 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "CompanyName", "Bime contributors"
+      VALUE "CompanyName", "Burmify contributors"
       VALUE "FileDescription", "{description}"
       VALUE "FileVersion", "{v}"
       VALUE "InternalName", "{file}"
       VALUE "LegalCopyright", "Copyright 2026 Mg Pyue. Apache License 2.0"
       VALUE "OriginalFilename", "{file}"
-      VALUE "ProductName", "Bime"
+      VALUE "ProductName", "Burmify"
       VALUE "ProductVersion", "{v}"
     END
   END

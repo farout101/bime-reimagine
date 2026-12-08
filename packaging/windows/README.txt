@@ -1,4 +1,4 @@
-Bime for Windows
+Burmify for Windows
 ================
 
 Type Burmese the way it sounds, in Latin letters, and get Unicode Burmese:
@@ -7,7 +7,7 @@ Type Burmese the way it sounds, in Latin letters, and get Unicode Burmese:
 Turn it on (once):
   Settings > Time & language > Language & region > Add a language > Burmese
   (Myanmar). Then Burmese > Language options > Keyboards > Add a keyboard >
-  Burmese (Bime).
+  Burmese (Burmify).
 
 Switch keyboards: Win + Space.
 
@@ -23,7 +23,7 @@ Typing:
   : (in a word)       high tone (kar: -> ကား)
   , and . otherwise   ၊ and ။
 
-Settings: Start menu > "Bime Settings" (Space key, toggle key,
+Settings: Start menu > "Burmify Settings" (Space key, toggle key,
 Burmese digits/punctuation, candidates per page, layout, text size, colours,
 learning). Changes apply from the next word you type.
 
@@ -31,10 +31,10 @@ Learned words are stored in %APPDATA%\BurmeseIME\user.tsv, settings in
 %APPDATA%\BurmeseIME\settings.toml. Everything stays on your computer.
 
 Full user guide (how to type every sound, settings, troubleshooting):
-https://github.com/farout101/bime-reimagine/blob/master/docs/USER_GUIDE.md
+https://github.com/farout101/burmify/blob/master/docs/USER_GUIDE.md
 
 Website: https://b-ime.site
-Source:  https://github.com/farout101/bime-reimagine
+Source:  https://github.com/farout101/burmify
 Thanks: the dictionary comes from myWord by Sayar Ye Kyaw Thu and the
 contributors who segmented its corpus (https://github.com/ye-kyaw-thu/myWord).
 

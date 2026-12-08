@@ -4,15 +4,15 @@
 //! from the browser run in `tools/metrics/browser.mjs`.
 //!
 //! ```text
-//! bime-bench workload            romanized phrases for the latency runs, one per line
-//! bime-bench startup             one cold start: engine build time, first key, memory (JSON)
-//! bime-bench latency <workload>  per-key processing time by input length (JSON)
-//! bime-bench accuracy            how often the intended word is suggested (JSON)
-//! bime-bench guide <inputs…>     spelling tables and conversions for the
+//! burmify-bench workload            romanized phrases for the latency runs, one per line
+//! burmify-bench startup             one cold start: engine build time, first key, memory (JSON)
+//! burmify-bench latency <workload>  per-key processing time by input length (JSON)
+//! burmify-bench accuracy            how often the intended word is suggested (JSON)
+//! burmify-bench guide <inputs…>     spelling tables and conversions for the
 //!                                website's typing guide (JSON; see tools/site)
-//! bime-bench rules               accuracy of the spelling ruleset and of each
+//! burmify-bench rules               accuracy of the spelling ruleset and of each
 //!                                alternative base spelling (see the typing guide)
-//! bime-bench audit               every dictionary word not on the first page
+//! burmify-bench audit               every dictionary word not on the first page
 //!                                when typed in the standard romanization (TSV)
 //! ```
 //!
@@ -46,7 +46,7 @@ fn main() {
         Some("rules") if args.get(2).map(String::as_str) == Some("--final") => rules_final(),
         Some("rules") => rules(),
         _ => {
-            eprintln!("usage: bime-bench workload | startup | latency <file> | accuracy");
+            eprintln!("usage: burmify-bench workload | startup | latency <file> | accuracy");
             std::process::exit(2);
         }
     }
@@ -722,7 +722,7 @@ fn guide(inputs: &[String]) {
 /// spelling, `w` for the medial, one base spelling per vowel or ending, and
 /// the tone always marked: nothing for low, `.` for creaky, `:` for high.
 /// With `apostrophe`, a vowel-initial syllable inside a word gets a `'`
-/// (part of the ruleset; `bime-bench rules` measures the alternatives).
+/// (part of the ruleset; `burmify-bench rules` measures the alternatives).
 pub const RULE_BASES: [(&str, &str); 20] = [
     ("a", "ar"),
     ("i", "ee"),

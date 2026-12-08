@@ -1,8 +1,8 @@
-//! `bime`: terminal frontend for the Bime engine.
+//! `burmify`: terminal frontend for the Burmify engine.
 //!
-//!   bime                 line mode: type romanized text, see candidates
-//!   bime mingalarpar     convert arguments and exit
-//!   bime --live          live IME: keystroke-by-keystroke, like a real input method
+//!   burmify                 line mode: type romanized text, see candidates
+//!   burmify mingalarpar     convert arguments and exit
+//!   burmify --live          live IME: keystroke-by-keystroke, like a real input method
 
 use std::fs;
 use std::io::{self, BufRead, Write};
@@ -68,7 +68,7 @@ fn print_candidates(engine: &Engine, input: &str) {
 
 fn line_mode(engine: &Engine) -> io::Result<()> {
     println!(
-        "Bime: type romanized Burmese (e.g. mingalarpar, kyay zu tin par tal). Ctrl-D to quit."
+        "Burmify: type romanized Burmese (e.g. mingalarpar, kyay zu tin par tal). Ctrl-D to quit."
     );
     println!("Legend: … predicted   ? spelled by rule   ! unconverted\n");
     let stdin = io::stdin();
@@ -100,7 +100,7 @@ fn live_loop(engine: &mut Engine) -> io::Result<()> {
     let mut committed = String::new();
     queue!(
         out,
-        Print("Bime (live). Type romanized text. Space/↑↓ choose, 1-9 or Enter commit, Esc cancel, ←→ edit word by word, Ctrl-Del forget, Ctrl-C quit.\r\n\r\n")
+        Print("Burmify (live). Type romanized text. Space/↑↓ choose, 1-9 or Enter commit, Esc cancel, ←→ edit word by word, Ctrl-Del forget, Ctrl-C quit.\r\n\r\n")
     )?;
     loop {
         render(&mut out, &session, &committed)?;
@@ -215,7 +215,7 @@ fn main() -> io::Result<()> {
     }
 
     if args.iter().any(|a| a == "--help" || a == "-h") {
-        println!("usage: bime [--live] [romanized text...]");
+        println!("usage: burmify [--live] [romanized text...]");
         return Ok(());
     }
     if args.iter().any(|a| a == "--live") {

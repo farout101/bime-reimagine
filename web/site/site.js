@@ -7,8 +7,8 @@ function updateThemeLabel() {
   themeToggle.setAttribute('aria-label', isLight() ? 'Switch to dark mode' : 'Switch to light mode');
 }
 
-themeToggle.addEventListener('click', () => window.toggleBimeTheme());
-window.addEventListener('bime-theme-change', updateThemeLabel);
+themeToggle.addEventListener('click', () => window.toggleBurmifyTheme());
+window.addEventListener('burmify-theme-change', updateThemeLabel);
 updateThemeLabel();
 
 if (ctx) {
@@ -303,7 +303,7 @@ if (ctx) {
   }
 
   motion.addEventListener('change', updateMotion);
-  window.addEventListener('bime-theme-change', () => {
+  window.addEventListener('burmify-theme-change', () => {
     destination = Number(isLight());
     if (motion.matches || !night) {
       transitionStart = null;

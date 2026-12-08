@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=Bime Settings
-Comment=Settings for Bime, the phonetic Burmese input method
+Name=Burmify Settings
+Comment=Settings for Burmify, the phonetic Burmese input method
 Exec=/usr/libexec/ibus-setup-burmese
 Icon=/usr/share/ibus-burmese/settings-logo.png
 Terminal=false

@@ -31,7 +31,7 @@ def make_nav(name):
     # each a dropdown (<details>, so it works by click, tap and keyboard).
     groups = [
         ('Get started', 'Start', [('install.html', 'Install'), ('editor.html', 'Try it in your browser')]),
-        ('Using Bime', 'Use', [('typing.html', 'Typing guide'), ('learning.html', 'How it learns')]),
+        ('Using Burmify', 'Use', [('typing.html', 'Typing guide'), ('learning.html', 'How it learns')]),
         ('Under the hood', 'Engine', [('engine.html', 'How it chooses words')]),
         ('Project', 'Project', [('about.html', 'About'), ('./#faq', 'FAQ')]),
     ]
@@ -54,7 +54,7 @@ def make_nav(name):
                 f'          <div class="nav-menu">\n{links}\n          </div>\n'
                 f'        </details>')
     nav = ('<nav aria-label="Main navigation">\n' + '\n'.join(group(*entry) for entry in groups) + '\n'
-           f'        <a class="nav-github" href="https://github.com/farout101/bime-reimagine" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">{github}</a>\n'
+           f'        <a class="nav-github" href="https://github.com/farout101/burmify" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">{github}</a>\n'
            '      </nav>')
     return nav
 
@@ -66,7 +66,7 @@ for name in pages:
     if name == 'editor.html':
         page = page.replace('</head>', f'<style>{editor_styles}</style>\n'
                             f'<script src="editor.js?v={editor_version}" defer></script>\n</head>', 1)
-        page = page.replace('<!-- Bime editor -->', editor_content.strip(), 1)
+        page = page.replace('<!-- Burmify editor -->', editor_content.strip(), 1)
     if name in docs:
         # Guide pages: "On this page" column on the right; it stays in view,
         # scrolls on its own and highlights the section being read (docs.js).

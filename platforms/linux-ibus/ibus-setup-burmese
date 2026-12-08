@@ -1,7 +1,7 @@
 #!/usr/bin/python3
-# Settings window for Bime (GTK 4 + libadwaita).
+# Settings window for Burmify (GTK 4 + libadwaita).
 #
-# GNOME opens it from Settings > Keyboard > Input Sources > Burmese (Bime)
+# GNOME opens it from Settings > Keyboard > Input Sources > Burmese (Burmify)
 # > Preferences (the component file names it as the engine's <setup>).
 # Every change is written to ~/.config/burmese-ime/settings.toml at once; the
 # input method picks it up the next time a text field gets focus.
@@ -27,7 +27,7 @@ SETTINGS = os.path.join(CONFIG_HOME, "burmese-ime", "settings.toml")
 DATA_HOME = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
 USER_DIR = os.path.join(DATA_HOME, "burmese-ime")
 CUSTOM_HEADER = (
-    "# Your own words for Bime: one word per line, in Unicode Burmese.\n"
+    "# Your own words for Burmify: one word per line, in Unicode Burmese.\n"
     "# They are offered like common words, are never forgotten, and survive\n"
     '# "Reset learning". Lines starting with # are ignored.\n'
 )
@@ -117,7 +117,7 @@ def save(values):
             return "true" if v else "false"
         return str(v) if isinstance(v, int) else f'"{v}"'
 
-    text = "# Bime settings (written by the settings window).\n"
+    text = "# Burmify settings (written by the settings window).\n"
     text += "".join(f"{k} = {fmt(values[k])}\n" for k in DEFAULTS)
     os.makedirs(os.path.dirname(SETTINGS), exist_ok=True)
     tmp = SETTINGS + ".tmp"
@@ -128,7 +128,7 @@ def save(values):
 
 class SettingsWindow(Adw.ApplicationWindow):
     def __init__(self, app):
-        super().__init__(application=app, title="Bime Settings")
+        super().__init__(application=app, title="Burmify Settings")
         self.set_default_size(560, 640)
         self.values = load()
 
@@ -185,7 +185,7 @@ class SettingsWindow(Adw.ApplicationWindow):
 
         about = Adw.PreferencesGroup(title="About")
         identity = Adw.ActionRow(
-            title="Bime",
+            title="Burmify",
             subtitle="Development build" if VERSION.startswith("@") else f"Version {VERSION}",
         )
         if os.path.isfile(LOGO_PATH):
@@ -205,7 +205,7 @@ class SettingsWindow(Adw.ApplicationWindow):
         about.add(credit)
         guide = Adw.ActionRow(title="User guide", subtitle="How to type every sound, keys, settings")
         guide_link = Gtk.LinkButton(
-            uri="https://github.com/farout101/bime-reimagine/blob/master/docs/USER_GUIDE.md",
+            uri="https://github.com/farout101/burmify/blob/master/docs/USER_GUIDE.md",
             label="Open",
         )
         guide_link.set_valign(Gtk.Align.CENTER)

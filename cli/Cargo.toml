@@ -1,12 +1,12 @@
 [package]
 name = "burmese-ime-cli"
-description = "Terminal front-end for testing the Bime engine"
+description = "Terminal front-end for testing the Burmify engine"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [[bin]]
-name = "bime"
+name = "burmify"
 path = "src/main.rs"
 
 [dependencies]

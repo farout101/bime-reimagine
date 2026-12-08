@@ -1,6 +1,6 @@
 [package]
 name = "burmese-ime-core"
-description = "Bime: platform-independent phonetic Burmese input method engine"
+description = "Burmify: platform-independent phonetic Burmese input method engine"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

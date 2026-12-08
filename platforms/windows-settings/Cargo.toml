@@ -1,6 +1,6 @@
 [package]
 name = "burmese-ime-settings"
-description = "Settings window for Bime on Windows"
+description = "Settings window for Burmify on Windows"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

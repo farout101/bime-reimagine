@@ -2,9 +2,9 @@
 # Build dist/BurmesePhoneticIME-<version>-x64.msi (64-bit + 32-bit DLLs, settings app).
 # Needs: cargo with x86_64/i686-pc-windows-gnu targets, mingw-w64, wixl.
 # Easiest: run inside the builder image (packaging/windows/Dockerfile):
-#   docker build -t bime-win-builder packaging/windows
+#   docker build -t burmify-win-builder packaging/windows
 #   docker run --rm -u "$(id -u):$(id -g)" -e CARGO_HOME=/src/target/cargo-home \
-#     -v "$PWD":/src -w /src bime-win-builder packaging/windows/build-msi.sh
+#     -v "$PWD":/src -w /src burmify-win-builder packaging/windows/build-msi.sh
 # Optional signing: set WINDOWS_SIGN_PFX (path) and WINDOWS_SIGN_PASSWORD.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -33,7 +33,7 @@ cp THIRD_PARTY_NOTICES.txt "$STAGE/"
 sign() {
     [ -n "${WINDOWS_SIGN_PFX:-}" ] || return 0
     osslsigncode sign -pkcs12 "$WINDOWS_SIGN_PFX" -pass "${WINDOWS_SIGN_PASSWORD:-}" \
-        -n "Bime" -t http://timestamp.digicert.com -in "$1" -out "$1.signed"
+        -n "Burmify" -t http://timestamp.digicert.com -in "$1" -out "$1.signed"
     mv "$1.signed" "$1"
 }
 sign "$STAGE/burmese_ime_tsf64.dll"

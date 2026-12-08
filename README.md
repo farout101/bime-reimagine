@@ -1,6 +1,6 @@
-# Bime
+# Burmify
 
-Bime is a free, open-source phonetic Burmese keyboard, a modern reimagining of Burglish-style typing.
+Burmify is a free, open-source phonetic Burmese keyboard, a modern reimagining of Burglish-style typing.
 Spell Burmese sounds using your English keyboard and get Unicode Burmese.
 
 ```
@@ -19,7 +19,7 @@ mhar / htarr         → မှာ / ထား
   The [Winget submission](https://github.com/microsoft/winget-pkgs/pull/499558) is pending.
 * **macOS:** an experimental universal `.pkg`.
 
-All files are on the [releases page](https://github.com/farout101/bime-reimagine/releases/latest).
+All files are on the [releases page](https://github.com/farout101/burmify/releases/latest).
 
 **[User guide](docs/USER_GUIDE.md)**: installing, every key, how to type every
 Burmese sound, word-by-word editing, settings and troubleshooting.
@@ -39,8 +39,8 @@ Burmese sound, word-by-word editing, settings and troubleshooting.
 | `.` `:` after a syllable | creaky / high tone (`nay.` → နေ့, `kar:` → ကား) |
 | `,` `.` outside a word | ၊ ။ |
 
-**Settings:** on Linux, GNOME Settings → Keyboard → Burmese (Bime) → Preferences
-(or "Bime Settings" in the app list); on Windows, "Burmese (Bime)
+**Settings:** on Linux, GNOME Settings → Keyboard → Burmese (Burmify) → Preferences
+(or "Burmify Settings" in the app list); on Windows, "Burmese (Burmify)
 Settings" in the Start menu. They cover the Space key, the toggle key, Burmese
 digits and punctuation, candidates per page, list layout, learning on/off, and on
 Windows the candidate text size and colours. Stored in
@@ -73,7 +73,7 @@ core/            burmese-ime-core: the engine, pure Rust, no dependencies
   learn.rs         contextual learning and frequency decay
   userfiles.rs     desktop files for personal words, imports, and resets
   data/            myWord corpus data and curated base.tsv
-cli/             bime: terminal frontend for testing
+cli/             burmify: terminal frontend for testing
 wasm/ + web/     WebAssembly build and a single-file web editor
 ffi/             C ABI (libburmese_ime.so + burmese_ime.h) for non-Rust frontends
 platforms/
@@ -121,7 +121,7 @@ Ubuntu gets everyday testing. Release CI installs and tests both IBus and Fcitx 
 on Ubuntu, Debian, and Fedora. Desktop apps on Linux, Windows, and macOS still
 need hands-on testing. The [testing checklist](docs/TESTING.md) takes 10–15 minutes and explains how to
 use a virtual machine if you don't have a spare computer. Report problems or
-wrong words with the [issue forms](https://github.com/farout101/bime-reimagine/issues/new/choose).
+wrong words with the [issue forms](https://github.com/farout101/burmify/issues/new/choose).
 
 ## Acknowledgements
 

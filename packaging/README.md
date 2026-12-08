@@ -30,9 +30,9 @@ git push origin v0.2.0
 ```
 
 The `release` job (`release.sh`) checks the tag matches `Cargo.toml` and
-creates the release at https://github.com/farout101/bime-reimagine/releases
+creates the release at https://github.com/farout101/burmify/releases
 with the packages and `SHA256SUMS`. The newest release is always at
-https://github.com/farout101/bime-reimagine/releases/latest
+https://github.com/farout101/burmify/releases/latest
 
 Protect release tags (Settings → Rules → Rulesets → tag rule for `v*`) so only
 maintainers can publish.
@@ -70,7 +70,7 @@ Set all three environment variables when running the build:
 ```sh
 MACOS_APP_SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" \
 MACOS_INSTALLER_SIGN_IDENTITY="Developer ID Installer: Your Name (TEAMID)" \
-MACOS_NOTARY_PROFILE="bime-notary" \
+MACOS_NOTARY_PROFILE="burmify-notary" \
 packaging/macos/build-pkg.sh
 ```
 
@@ -80,9 +80,9 @@ staples the ticket before writing the installer to `dist/`.
 ## Windows .msi locally
 
 ```sh
-docker build --network host -t bime-win-builder packaging/windows
+docker build --network host -t burmify-win-builder packaging/windows
 docker run --rm --network host -u "$(id -u):$(id -g)" -e CARGO_HOME=/src/target/cargo-home \
-  -v "$PWD":/src -w /src bime-win-builder packaging/windows/build-msi.sh
+  -v "$PWD":/src -w /src burmify-win-builder packaging/windows/build-msi.sh
 # -> dist/BurmesePhoneticIME-<version>-x64.msi
 ```
 

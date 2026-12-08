@@ -1,4 +1,4 @@
-//! Windows input method (TSF text service) for Bime.
+//! Windows input method (TSF text service) for Burmify.
 //!
 //! Windows loads this DLL into every app that receives text. It translates
 //! TSF key events into calls to `burmese_ime_core::Session`, shows the
@@ -35,7 +35,7 @@ pub const CLSID_TEXT_SERVICE: GUID = GUID::from_u128(0x4B12B5DC_EA9E_49DD_91E4_B
 pub const GUID_PROFILE: GUID = GUID::from_u128(0x8BF9E0DA_8649_4EC8_B421_D9DFDCD593F2);
 /// Burmese (Myanmar): MAKELANGID(LANG_BURMESE, SUBLANG_DEFAULT).
 pub const LANGID_BURMESE: u16 = 0x0455;
-pub const DESCRIPTION: &str = "Burmese (Bime)";
+pub const DESCRIPTION: &str = "Burmese (Burmify)";
 
 /// One engine (dictionary + learned words) per process, shared by every text
 /// field, with the user's files in `%APPDATA%\BurmeseIME`.

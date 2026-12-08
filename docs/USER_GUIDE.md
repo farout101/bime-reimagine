@@ -1,6 +1,6 @@
-# Bime user guide
+# Burmify user guide
 
-Bime reimagines Burglish-style typing. Spell Burmese sounds with
+Burmify reimagines Burglish-style typing. Spell Burmese sounds with
 your English keyboard to get standard Unicode Burmese.
 
 ```
@@ -61,7 +61,7 @@ Details of the Linux packages:
 * Windows 10 and 11 already include a Burmese font ("Myanmar Text").
 
 Download the file for your system from the
-[latest release](https://github.com/farout101/bime-reimagine/releases/latest):
+[latest release](https://github.com/farout101/burmify/releases/latest):
 
 | File | For |
 |---|---|
@@ -100,7 +100,7 @@ Download the file for your system from the
 3. Restart IBus so it sees the new input method: `ibus restart`
    (or log out and back in).
 4. **Settings → Keyboard → Input Sources → + (Add Input Source) → Burmese →
-   Burmese (Bime) → Add**. If Burmese isn't in the list, click **⋮** at the
+   Burmese (Burmify) → Add**. If Burmese isn't in the list, click **⋮** at the
    bottom to show all languages.
 5. Switch to it with **Super + Space** and start typing.
 
@@ -125,7 +125,7 @@ Download the file for your system from the
    ```
 2. If Burmese text shows as boxes: `sudo dnf install google-noto-sans-myanmar-fonts`
 3. `ibus restart` (or log out and back in).
-4. **Settings → Keyboard → Input Sources → + → Burmese → Burmese (Bime)**.
+4. **Settings → Keyboard → Input Sources → + → Burmese → Burmese (Burmify)**.
 5. Switch with **Super + Space**.
 
 ### Other Linux desktops (KDE, Xfce, Cinnamon…)
@@ -141,7 +141,7 @@ This input method runs inside **IBus**. After installing the package:
    export QT_IM_MODULE=ibus
    export XMODIFIERS=@im=ibus
    ```
-2. Run `ibus-setup` → **Input Method → Add → Burmese → Burmese (Bime)**.
+2. Run `ibus-setup` → **Input Method → Add → Burmese → Burmese (Burmify)**.
 3. Switch with the shortcut shown in `ibus-setup` (default **Super + Space**).
 
 KDE Plasma (especially on Wayland) works best with Fcitx 5: use the next section instead.
@@ -166,18 +166,18 @@ and settings as the IBus version.
    * **Others (Ubuntu/Debian):** `im-config -n fcitx5`, then log out and in.
 3. **System Settings → Input Method** (or run `fcitx5-configtool`) → **Add Input
    Method** → untick "Only show current language" → search **Burmese** →
-   **Burmese (Bime)** → Add.
+   **Burmese (Burmify)** → Add.
 4. Switch with **Ctrl + Space** (Fcitx 5's default) or the keyboard icon in the panel.
 
 The settings window comes with the IBus package; with Fcitx 5 only, edit
 `~/.config/burmese-ime/settings.toml` ([section 8](#8-settings)). Changes apply
-when you next switch to Burmese (Bime).
+when you next switch to Burmese (Burmify).
 
 ### 1.4 Windows 10 / 11
 
 The [Winget submission](https://github.com/microsoft/winget-pkgs/pull/499558)
 is awaiting review. Download the `.msi` installer from the
-[latest release](https://github.com/farout101/bime-reimagine/releases/latest):
+[latest release](https://github.com/farout101/burmify/releases/latest):
 
 1. Double-click `BurmesePhoneticIME-<version>-x64.msi`.
    * If Windows says **"Windows protected your PC"**, click **More info → Run anyway**.
@@ -186,29 +186,29 @@ is awaiting review. Download the `.msi` installer from the
 2. **Settings → Time & language → Language & region → Add a language → Burmese
    (Myanmar) → Next → Install** (the extra language features are optional).
 3. Next to **Burmese**, click **⋯ → Language options → Keyboards → Add a keyboard →
-   Burmese (Bime)**. You can remove the other Burmese keyboard Windows added
+   Burmese (Burmify)**. You can remove the other Burmese keyboard Windows added
    if you don't use it.
 4. Switch with **Win + Space**. If the keyboard doesn't appear, sign out and in once.
 
 The installer adds the input method for both 64-bit and 32-bit apps, plus a Start
-menu item **Bime Settings**.
+menu item **Burmify Settings**.
 
 ### 1.5 macOS (experimental)
 
 Download the experimental macOS installer from the
-[latest release](https://github.com/farout101/bime-reimagine/releases/latest).
+[latest release](https://github.com/farout101/burmify/releases/latest).
 
 1. Double-click `BurmesePhoneticIME-<version>-macOS-universal.pkg` and follow
    Installer. An administrator approves the installation into `/Library/Input Methods`.
 2. Log out and back in. In **System Settings → Keyboard → Text Input → Edit**,
-   add **Burmese (Bime)** and select it in the input menu.
+   add **Burmese (Burmify)** and select it in the input menu.
    On older macOS versions, use **System Preferences → Keyboard → Input Sources**.
 3. In TextEdit, type `mingalarpar` and press Enter to commit `မင်္ဂလာပါ`.
 
 The CI installer has no Apple notarization ticket.
 If macOS blocks it, follow the [Mac source build instructions](../packaging/README.md#macos-installer).
 Settings and learned words live in `~/Library/Application Support/BurmeseIME`.
-To uninstall, switch to another input source, remove Burmese (Bime) from
+To uninstall, switch to another input source, remove Burmese (Burmify) from
 your input sources, remove the app from `/Library/Input Methods`, and log out.
 For a manual ZIP install, remove the app from `~/Library/Input Methods` instead.
 
@@ -220,7 +220,7 @@ For a manual ZIP install, remove the app from `~/Library/Input Methods` instead.
 | Windows | **Win + Space** |
 | macOS | Use the input menu |
 
-Inside Bime you can also flip to plain English for a moment by
+Inside Burmify you can also flip to plain English for a moment by
 **tapping Shift on its own** (see [Settings](#8-settings) to use Ctrl or nothing instead).
 On Linux, the icon shows **မ** in Burmese mode and **A** in English mode.
 
@@ -545,9 +545,9 @@ Windows and the web editor.
 
 How to open settings on each platform:
 
-* **Linux:** Settings → Keyboard → Burmese (Bime) → ⋮ → **Preferences**, or
-  "Bime Settings" in the app list.
-* **Windows:** Start menu → **Bime Settings** (also offered as the
+* **Linux:** Settings → Keyboard → Burmese (Burmify) → ⋮ → **Preferences**, or
+  "Burmify Settings" in the app list.
+* **Windows:** Start menu → **Burmify Settings** (also offered as the
   keyboard's Options in Windows language settings, where Windows shows that button).
 * **macOS:** edit `~/Library/Application Support/BurmeseIME/settings.toml`, then
   switch to another input source and back to apply the settings. Create the file
@@ -581,11 +581,11 @@ The settings are a small text file you can also edit by hand:
 
 ## 9. Troubleshooting
 
-**"Burmese (Bime)" isn't in the input source list (Linux).**
+**"Burmese (Burmify)" isn't in the input source list (Linux).**
 Run `ibus restart`, or log out and back in. Check that IBus is your input
 method: `im-config -n ibus` (Debian/Ubuntu), then log out and in.
 
-**Nothing happens when I type.** Check that **Burmese (Bime)** is selected.
+**Nothing happens when I type.** Check that **Burmese (Burmify)** is selected.
 On Linux, the engine’s **A** indicator means English mode. Tap **Shift** once
 if you’re using the default toggle. In the browser editor, check the **Burmese on**
 button or press **Ctrl + Space**.
@@ -608,11 +608,11 @@ syllable with tone marks (`.` `:`). It is learned from then on.
 **Windows: "Windows protected your PC" when installing.** The installer isn't
 code-signed yet. Click **More info → Run anyway**.
 
-**Windows: no Burmese (Bime) under Keyboards.** Sign out and in once after
+**Windows: no Burmese (Burmify) under Keyboards.** Sign out and in once after
 installing, and check you added it under the **Burmese (Myanmar)** language.
 
 Still stuck? Open an issue at
-https://github.com/farout101/bime-reimagine/issues with what you typed, what you
+https://github.com/farout101/burmify/issues with what you typed, what you
 expected and what you got.
 
 ---
@@ -652,7 +652,7 @@ one save can overwrite the other.
 * To also remove the package repository: Ubuntu/Debian
   `sudo rm /etc/apt/sources.list.d/burmese-phonetic.sources /etc/apt/keyrings/burmese-phonetic.asc`,
   Fedora `sudo rm /etc/yum.repos.d/burmese-phonetic.repo`
-* Windows: Settings → Apps → Installed apps → **Bime** → Uninstall
+* Windows: Settings → Apps → Installed apps → **Burmify** → Uninstall
 
 Your learned words and settings stay in the folders above until you delete them.
 
@@ -668,8 +668,8 @@ above (IBus ≥ 1.5, Python 3 with PyGObject; GTK 4 + libadwaita ≥ 1.4 for the
 settings window).
 
 ```sh
-git clone https://github.com/farout101/bime-reimagine
-cd bime-reimagine
+git clone https://github.com/farout101/burmify
+cd burmify
 cargo build --release -p burmese-ime-ffi        # → target/release/libburmese_ime.so
 
 # install for IBus (system-wide)
@@ -708,6 +708,6 @@ Windows cross-build, and the native macOS build.
   ```
   myWord: Syllable, Word and Phrase Segmenter for Burmese, Ye Kyaw Thu, Sept 2021, GitHub Link: https://github.com/ye-kyaw-thu/myWord
   ```
-* **Bime:** Apache License 2.0, see
+* **Burmify:** Apache License 2.0, see
   [`LICENSE`](../LICENSE) and [`THIRD_PARTY_NOTICES.txt`](../THIRD_PARTY_NOTICES.txt).
 
