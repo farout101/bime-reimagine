@@ -67,7 +67,7 @@ sudo apt update
 sudo apt install ibus-burmese-phonetic</code></pre>
           <button class="copy" type="button" data-copy="cmd-apt">Copy</button>
         </div>
-        <p class="note">What this does: saves the project’s signing key, adds the repository, and installs the keyboard. Packages are checked against the key, whose fingerprint is <code>804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F</code>.</p>
+        <p class="note">What this does: saves the project’s signing key, adds the repository, and installs the keyboard. Packages are checked against its signature (see <a href="#verify">check a download</a>).</p>
 
         <h3>Or: download the package</h3>
         <p>Download <a data-download="deb" href="https://github.com/farout101/bime-reimagine/releases/latest">the .deb file</a>, then in the folder you saved it to:</p>
@@ -77,7 +77,7 @@ sudo apt install ibus-burmese-phonetic</code></pre>
         </div>
         <p class="note">Keep the <code>./</code>: it tells apt to use the file. You’ll need to download new versions yourself.</p>
 
-        <h3>Turn it on</h3>
+        <h3 id="turn-on-gnome">Turn it on</h3>
         <ol>
           <li>Run <code>ibus restart</code>, or log out and back in.</li>
           <li>Open <strong>Settings → Keyboard → Input Sources → +</strong>, choose <strong>Burmese → Burmese (Phonetic)</strong> and click <strong>Add</strong>. If Burmese isn’t listed, click <strong>⋮</strong> at the bottom to show more languages.</li>
@@ -107,11 +107,7 @@ sudo dnf install ibus-burmese-phonetic</code></pre>
         </div>
 
         <h3>Turn it on</h3>
-        <ol>
-          <li>Run <code>ibus restart</code>, or log out and back in.</li>
-          <li><strong>Settings → Keyboard → Input Sources → + → Burmese → Burmese (Phonetic)</strong>.</li>
-          <li>Switch with <kbd>Super</kbd> + <kbd>Space</kbd>. Fonts if needed: <code>sudo dnf install google-noto-sans-myanmar-fonts</code>.</li>
-        </ol>
+        <p>The same as on Ubuntu: see <a href="#turn-on-gnome">turn it on</a>. If Burmese shows as boxes, the font is <code>sudo dnf install google-noto-sans-myanmar-fonts</code>.</p>
       </section>
 
       <section id="kde" aria-labelledby="kde-title">
@@ -143,7 +139,7 @@ sudo dnf install fcitx5-burmese-phonetic</code></pre>
         <p class="requirements">Windows 10 (version 1809) or newer, 64-bit · works in 64-bit and 32-bit apps</p>
 
         <h3>Download the installer</h3>
-        <p>The <a href="https://github.com/microsoft/winget-pkgs/pull/499009">Winget submission</a> is awaiting review. Use the <code>.msi</code> to install or update for now.</p>
+        <p>The <a href="https://github.com/microsoft/winget-pkgs/pull/499558">Winget submission</a> is awaiting review. Use the <code>.msi</code> to install or update for now.</p>
         <ol>
           <li>Download <a data-download="msi" href="https://github.com/farout101/bime-reimagine/releases/latest">the .msi installer</a> and open it.</li>
           <li>If Windows says <strong>“Windows protected your PC”</strong>, click <strong>More info → Run anyway</strong>. The installer isn’t code-signed yet. Accept the administrator prompt.</li>

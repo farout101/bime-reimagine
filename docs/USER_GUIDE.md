@@ -175,7 +175,7 @@ when you next switch to Burmese (Phonetic).
 
 ### 1.4 Windows 10 / 11
 
-The [Winget submission](https://github.com/microsoft/winget-pkgs/pull/499009)
+The [Winget submission](https://github.com/microsoft/winget-pkgs/pull/499558)
 is awaiting review. Download the `.msi` installer from the
 [latest release](https://github.com/farout101/bime-reimagine/releases/latest):
 
@@ -298,7 +298,7 @@ A Burmese syllable = **consonant** (+ optional **w** / **y** / **h** sound) + **
 
 You rarely need to be exact. The IME knows the common spellings people use in chat
 (`par`, `pa`, `bar` for ပါ; `htarr`, `htrr`, `htar:` for ထား) and picks the real
-word from its dictionary of about 43,000 entries. When the first guess is wrong, press Space.
+word from its dictionary of about 44,000 entries. When the first guess is wrong, press Space.
 
 ### 4.1 Consonants
 
@@ -635,8 +635,8 @@ come with your normal system updates (Software Updater, `sudo apt upgrade` or
 way. Learned words and settings are kept. On Linux, restart IBus or Fcitx 5
 afterwards, depending on which package you use.
 
-Use the latest release when updating from **v0.1.0**. Compare the installer with
-that release’s `SHA256SUMS`. If you reinstall the same version on Linux, use
+Install the latest release over the old one. Compare the download with that
+release’s `SHA256SUMS`. If you reinstall the same version on Linux, use
 `apt install --reinstall` or `dnf reinstall` with the local package. For a
 same-version Windows reinstall, remove the existing installer via
 **Installed apps** first.

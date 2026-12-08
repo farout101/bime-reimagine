@@ -27,6 +27,25 @@ jobs:
       - run: web/build-site.sh
       # apt and dnf repositories with every released .deb/.rpm, signed with the
       # REPO_SIGNING_KEY secret (packaging/repo/build-repos.sh).
+      # Released .deb/.rpm files for the package repositories, cached by release
+      # asset id: each file is downloaded once, so rebuilding the site doesn't add
+      # to the release download counts. A re-published file has a new id.
+      - name: List released packages
+        id: assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/releases?per_page=100" \
+            --jq '.[] | select(.draft | not) | .tag_name as $t | .assets[] | select(.name | test("\\.(deb|rpm)$")) | "\(.id) \($t) \(.name)"' \
+            | sort > "$RUNNER_TEMP/assets.txt"
+          cat "$RUNNER_TEMP/assets.txt"
+          echo "key=release-packages-$(sha256sum "$RUNNER_TEMP/assets.txt" | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        id: cache
+        with:
+          path: .release-packages
+          key: ${{ steps.assets.outputs.key }}
+          restore-keys: release-packages-
       - name: Package repositories
         id: repos
         env:
@@ -37,9 +56,17 @@ jobs:
             echo "::warning::REPO_SIGNING_KEY is not set: publishing the site without package repositories"
             exit 0
           fi
-          mkdir -p "$RUNNER_TEMP/pkgs"
-          for tag in $(gh release list --limit 100 --json tagName --jq '.[].tagName'); do
-            gh release download "$tag" --dir "$RUNNER_TEMP/pkgs" --pattern '*.deb' --pattern '*.rpm' --clobber
+          mkdir -p .release-packages "$RUNNER_TEMP/pkgs"
+          while read -r id tag name; do
+            if [ ! -f ".release-packages/$id/$name" ]; then
+              gh release download "$tag" --pattern "$name" --dir ".release-packages/$id" --clobber
+              echo "downloaded $name ($tag)"
+            fi
+            cp ".release-packages/$id/$name" "$RUNNER_TEMP/pkgs/"
+          done < "$RUNNER_TEMP/assets.txt"
+          # Forget files that are no longer released.
+          for dir in .release-packages/*/; do
+            grep -q "^$(basename "$dir") " "$RUNNER_TEMP/assets.txt" || rm -rf "$dir"
           done
           # Pinned tool versions: rpmsign's gpg invocation differs between rpm releases.
           docker run --rm -e REPO_SIGNING_KEY -v "$PWD":/src -v "$RUNNER_TEMP/pkgs":/pkgs:ro -w /src ubuntu:24.04 bash -c '
@@ -52,6 +79,11 @@ jobs:
           echo "built=true" >> "$GITHUB_OUTPUT"
           # The repositories serve the latest release: test it with that release's tests.
           echo "release=$(gh release list --limit 1 --exclude-drafts --exclude-pre-releases --json tagName --jq '.[0].tagName')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/save@v4
+        if: steps.cache.outputs.cache-hit != 'true' && steps.repos.outputs.built == 'true'
+        with:
+          path: .release-packages
+          key: ${{ steps.assets.outputs.key }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist/site

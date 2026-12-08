@@ -9,3 +9,5 @@ __pycache__/
 *.pyc
 # Maintainer-only notes and tools (kept out of git)
 /maintainer/
+# Site build cache of released packages
+/.release-packages/

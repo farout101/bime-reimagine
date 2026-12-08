@@ -16,7 +16,7 @@ mhar / htarr         → မှာ / ထား
   with your system updates; or download the `.deb` / `.rpm`.
 * **KDE Plasma:** the Fcitx 5 package `fcitx5-burmese-phonetic`.
 * **Windows 10/11 (x64):** download the `.msi`.
-  The [Winget submission](https://github.com/microsoft/winget-pkgs/pull/499009) is pending.
+  The [Winget submission](https://github.com/microsoft/winget-pkgs/pull/499558) is pending.
 * **macOS:** an experimental universal `.pkg`.
 
 All files are on the [releases page](https://github.com/farout101/bime-reimagine/releases/latest).
@@ -53,7 +53,7 @@ It learns: the candidate you pick for an input comes first next time, words you 
 rank higher everywhere and especially after the words you usually put before them,
 old habits fade (half-life 90 days) and recent words come first. You can keep your
 own word list, export and import what it learned, keep choices per app, and reset.
-The dictionary has about 43,000 entries; word pairs and three-word sequences from the
+The dictionary has about 44,000 entries; word pairs and three-word sequences from the
 same corpus rank phrases and the next word (`myanmar` then `pyi` → ပြည်). Conversion
 is incremental: each key press reuses the previous search. Learned words stay on your
 computer. See [privacy and learning](docs/USER_GUIDE.md#7-learning-forgetting-and-privacy)
