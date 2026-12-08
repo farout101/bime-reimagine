@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="How to install Bime on Ubuntu, Debian, Fedora, KDE Plasma, Windows and macOS, with automatic updates.">
-  <meta name="theme-color" content="#101a3a">
+  <meta name="theme-color" content="#f8f1e3">
   <link rel="icon" type="image/png" href="logo.png">
   <title>Install · Bime</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,13 +22,13 @@
         <span>Bime <small>PHONETIC IME</small></span>
       </a>
       <nav aria-label="Main navigation">
-        <a href="./#try">Try it</a>
+        <a href="editor.html">Try it</a>
         <a href="install.html" aria-current="page">Install</a>
         <a href="typing.html">Typing guide</a>
         <a href="learning.html">How it learns</a>
         <a href="./#faq">FAQ</a>
         <a href="about.html">About</a>
-        <a href="https://github.com/farout101/bime-reimagine">GitHub</a>
+        <a href="https://github.com/farout101/bime-reimagine" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </div>
   </header>
@@ -70,7 +70,7 @@ sudo apt install ibus-burmese-phonetic</code></pre>
         <p class="note">What this does: saves the project’s signing key, adds the repository, and installs the keyboard. Packages are checked against its signature (see <a href="#verify">check a download</a>).</p>
 
         <h3>Or: download the package</h3>
-        <p>Download <a data-download="deb" href="https://github.com/farout101/bime-reimagine/releases/latest">the .deb file</a>, then in the folder you saved it to:</p>
+        <p>Download <a data-download="deb" href="https://github.com/farout101/bime-reimagine/releases/latest" target="_blank" rel="noopener">the .deb file</a>, then in the folder you saved it to:</p>
         <div class="command">
           <pre id="cmd-deb"><code>sudo apt install ./ibus-burmese-phonetic_*_amd64.deb</code></pre>
           <button class="copy" type="button" data-copy="cmd-deb">Copy</button>
@@ -100,7 +100,7 @@ sudo dnf install ibus-burmese-phonetic</code></pre>
         <p class="note">dnf asks once to import the signing key. Check that it shows the fingerprint <code>804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F</code>, then answer <kbd>y</kbd>.</p>
 
         <h3>Or: download the package</h3>
-        <p>Download <a data-download="rpm" href="https://github.com/farout101/bime-reimagine/releases/latest">the .rpm file</a>, then in its folder:</p>
+        <p>Download <a data-download="rpm" href="https://github.com/farout101/bime-reimagine/releases/latest" target="_blank" rel="noopener">the .rpm file</a>, then in its folder:</p>
         <div class="command">
           <pre id="cmd-rpm"><code>sudo dnf install ./ibus-burmese-phonetic-*.x86_64.rpm</code></pre>
           <button class="copy" type="button" data-copy="cmd-rpm">Copy</button>
@@ -124,7 +124,7 @@ sudo dnf install fcitx5-burmese-phonetic</code></pre>
           <button class="copy" type="button" data-copy="cmd-fcitx">Copy</button>
         </div>
         <h3>Or: download the package</h3>
-        <p><a data-download="fcitx5-deb" href="https://github.com/farout101/bime-reimagine/releases/latest">Fcitx 5 .deb</a> (Ubuntu / Debian) or <a data-download="fcitx5-rpm" href="https://github.com/farout101/bime-reimagine/releases/latest">Fcitx 5 .rpm</a> (Fedora), installed with <code>sudo apt install ./…deb</code> or <code>sudo dnf install ./…rpm</code>.</p>
+        <p><a data-download="fcitx5-deb" href="https://github.com/farout101/bime-reimagine/releases/latest" target="_blank" rel="noopener">Fcitx 5 .deb</a> (Ubuntu / Debian) or <a data-download="fcitx5-rpm" href="https://github.com/farout101/bime-reimagine/releases/latest" target="_blank" rel="noopener">Fcitx 5 .rpm</a> (Fedora), installed with <code>sudo apt install ./…deb</code> or <code>sudo dnf install ./…rpm</code>.</p>
 
         <h3>Turn it on</h3>
         <ol>
@@ -139,9 +139,9 @@ sudo dnf install fcitx5-burmese-phonetic</code></pre>
         <p class="requirements">Windows 10 (version 1809) or newer, 64-bit · works in 64-bit and 32-bit apps</p>
 
         <h3>Download the installer</h3>
-        <p>The <a href="https://github.com/microsoft/winget-pkgs/pull/499558">Winget submission</a> is awaiting review. Use the <code>.msi</code> to install or update for now.</p>
+        <p>The <a href="https://github.com/microsoft/winget-pkgs/pull/499558" target="_blank" rel="noopener">Winget submission</a> is awaiting review. Use the <code>.msi</code> to install or update for now.</p>
         <ol>
-          <li>Download <a data-download="msi" href="https://github.com/farout101/bime-reimagine/releases/latest">the .msi installer</a> and open it.</li>
+          <li>Download <a data-download="msi" href="https://github.com/farout101/bime-reimagine/releases/latest" target="_blank" rel="noopener">the .msi installer</a> and open it.</li>
           <li>If Windows says <strong>“Windows protected your PC”</strong>, click <strong>More info → Run anyway</strong>. The installer isn’t code-signed yet. Accept the administrator prompt.</li>
         </ol>
 
@@ -156,9 +156,9 @@ sudo dnf install fcitx5-burmese-phonetic</code></pre>
       <section id="macos" aria-labelledby="macos-title">
         <h2 id="macos-title">macOS (experimental)</h2>
         <p class="requirements">macOS 11 or newer · Apple silicon and Intel</p>
-        <p>The Mac version hasn’t been tested on a real Mac yet. If you try it, please <a href="https://github.com/farout101/bime-reimagine/issues/new/choose">tell us how it went</a>.</p>
+        <p>The Mac version hasn’t been tested on a real Mac yet. If you try it, please <a href="https://github.com/farout101/bime-reimagine/issues/new/choose" target="_blank" rel="noopener">tell us how it went</a>.</p>
         <ol>
-          <li>Download <a data-download="pkg" href="https://github.com/farout101/bime-reimagine/releases/latest">the .pkg installer</a> and open it. It isn’t notarized by Apple, so macOS may block it: then use <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>.</li>
+          <li>Download <a data-download="pkg" href="https://github.com/farout101/bime-reimagine/releases/latest" target="_blank" rel="noopener">the .pkg installer</a> and open it. It isn’t notarized by Apple, so macOS may block it: then use <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>.</li>
           <li>Log out and back in. <strong>System Settings → Keyboard → Text Input → Edit → +</strong> and add <strong>Burmese (Bime)</strong>.</li>
           <li>Choose it from the input menu in the menu bar.</li>
         </ol>
@@ -166,7 +166,7 @@ sudo dnf install fcitx5-burmese-phonetic</code></pre>
 
       <section id="verify" aria-labelledby="verify-title">
         <h2 id="verify-title">Check a download</h2>
-        <p>Every release lists the SHA-256 checksum of each file in <a data-download="sums" href="https://github.com/farout101/bime-reimagine/releases/latest">SHA256SUMS</a>. On Linux, in the download folder: <code>sha256sum -c SHA256SUMS --ignore-missing</code>. On Windows, use <code>Get-FileHash .\BurmesePhoneticIME-*-x64.msi</code> in PowerShell. On macOS, use <code>shasum -a 256 BurmesePhoneticIME-*-macOS-universal.pkg</code>. Compare the result with the checksum listed for your installer.</p>
+        <p>Every release lists the SHA-256 checksum of each file in <a data-download="sums" href="https://github.com/farout101/bime-reimagine/releases/latest" target="_blank" rel="noopener">SHA256SUMS</a>. On Linux, in the download folder: <code>sha256sum -c SHA256SUMS --ignore-missing</code>. On Windows, use <code>Get-FileHash .\BurmesePhoneticIME-*-x64.msi</code> in PowerShell. On macOS, use <code>shasum -a 256 BurmesePhoneticIME-*-macOS-universal.pkg</code>. Compare the result with the checksum listed for your installer.</p>
         <p>The package repositories are signed. Their key’s fingerprint is <code>804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F</code>.</p>
       </section>
 
@@ -178,7 +178,7 @@ sudo dnf install fcitx5-burmese-phonetic</code></pre>
           <li><strong>Remove on Windows:</strong> <strong>Settings → Apps → Installed apps → Bime → Uninstall</strong>.</li>
           <li>Your learned words stay on your computer until you delete them. See <a href="learning.html#files">where they are</a>.</li>
         </ul>
-        <p>Something not working? The <a href="https://github.com/farout101/bime-reimagine/blob/master/docs/USER_GUIDE.md#9-troubleshooting">troubleshooting guide</a> covers the common problems.</p>
+        <p>Something not working? The <a href="https://github.com/farout101/bime-reimagine/blob/master/docs/USER_GUIDE.md#9-troubleshooting" target="_blank" rel="noopener">troubleshooting guide</a> covers the common problems.</p>
       </section>
     </article>
 

@@ -2,20 +2,17 @@
     <div class="footer-row">
       <div class="footer-brand">
         <img src="__FOOTER_LOGO__" width="36" height="36" alt="">
-        <div>
-          <strong>Bime</strong>
-          <p>© 2026 Mg Pyue · Code under <a href="https://github.com/farout101/bime-reimagine/blob/master/LICENSE">Apache License 2.0</a> · <a href="https://github.com/ye-kyaw-thu/myWord">myWord</a> dictionary data under <a href="https://github.com/ye-kyaw-thu/myWord/blob/main/LICENSE">MIT License</a></p>
-        </div>
+        <p><strong>Bime</strong> © 2026 Mg Pyue · Code under <a href="https://github.com/farout101/bime-reimagine/blob/master/LICENSE" target="_blank" rel="noopener">Apache License 2.0</a> · <a href="https://github.com/ye-kyaw-thu/myWord" target="_blank" rel="noopener">myWord</a> dictionary data under <a href="https://github.com/ye-kyaw-thu/myWord/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a></p>
       </div>
       <nav class="footer-links" aria-label="Project links">
-        <a href="https://github.com/farout101/bime-reimagine/blob/master/THIRD_PARTY_NOTICES.txt">Third-party notices</a>
-        <a href="https://github.com/farout101/bime-reimagine">View source</a>
+        <a href="https://github.com/farout101/bime-reimagine/blob/master/THIRD_PARTY_NOTICES.txt" target="_blank" rel="noopener">Third-party notices</a>
+        <a href="https://github.com/farout101/bime-reimagine" target="_blank" rel="noopener">View source</a>
       </nav>
     </div>
   </footer>
   <a class="to-top" href="#top" aria-label="Back to top"><span aria-hidden="true">↑</span> Top</a>
   <style>
-    .to-top { position: fixed; right: 20px; bottom: 20px; z-index: 50; display: inline-flex; align-items: center; gap: 6px;
+    .to-top { position: fixed; right: 20px; bottom: max(20px, calc(var(--footer-visible, 0px) + 12px)); z-index: 50; display: inline-flex; align-items: center; gap: 6px;
       padding: 9px 13px; font: 600 14px/1 Inter, system-ui, sans-serif; color: var(--on-gold, #090f26);
       background: var(--gold, #e9b949); border: 2px solid var(--gold-shadow, #795b28); box-shadow: 3px 3px 0 var(--shadow, #0006);
       text-decoration: none; opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .2s steps(3, end), transform .2s steps(3, end); }
@@ -24,8 +21,6 @@
     .to-top:focus-visible { outline: 3px solid var(--sky, #8ec9f0); outline-offset: 2px; }
     @media (prefers-reduced-motion: reduce) { .to-top { transition: none; } }
     @media print { .to-top { display: none; } }
-    /* While the footer is on screen the button rises above it, so it never covers the links. */
-    .to-top.lift { bottom: calc(var(--footer-h, 0px) + 12px); }
   </style>
   <script>
     (() => {
@@ -33,14 +28,24 @@
       const button = document.querySelector('.to-top');
       if (!button) return;
       const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-      const update = () => button.classList.toggle('show', scrollY > innerHeight * 0.6);
-      addEventListener('scroll', update, { passive: true });
-      update();
       const footer = document.querySelector('.site-footer');
-      if (footer) new IntersectionObserver(([entry]) => {
-        button.style.setProperty('--footer-h', `${Math.max(0, innerHeight - entry.boundingClientRect.top)}px`);
-        button.classList.toggle('lift', entry.isIntersecting);
-      }, { threshold: [0, .25, .5, .75, 1] }).observe(footer);
+      let frame = 0;
+      let previous = -1;
+      function update() {
+        frame = 0;
+        button.classList.toggle('show', scrollY > innerHeight * 0.6);
+        // Both floating controls clear the visible portion of the footer.
+        const visible = Math.max(0, innerHeight - footer.getBoundingClientRect().top);
+        if (visible !== previous) {
+          document.documentElement.style.setProperty('--footer-visible', `${visible}px`);
+          previous = visible;
+        }
+      }
+      const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+      addEventListener('scroll', schedule, { passive: true });
+      addEventListener('resize', schedule);
+      new ResizeObserver(schedule).observe(document.body);
+      update();
       button.addEventListener('click', event => {
         event.preventDefault();
         scrollTo({ top: 0, behavior: reduced.matches ? 'auto' : 'smooth' });

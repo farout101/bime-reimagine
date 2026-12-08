@@ -5,7 +5,7 @@
 
   let fading;
   function apply(theme, fade) {
-    const mode = theme === 'light' ? 'light' : 'dark';
+    const mode = theme === 'dark' ? 'dark' : 'light';
     if (root.dataset.theme === mode) return;
     if (fade) {
       // Let colours fade for this one switch, then go back to snappy hovers.

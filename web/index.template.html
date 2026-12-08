@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101a3a">
+<meta name="theme-color" content="#f8f1e3">
 <link rel="icon" type="image/png" href="__LOGO_DATA_URL__">
 <title>Editor · Bime</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,119 +11,101 @@
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Padauk:wght@400;700&display=swap" rel="stylesheet">
 <script>
 /*__THEME_SCRIPT__*/
-if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embedded');
 </script>
 <style>
 /*__SITE_THEME__*/
-:root{--burmese:Padauk,"Noto Sans Myanmar","Myanmar Text",sans-serif}
-*{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--background);color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif}
 a{color:var(--sky);text-underline-offset:4px}
 a:hover{color:var(--ink)}
-:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+/* Editor styles start */
+.bime-editor{--burmese:Padauk,"Noto Sans Myanmar","Myanmar Text",sans-serif}
+:where(.bime-editor) *{box-sizing:border-box;min-width:0}
+:where(.bime-editor) :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 
-.wrap{width:min(1180px,calc(100% - 64px));margin-inline:auto}
-.desk{padding-block:clamp(24px,4vw,48px) 30px}
-.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px;margin-bottom:20px}
-h1,h2,h3{margin:0;font-family:var(--pixel);line-height:1.05}
-h1{font-size:clamp(34px,5vw,60px);letter-spacing:-.035em}
-h1 span{color:var(--gold-text)}
-.sub{margin:6px 0 0;color:var(--muted)}
-.mode,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:4px 12px;border:2px solid var(--line);background:var(--control);color:var(--sky);font:600 16px/1.2 var(--pixel);text-decoration:none;cursor:pointer}
-.mode:hover,.btn:hover{border-color:var(--sky);color:var(--ink)}
-.mode .dot{display:grid;place-items:center;flex:none;width:28px;height:28px;background:var(--gold);color:var(--on-gold);font:700 21px/1 var(--burmese)}
-.mode[aria-pressed=false] .dot{background:var(--mode-off);font-family:var(--pixel)}
-kbd{padding:1px 5px;border:1px solid var(--line);background:var(--deep);color:var(--muted);font:600 11px/1.2 ui-monospace,monospace}
-.sheet{position:relative;border:2px solid var(--line);box-shadow:5px 5px 0 var(--shadow);background:var(--paper)}
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--toolbar)}
-.btn.primary{border-color:var(--gold);background:var(--gold);color:var(--on-gold)}
-.btn.primary:hover{background:#ffe08a}
-.spacer{flex:1}
-.count{color:var(--muted);font-size:13px;white-space:nowrap}
-textarea{display:block;width:100%;min-height:max(300px,46vh);resize:vertical;border:0;padding:18px 21px;background:var(--paper);color:var(--ink);font:22px/1.9 var(--burmese)}
-textarea:focus-visible{outline-offset:-3px}
-textarea::placeholder{color:var(--muted)}
-textarea::selection{background:var(--sel)}
-.status{display:flex;flex-wrap:wrap;gap:5px 15px;padding:8px 13px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
-.status b{color:var(--ink);font-weight:600}
-.engine-status{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--gold-text)}
-.engine-status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-.engine-status[data-state="ready"]{color:var(--sky)}
-.pop{position:absolute;z-index:5;display:none;min-width:min(200px,calc(100% - 16px));max-width:min(360px,calc(100% - 16px));max-height:280px;overflow:auto;padding:4px;border:2px solid var(--line);box-shadow:4px 4px 0 var(--shadow);background:var(--toolbar)}
-.pop.on{display:block}
-.pop .raw{padding:4px 9px;border-bottom:1px solid var(--line);margin-bottom:4px;color:var(--sky);font:600 15px/1.3 var(--pixel);overflow-wrap:anywhere}
-.pop ol{list-style:none;margin:0;padding:0}
-.pop li{display:flex;gap:10px;align-items:baseline;padding:2px 9px;cursor:pointer;font:20px/1.6 var(--burmese)}
-.pop li i{width:1em;flex:none;color:var(--sky);font:600 14px var(--pixel)}
-.pop li.cur,.pop li:hover{background:var(--goldbg)}
-.pop li.cur i{color:var(--ink)}
-.pop .more{padding:2px 9px;color:var(--muted);font-size:12px}
-.opts{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:16px;color:var(--muted);font-size:14px}
-.opt{display:flex;gap:8px;align-items:center;min-height:32px;cursor:pointer}
-.opt input{width:18px;height:18px;accent-color:var(--gold)}
-.guide{padding-block:28px 52px}
-.guide h2{font-size:clamp(30px,4vw,42px)}
-.guide h3{margin:19px 0 10px;color:var(--gold-text);font-size:23px}
-.guide p{margin:6px 0 14px;max-width:68ch;color:var(--muted)}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;background:var(--paper);font-size:14px}
-th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
-th{color:var(--sky);font-weight:600}
-td.my,.ex .my{font:20px/1.6 var(--burmese)}
-code{padding:2px 5px;background:var(--deep);color:var(--sky);font:600 14px ui-monospace,monospace;white-space:nowrap}
-.ex{display:grid;gap:6px}
-.ex button{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:3px 10px;padding:4px 9px;min-height:44px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-align:left}
-.ex button:hover{border-color:var(--sky)}
-.note{font-size:13px}
-.licenses{margin-top:28px;padding:10px 14px;border:1px solid var(--line);background:var(--paper)}
-.licenses summary{color:var(--sky);cursor:pointer}
-.learning .words{width:100%;min-height:110px;margin:6px 0;padding:8px;font:inherit;font-size:16px;background:var(--deep);color:var(--ink);border:1px solid var(--line)}
-.learning .learn-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.licenses pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font-size:13px}
+:where(.bime-editor) .wrap{width:min(1180px,calc(100% - 64px));margin-inline:auto}
+:where(.bime-editor) .desk{padding-block:clamp(24px,4vw,48px) 30px}
+:where(.bime-editor) .top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px;margin-bottom:20px}
+:where(.bime-editor) h1,:where(.bime-editor) h2,:where(.bime-editor) h3{margin:0;font-family:var(--pixel);line-height:1.05}
+:where(.bime-editor) .editor-title{font-size:clamp(34px,5vw,60px);letter-spacing:-.035em}
+:where(.bime-editor) .editor-title span{color:var(--gold-text)}
+:where(.bime-editor) .sub{margin:6px 0 0;color:var(--muted)}
+:where(.bime-editor) .mode,:where(.bime-editor) .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:4px 12px;border:2px solid var(--line);background:var(--control);color:var(--sky);font:600 16px/1.2 var(--pixel);text-decoration:none;cursor:pointer}
+:where(.bime-editor) .mode:hover,:where(.bime-editor) .btn:hover{border-color:var(--sky);color:var(--ink)}
+:where(.bime-editor) .mode .dot{display:grid;place-items:center;flex:none;width:28px;height:28px;background:var(--gold);color:var(--on-gold);font:700 21px/1 var(--burmese)}
+:where(.bime-editor) .mode[aria-pressed=false] .dot{background:var(--mode-off);font-family:var(--pixel)}
+:where(.bime-editor) kbd{padding:1px 5px;border:1px solid var(--line);background:var(--deep);color:var(--muted);font:600 11px/1.2 ui-monospace,monospace}
+:where(.bime-editor) .sheet{position:relative;border:2px solid var(--line);box-shadow:5px 5px 0 var(--shadow);background:var(--paper)}
+:where(.bime-editor) .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--toolbar)}
+:where(.bime-editor) .btn.primary{border-color:var(--gold);background:var(--gold);color:var(--on-gold)}
+:where(.bime-editor) .btn.primary:hover{background:#ffe08a}
+:where(.bime-editor) .spacer{flex:1}
+:where(.bime-editor) .count{color:var(--muted);font-size:13px;white-space:nowrap}
+:where(.bime-editor) textarea{display:block;width:100%;min-height:max(300px,46vh);resize:vertical;border:0;padding:18px 21px;background:var(--paper);color:var(--ink);font:22px/1.9 var(--burmese)}
+:where(.bime-editor) textarea:focus-visible{outline-offset:-3px}
+:where(.bime-editor) textarea::placeholder{color:var(--muted)}
+:where(.bime-editor) textarea::selection{background:var(--sel)}
+:where(.bime-editor) .status{display:flex;flex-wrap:wrap;gap:5px 15px;padding:8px 13px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+:where(.bime-editor) .status b{color:var(--ink);font-weight:600}
+:where(.bime-editor) .engine-status{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--gold-text)}
+:where(.bime-editor) .engine-status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+:where(.bime-editor) .engine-status[data-state="ready"]{color:var(--sky)}
+:where(.bime-editor) .pop{position:absolute;z-index:5;display:none;min-width:min(200px,calc(100% - 16px));max-width:min(360px,calc(100% - 16px));max-height:280px;overflow:auto;padding:4px;border:2px solid var(--line);box-shadow:4px 4px 0 var(--shadow);background:var(--toolbar)}
+:where(.bime-editor) .pop.on{display:block}
+:where(.bime-editor) .pop .raw{padding:4px 9px;border-bottom:1px solid var(--line);margin-bottom:4px;color:var(--sky);font:600 15px/1.3 var(--pixel);overflow-wrap:anywhere}
+:where(.bime-editor) .pop ol{list-style:none;margin:0;padding:0}
+:where(.bime-editor) .pop li{display:flex;gap:10px;align-items:baseline;padding:2px 9px;cursor:pointer;font:20px/1.6 var(--burmese)}
+:where(.bime-editor) .pop li i{width:1em;flex:none;color:var(--sky);font:600 14px var(--pixel)}
+:where(.bime-editor) .pop li.cur,:where(.bime-editor) .pop li:hover{background:var(--goldbg)}
+:where(.bime-editor) .pop li.cur i{color:var(--ink)}
+:where(.bime-editor) .pop .more{padding:2px 9px;color:var(--muted);font-size:12px}
+:where(.bime-editor) .opts{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:16px;color:var(--muted);font-size:14px}
+:where(.bime-editor) .opt{display:flex;gap:8px;align-items:center;min-height:32px;cursor:pointer}
+:where(.bime-editor) .opt input{width:18px;height:18px;accent-color:var(--gold)}
+:where(.bime-editor) .guide{padding-block:28px 52px}
+:where(.bime-editor) .guide h2{font-size:clamp(30px,4vw,42px)}
+:where(.bime-editor) .guide h3{margin:19px 0 10px;color:var(--gold-text);font-size:23px}
+:where(.bime-editor) .guide p{margin:6px 0 14px;max-width:68ch;color:var(--muted)}
+:where(.bime-editor) .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}
+:where(.bime-editor) .scroll{overflow-x:auto}
+:where(.bime-editor) table{border-collapse:collapse;width:100%;background:var(--paper);font-size:14px}
+:where(.bime-editor) th,:where(.bime-editor) td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
+:where(.bime-editor) th{color:var(--sky);font-weight:600}
+:where(.bime-editor) td.my,:where(.bime-editor) .ex .my{font:20px/1.6 var(--burmese)}
+:where(.bime-editor) code{padding:2px 5px;background:var(--deep);color:var(--sky);font:600 14px ui-monospace,monospace;white-space:nowrap}
+:where(.bime-editor) .ex{display:grid;gap:6px}
+:where(.bime-editor) .ex button{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:3px 10px;padding:4px 9px;min-height:44px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-align:left}
+:where(.bime-editor) .ex button:hover{border-color:var(--sky)}
+:where(.bime-editor) .note{font-size:13px}
+:where(.bime-editor) .licenses{margin-top:28px;padding:10px 14px;border:1px solid var(--line);background:var(--paper)}
+:where(.bime-editor) .licenses summary{color:var(--sky);cursor:pointer}
+:where(.bime-editor) .learning .words{width:100%;min-height:110px;margin:6px 0;padding:8px;font:inherit;font-size:16px;background:var(--deep);color:var(--ink);border:1px solid var(--line)}
+:where(.bime-editor) .learning .learn-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+:where(.bime-editor) .licenses pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font-size:13px}
 @media(max-width:640px){
-  .wrap{width:calc(100% - 32px)}
-  textarea{padding:14px;font-size:20px}
-  .mode kbd{display:none}
+  :where(.bime-editor) .wrap{width:calc(100% - 32px)}
+  :where(.bime-editor) .top{gap:12px}
+  :where(.bime-editor) textarea{padding:14px;font-size:20px}
+  :where(.bime-editor) .mode kbd{display:none}
+  :where(.bime-editor) .bar,:where(.bime-editor) .learning .learn-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  :where(.bime-editor) .bar .spacer{display:none}
+  :where(.bime-editor) .bar .count{grid-column:1 / -1}
+  :where(.bime-editor) .pop li{align-items:center;min-height:44px}
+  :where(.bime-editor) .opts{gap:0 16px}
+  :where(.bime-editor) .opt,:where(.bime-editor) .licenses summary{min-height:44px}
+  :where(.bime-editor) .licenses summary{padding-block:8px}
 }
-
-.embedded body{background:var(--paper)}
-.embedded .desk{padding:0}
-.embedded .wrap{width:100%}
-.embedded .editor-nav,.embedded .top,.embedded .opts,.embedded .guide,.embedded .site-footer,.embedded #save,.embedded #google,.embedded .mode kbd{display:none}
-.embedded .sheet{border:0;box-shadow:none}
-.embedded .bar{padding:8px 10px}
-.embedded .mode,.embedded .btn{min-height:40px;padding-inline:9px;font-size:15px}
-.embedded textarea{min-height:0;height:max(205px,calc(100vh - 105px));resize:none}
-.embedded .status{padding:6px 12px;font-size:12px}
-.embedded .pop{max-height:200px}
+/* Editor styles end */
 </style>
 </head>
 <body id="top">
-<!-- The site's top bar (theme.css); web/build-site.sh fills in the same links as every page. -->
-<header class="site-header editor-nav" id="editor-nav" hidden>
-  <div class="header-row">
-    <a class="brand" href="./">
-      <img class="brand-icon" src="__LOGO_DATA_URL__" width="48" height="48" alt="">
-      <span>Bime <small>PHONETIC IME</small></span>
-    </a>
-    <nav aria-label="Main navigation">
-      <a href="./#try">Try it</a>
-      <a href="install.html">Install</a>
-      <a href="typing.html">Typing guide</a>
-      <a href="learning.html">How it learns</a>
-      <a href="./#faq">FAQ</a>
-      <a href="about.html">About</a>
-      <a href="https://github.com/farout101/bime-reimagine">GitHub</a>
-    </nav>
-  </div>
-</header>
+<!-- Editor content start -->
+<div class="bime-editor">
 <section class="desk">
   <div class="wrap">
     <div class="top">
       <div>
-        <h1>Bime <span>editor</span></h1>
+        <h1 class="editor-title" id="editor-title">Bime <span>editor</span></h1>
         <p class="sub">Type Burmese by sound in this reimagining of Burglish. The phonetic engine runs in your browser.</p>
       </div>
       <button class="mode" id="mode" aria-pressed="true" title="Toggle Burmese input (Ctrl+Space)"><span class="dot" id="modeSymbol" aria-hidden="true">က</span><span id="modeLabel">Burmese on</span><kbd>Ctrl+Space</kbd></button>
@@ -200,16 +182,18 @@ code{padding:2px 5px;background:var(--deep);color:var(--sky);font:600 14px ui-mo
   </div>
 </section>
 
+</div>
+<!-- Editor content end -->
+
 <!-- Shared site footer -->
 
+<!-- Editor script start -->
 <script>
 {
 const WASM_B64 = "__WASM_BASE64__";
 const $ = id => document.getElementById(id);
 const ed = $('ed'), pop = $('pop'), sheet = $('sheet');
-const embedded = document.documentElement.classList.contains('embedded');
-if (embedded) sheet.querySelector('.bar').prepend($('mode'));
-else if (location.pathname.endsWith('/editor.html')) $('editor-nav').hidden = false;
+const isSiteEditor = Boolean(ed.closest('main'));
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch {} }
@@ -463,7 +447,6 @@ $('save').addEventListener('click', () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
-if (window.top !== window.self) $('save').hidden = true; // downloads are blocked inside embedded frames
 $('clear').addEventListener('click', () => {
   if (X && comp) apply(read(X.ime_key(4, 0)));
   ed.value = ''; changed(); ed.focus();
@@ -480,7 +463,7 @@ $('examples').addEventListener('click', e => {
 
 try { const o = JSON.parse(store.get('bime.opts')); if (o) [$('optSpace').checked, $('optPunct').checked, $('optDigits').checked] = o; } catch {}
 const draft = store.get('bime.text');
-ed.value = draft ?? (embedded ? '' : 'မင်္ဂလာပါ။ ');
+ed.value = draft ?? (isSiteEditor ? '' : 'မင်္ဂလာပါ။ ');
 changed();
 
 async function startEngine() {
@@ -501,7 +484,7 @@ async function startEngine() {
     setCustomWords(custom);
   }
   configure();
-  if (!embedded) ed.focus();
+  if (!isSiteEditor) ed.focus();
   ed.setSelectionRange(ed.value.length, ed.value.length);
   $('engine-status').dataset.state = 'ready';
   $('engine-status').textContent = 'Phonetic engine ready';
@@ -515,5 +498,6 @@ startEngine().catch(err => {
 });
 }
 </script>
+<!-- Editor script end -->
 </body>
 </html>
