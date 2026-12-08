@@ -1,4 +1,4 @@
-//! Burmese phonetic input method engine.
+//! Bime: phonetic Burmese input method engine.
 //!
 //! Type Burmese the way it sounds, in Latin letters, and get Burmese script:
 //!

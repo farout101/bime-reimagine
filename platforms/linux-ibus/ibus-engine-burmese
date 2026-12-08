@@ -404,7 +404,7 @@ class Factory(IBus.Factory):
 def dev_component():
     component = IBus.Component(
         name=BUS_NAME,
-        description="Bime: Burmese phonetic input (development)",
+        description="Bime: phonetic Burmese input (development)",
         version=VERSION,
         license="Apache-2.0",
         author="Bime contributors",

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101a3a">
 <link rel="icon" type="image/png" href="__LOGO_DATA_URL__">
-<title>Bime editor</title>
+<title>Editor · Bime</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Padauk:wght@400;700&display=swap" rel="stylesheet">
@@ -24,11 +24,6 @@ a:hover{color:var(--ink)}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 
 .wrap{width:min(1180px,calc(100% - 64px));margin-inline:auto}
-.editor-nav{border-bottom:1px solid var(--line);background:var(--deep)}
-.editor-nav .wrap{display:flex;align-items:center;justify-content:space-between;min-height:76px;gap:16px}
-.editor-brand{display:inline-flex;align-items:center;gap:12px;color:var(--ink);font:600 24px/1 var(--pixel);text-decoration:none}
-.brand-symbol{display:block;flex:none;width:48px;height:48px;object-fit:contain;image-rendering:pixelated}
-.editor-nav a:last-child{font-size:14px;font-weight:600;text-decoration:none}
 .desk{padding-block:clamp(24px,4vw,48px) 30px}
 .top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px;margin-bottom:20px}
 h1,h2,h3{margin:0;font-family:var(--pixel);line-height:1.05}
@@ -89,7 +84,6 @@ code{padding:2px 5px;background:var(--deep);color:var(--sky);font:600 14px ui-mo
 .licenses pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font-size:13px}
 @media(max-width:640px){
   .wrap{width:calc(100% - 32px)}
-  .editor-brand{font-size:20px}
   textarea{padding:14px;font-size:20px}
   .mode kbd{display:none}
 }
@@ -107,17 +101,29 @@ code{padding:2px 5px;background:var(--deep);color:var(--sky);font:600 14px ui-mo
 </style>
 </head>
 <body id="top">
-<header class="editor-nav" id="editor-nav" hidden>
-  <div class="wrap">
-    <a class="editor-brand" href="./"><img class="brand-symbol" src="__LOGO_DATA_URL__" width="48" height="48" alt="">Bime</a>
-    <a href="./#downloads">Downloads</a>
+<!-- The site's top bar (theme.css); web/build-site.sh fills in the same links as every page. -->
+<header class="site-header editor-nav" id="editor-nav" hidden>
+  <div class="header-row">
+    <a class="brand" href="./">
+      <img class="brand-icon" src="__LOGO_DATA_URL__" width="48" height="48" alt="">
+      <span>Bime <small>PHONETIC IME</small></span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="./#try">Try it</a>
+      <a href="install.html">Install</a>
+      <a href="typing.html">Typing guide</a>
+      <a href="learning.html">How it learns</a>
+      <a href="./#faq">FAQ</a>
+      <a href="about.html">About</a>
+      <a href="https://github.com/farout101/bime-reimagine">GitHub</a>
+    </nav>
   </div>
 </header>
 <section class="desk">
   <div class="wrap">
     <div class="top">
       <div>
-        <h1>Burmese <span>Phonetic keyboard</span></h1>
+        <h1>Bime <span>editor</span></h1>
         <p class="sub">Type Burmese by sound in this reimagining of Burglish. The phonetic engine runs in your browser.</p>
       </div>
       <button class="mode" id="mode" aria-pressed="true" title="Toggle Burmese input (Ctrl+Space)"><span class="dot" id="modeSymbol" aria-hidden="true">က</span><span id="modeLabel">Burmese on</span><kbd>Ctrl+Space</kbd></button>

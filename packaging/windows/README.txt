@@ -1,5 +1,5 @@
 Bime for Windows
-================================
+================
 
 Type Burmese the way it sounds, in Latin letters, and get Unicode Burmese:
   mingalarpar  ->  မင်္ဂလာပါ
@@ -33,7 +33,8 @@ Learned words are stored in %APPDATA%\BurmeseIME\user.tsv, settings in
 Full user guide (how to type every sound, settings, troubleshooting):
 https://github.com/farout101/bime-reimagine/blob/master/docs/USER_GUIDE.md
 
-Project: https://github.com/farout101/bime-reimagine
+Website: https://b-ime.site
+Source:  https://github.com/farout101/bime-reimagine
 Thanks: the dictionary comes from myWord by Sayar Ye Kyaw Thu and the
 contributors who segmented its corpus (https://github.com/ye-kyaw-thu/myWord).
 

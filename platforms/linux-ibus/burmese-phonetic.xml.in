@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <component>
   <name>org.freedesktop.IBus.BurmesePhonetic</name>
-  <description>Bime: Burmese phonetic input method</description>
+  <description>Bime: phonetic Burmese input method</description>
   <exec>/usr/libexec/ibus-engine-burmese --ibus</exec>
   <version>@VERSION@</version>
   <author>Bime contributors</author>
   <license>Apache-2.0</license>
-  <homepage>https://github.com/farout101/bime-reimagine</homepage>
+  <homepage>https://b-ime.site</homepage>
   <textdomain>ibus-burmese</textdomain>
   <engines>
     <engine>

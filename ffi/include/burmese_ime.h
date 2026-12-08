@@ -1,4 +1,4 @@
-/* C interface to Bime engine (ffi/src/lib.rs).
+/* C interface to the Bime engine (ffi/src/lib.rs).
  *
  * One BimeEngine per process, one BimeSession per input context.
  * Strings returned by this library are UTF-8 and must be freed with

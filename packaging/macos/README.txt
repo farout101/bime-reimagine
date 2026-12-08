@@ -1,5 +1,5 @@
 Bime for macOS
-===========================
+==============
 
 This development ZIP supports Apple silicon and Intel on macOS 11 and later.
 The CI build is ad-hoc signed and has no Apple notarization ticket. If macOS
@@ -24,5 +24,6 @@ Before replacing or removing the app, switch to another input source and log
 out after the change. To uninstall, also remove it from your input sources.
 
 Settings and learning use ~/Library/Application Support/BurmeseIME/.
-See the repository's packaging guide for building from source.
+Website: https://b-ime.site
+See the repository's packaging guide for building from source:
 https://github.com/farout101/bime-reimagine

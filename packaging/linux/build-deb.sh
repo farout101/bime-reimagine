@@ -57,8 +57,8 @@ Depends: ibus (>= 1.5.0), python3 (>= 3.8), python3-gi, gir1.2-ibus-1.0, libc6 (
 Recommends: gir1.2-gtk-4.0, gir1.2-adw-1 (>= 1.4)
 Section: utils
 Priority: optional
-Homepage: https://github.com/farout101/bime-reimagine
-Description: Bime: Burmese phonetic input method for IBus
+Homepage: https://b-ime.site
+Description: Bime: phonetic Burmese input method for IBus
  Type Burmese the way it sounds in Latin letters and get Unicode Burmese,
  like a Japanese romaji IME: mingalarpar -> မင်္ဂလာပါ. Shows an inline
  preedit and a candidate list, learns the words you choose, and toggles

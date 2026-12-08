@@ -14,14 +14,14 @@ words), MIT License: see [`THIRD_PARTY_NOTICES.txt`](../../THIRD_PARTY_NOTICES.t
 The importer normalizes Burmese mark order, combines counts for equivalent
 spellings, and keeps Burmese-only entries seen at least 3 times. It keeps word
 pairs seen at least 40 times when both words pass the word filter. The engine
-can index 43,220 of these corpus entries, or 43,248 entries including the
-curated overlay. Word-pair counts help rank phrases and the next word.
+indexes 44,374 dictionary entries from these corpus entries and the curated
+overlay (the figure the website's About page reports from `tools/metrics`). Word-pair counts help rank phrases and the next word.
 For three-word statistics, the importer splits adjacent myWord phrases into
 words and counts sequences that start in the first phrase. It keeps sequences
 of dictionary words seen at least 20 times when the first word improves the
 estimate of the third beyond the middle word alone (conditional PMI > 0.3).
-The engine loads 28,283 pair scores and 23,099 triple scores after checking
-the entries against the indexed dictionary and filtering the scores.
+The engine loads all 28,333 pair scores and 23,133 triple scores after checking
+the entries against the indexed dictionary.
 These generated files are embedded in the shared Rust engine at build time
 for Linux, Windows, macOS, the CLI, and the WebAssembly editor.
 

@@ -26,7 +26,7 @@ fn main() {
         &rc,
         version_info(
             "burmese_ime_tsf.dll",
-            "Bime: Burmese phonetic input method",
+            "Bime: phonetic Burmese input method",
             2,
         ),
     )

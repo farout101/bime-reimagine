@@ -46,8 +46,10 @@ cp "${debs[@]}" "$OUT/apt/pool/main/"
         -o APT::FTPArchive::Release::Codename=stable \
         -o APT::FTPArchive::Release::Architectures=amd64 \
         -o APT::FTPArchive::Release::Components=main \
-        -o APT::FTPArchive::Release::Description="Bime: Burmese phonetic input method" \
-        release dists/stable > dists/stable/Release
+        -o APT::FTPArchive::Release::Description="Bime: phonetic Burmese input method" \
+        release dists/stable > dists/Release.new
+    # Written outside dists/stable, or the index would list its own half-written file.
+    mv dists/Release.new dists/stable/Release
     "${SIGN[@]}" --clearsign -o dists/stable/InRelease dists/stable/Release
     "${SIGN[@]}" --armor --detach-sign -o dists/stable/Release.gpg dists/stable/Release
 )
@@ -69,7 +71,7 @@ createrepo_c --quiet "$OUT/rpm"
 "${SIGN[@]}" --armor --detach-sign -o "$OUT/rpm/repodata/repomd.xml.asc" "$OUT/rpm/repodata/repomd.xml"
 cat > "$OUT/burmese-phonetic.repo" <<REPO
 [burmese-phonetic]
-name=Bime (Burmese phonetic input method)
+name=Bime (phonetic Burmese input method)
 baseurl=$URL/rpm
 enabled=1
 gpgcheck=1

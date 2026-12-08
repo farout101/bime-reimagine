@@ -3,9 +3,17 @@
   const root = document.documentElement;
   const meta = document.querySelector('meta[name="theme-color"]');
 
-  function apply(theme) {
+  let fading;
+  function apply(theme, fade) {
     const mode = theme === 'light' ? 'light' : 'dark';
     if (root.dataset.theme === mode) return;
+    if (fade) {
+      // Let colours fade for this one switch, then go back to snappy hovers.
+      root.classList.add('theme-switching');
+      clearTimeout(fading);
+      const ms = parseFloat(getComputedStyle(root).getPropertyValue('--theme-duration')) || 0;
+      fading = setTimeout(() => root.classList.remove('theme-switching'), ms + 100);
+    }
     root.dataset.theme = mode;
     if (meta) meta.content = mode === 'light' ? '#f8f1e3' : '#101a3a';
     window.dispatchEvent(new Event('bime-theme-change'));
@@ -16,11 +24,11 @@
   apply(saved);
 
   window.addEventListener('storage', event => {
-    if (event.key === key || event.key === null) apply(event.newValue);
+    if (event.key === key || event.key === null) apply(event.newValue, true);
   });
   window.toggleBimeTheme = () => {
     const theme = root.dataset.theme === 'light' ? 'dark' : 'light';
     try { localStorage.setItem(key, theme); } catch {}
-    apply(theme);
+    apply(theme, true);
   };
 })();

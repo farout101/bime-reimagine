@@ -37,9 +37,9 @@ cat > "$TOP/SPECS/$PKG.spec" <<SPEC
 Name:           $PKG
 Version:        $VERSION
 Release:        1
-Summary:        Bime: Burmese phonetic input method for IBus
+Summary:        Bime: phonetic Burmese input method for IBus
 License:        Apache-2.0 AND MIT
-URL:            https://github.com/farout101/bime-reimagine
+URL:            https://b-ime.site
 Requires:       ibus >= 1.5.0
 Requires:       python3 >= 3.8
 Requires:       python3-gobject

@@ -59,8 +59,8 @@ if [ "$KIND" = deb ]; then
         echo "Recommends: fonts-noto-core | fonts-padauk"
         echo "Section: utils"
         echo "Priority: optional"
-        echo "Homepage: https://github.com/farout101/bime-reimagine"
-        echo "Description: Bime: Burmese phonetic input method for Fcitx 5"
+        echo "Homepage: https://b-ime.site"
+        echo "Description: Bime: phonetic Burmese input method for Fcitx 5"
         echo "$DESCRIPTION" | sed 's/^$/./; s/^/ /'
     } > "$STAGE/DEBIAN/control"
     OUT="dist/${PKG}_${VERSION}_${ARCH}.deb"
@@ -73,9 +73,9 @@ else
 Name:           $PKG
 Version:        $VERSION
 Release:        1
-Summary:        Bime: Burmese phonetic input method for Fcitx 5
+Summary:        Bime: phonetic Burmese input method for Fcitx 5
 License:        Apache-2.0 AND MIT
-URL:            https://github.com/farout101/bime-reimagine
+URL:            https://b-ime.site
 Requires:       fcitx5
 
 %description
