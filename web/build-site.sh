@@ -16,6 +16,7 @@ output = Path('dist/site')
 footer = (source / 'footer.html').read_text(encoding='utf-8').rstrip().replace('__FOOTER_LOGO__', 'logo.png')
 scripts = ('theme.js', 'nav.js', 'site.js', 'downloads.js', 'docs.js')
 docs = ('install.html', 'typing.html', 'learning.html', 'engine.html', 'about.html')
+pages = ('index.html', 'editor.html', *docs)
 versions = {asset: sha256((source / asset).read_bytes()).hexdigest()[:12] for asset in (*scripts, 'site.css', 'theme.css')}
 editor = Path('web/index.html').read_text(encoding='utf-8')
 editor_styles = editor.split('/* Editor styles start */', 1)[1].split('/* Editor styles end */', 1)[0]
@@ -56,7 +57,7 @@ def make_nav(name):
            '      </nav>')
     return nav
 
-for name in ('index.html', 'about.html', 'install.html', 'learning.html', 'typing.html', 'engine.html', 'editor.html'):
+for name in pages:
     page = (source / name).read_text(encoding='utf-8')
     page = page.replace('</head>', '<script src="nav.js" defer></script>\n</head>', 1)
     page = page.replace('<!-- Shared site footer -->', footer)
@@ -76,4 +77,13 @@ for name in ('index.html', 'about.html', 'install.html', 'learning.html', 'typin
         attribute = 'src' if asset in scripts else 'href'
         page = page.replace(f'{attribute}="{asset}"', f'{attribute}="{asset}?v={version}"')
     (output / name).write_text(page, encoding='utf-8')
+
+site_url = 'https://b-ime.site/'
+urls = ''.join(f'  <url><loc>{site_url}{name if name != "index.html" else ""}</loc></url>\n' for name in pages)
+(output / 'sitemap.xml').write_text(
+    '<?xml version="1.0" encoding="UTF-8"?>\n'
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    f'{urls}</urlset>\n', encoding='utf-8',
+)
+(output / 'robots.txt').write_text(f'User-agent: *\nDisallow:\nSitemap: {site_url}sitemap.xml\n', encoding='utf-8')
 PY
