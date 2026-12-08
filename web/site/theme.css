@@ -153,29 +153,14 @@ nav { display: flex; gap: clamp(16px, 3vw, 36px); }
   :root { --theme-duration: 0s; }
 }
 
-/* ---- Pixel hover: chunky, stepped motion for everything clickable ---- */
-:root { --pixel-step: 140ms steps(2, end); }
-
-/* Buttons and cards: 8-bit style. No easing at all; they snap a whole step
-   up-left onto a bigger hard shadow, get a pixel bevel (light top-left edge,
-   dark bottom-right edge), and snap flat into the shadow when pressed. */
-:is(.button, .btn, .mode, .choose-grid a, .command .copy, .to-top.show) { transition: opacity 200ms steps(3, end); }
+/* Keep the pixel bevel and shadow while leaving the pointer target in place. */
 :is(.button, .btn, .mode, .choose-grid a, .command .copy, .to-top.show):hover {
-  transform: translate(-3px, -3px);
   box-shadow: inset 3px 3px 0 #ffffff40, inset -3px -3px 0 #00000038, 7px 7px 0 var(--shadow);
 }
 :is(.button-gold, .btn.primary, .to-top.show):hover {
   box-shadow: inset 3px 3px 0 #ffffff66, inset -3px -3px 0 #00000033, 7px 7px 0 var(--gold-shadow, var(--shadow));
 }
-/* Steady hover: an invisible margin, 3px wider on every side, travels with the
-   button. When it jumps up-left the margin still covers the spot under the
-   cursor, so the hover can't flicker on and off at the edges. */
-:is(.button, .btn, .mode, .choose-grid a) { position: relative; }
-:is(.button, .btn, .mode, .choose-grid a, .command .copy, .to-top.show)::before {
-  content: ""; position: absolute; inset: -5px;
-}
 :is(.button, .btn, .mode, .choose-grid a, .command .copy, .to-top.show):active {
-  transform: translate(3px, 3px);
   box-shadow: inset 3px 3px 0 #00000038, inset -3px -3px 0 #ffffff26, 0 0 0 var(--shadow);
 }
 
@@ -205,10 +190,7 @@ nav { display: flex; gap: clamp(16px, 3vw, 36px); }
 .footer-links a:is(:hover, :focus-visible)::after { visibility: visible; }
 .footer-links a:hover { text-decoration: none; }
 
-/* GitHub logo hops up a step. */
-.nav-github { position: relative; }
-.nav-github::before { content: ""; position: absolute; inset: -6px; } /* steady hover while it hops */
-.nav-github:hover { transform: translateY(-3px); color: var(--gold-text); }
+.nav-github:hover { color: var(--gold-text); }
 
 /* "On this page" links snap right. */
 /* Only the text moves (the link's box and gold bar stay put), so the mouse
@@ -220,13 +202,10 @@ nav { display: flex; gap: clamp(16px, 3vw, 36px); }
 .information summary:hover { color: var(--gold-text); padding-left: 19px; }
 
 @media (hover: none), (pointer: coarse) {
-  :is(.button, .btn, .mode, .choose-grid a, .command .copy, .to-top.show, .nav-github)::before { pointer-events: none; }
-  :is(.button, .btn, .mode, .choose-grid a, .command .copy, .to-top.show, .nav-github):is(:hover, :active) { transform: none; }
   .information summary:hover { padding-left: 15px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.button, .btn, .mode, .choose-grid a, .command .copy, .to-top.show, .nav-github):is(:hover, :active) { transform: none; }
   .story-contents a:hover { padding-left: 16px; }
   .information summary:hover { padding-left: 15px; }
 }
