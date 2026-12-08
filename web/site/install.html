@@ -61,8 +61,8 @@
         <div class="command">
           <pre id="cmd-apt"><code>sudo apt install -y curl
 sudo install -d -m 0755 /etc/apt/keyrings
-sudo curl -fsSL https://burmify.site/repo/key.asc -o /etc/apt/keyrings/burmese-phonetic.asc
-sudo curl -fsSL https://burmify.site/repo/burmese-phonetic.sources -o /etc/apt/sources.list.d/burmese-phonetic.sources
+sudo curl -fsSL https://burmify.site/repo/burmify.asc -o /etc/apt/keyrings/burmify.asc
+sudo curl -fsSL https://burmify.site/repo/burmify.sources -o /etc/apt/sources.list.d/burmify.sources &amp;&amp; sudo rm -f /etc/apt/sources.list.d/burmese-phonetic.sources
 sudo apt update
 sudo apt install burmify-ibus</code></pre>
           <button class="copy" type="button" data-copy="cmd-apt">Copy</button>
@@ -93,7 +93,7 @@ sudo apt install burmify-ibus</code></pre>
         <h3><span class="badge">Recommended</span> From the package repository</h3>
         <p>Updates arrive with your normal system updates (GNOME Software, or <code>sudo dnf upgrade</code>). In a terminal:</p>
         <div class="command">
-          <pre id="cmd-dnf"><code>sudo curl -fsSL https://burmify.site/repo/burmese-phonetic.repo -o /etc/yum.repos.d/burmese-phonetic.repo
+          <pre id="cmd-dnf"><code>sudo curl -fsSL https://burmify.site/repo/burmify.repo -o /etc/yum.repos.d/burmify.repo &amp;&amp; sudo rm -f /etc/yum.repos.d/burmese-phonetic.repo
 sudo dnf install burmify-ibus</code></pre>
           <button class="copy" type="button" data-copy="cmd-dnf">Copy</button>
         </div>
@@ -174,7 +174,7 @@ sudo dnf install burmify-fcitx5</code></pre>
         <h2 id="uninstall-title">Update or remove</h2>
         <ul>
           <li><strong>Updates:</strong> on Linux, the signed repository delivers updates through your package manager. For a standalone installer, download and install the newer release. Learned words and settings are kept.</li>
-          <li><strong>Remove on Linux:</strong> <code>sudo apt remove burmify-ibus</code> or <code>sudo dnf remove burmify-ibus</code> (or the <code>fcitx5-</code> package). To remove the repository too: delete <code>/etc/apt/sources.list.d/burmese-phonetic.sources</code> and <code>/etc/apt/keyrings/burmese-phonetic.asc</code>, or <code>/etc/yum.repos.d/burmese-phonetic.repo</code>.</li>
+          <li><strong>Remove on Linux:</strong> <code>sudo apt remove burmify-ibus</code> or <code>sudo dnf remove burmify-ibus</code> (or <code>burmify-fcitx5</code>). To remove the repository too: delete <code>/etc/apt/sources.list.d/burmify.sources</code> and <code>/etc/apt/keyrings/burmify.asc</code>, or <code>/etc/yum.repos.d/burmify.repo</code>.</li>
           <li><strong>Remove on Windows:</strong> <strong>Settings → Apps → Installed apps → Burmify → Uninstall</strong>.</li>
           <li>Your learned words stay on your computer until you delete them. See <a href="learning.html#files">where they are</a>.</li>
         </ul>
