@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How Burmese (Phonetic) turns Latin letters into Burmese words: sound keys, splitting the input, and how each suggestion is scored.">
+  <meta name="theme-color" content="#101a3a">
+  <link rel="icon" type="image/png" href="logo.png">
+  <title>How it chooses words · Burmese (Phonetic)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=Padauk:wght@400;700&amp;display=swap" rel="stylesheet">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="./">
+        <img class="brand-icon" src="logo.png" width="48" height="48" alt="">
+        <span>Burmese <small>PHONETIC IME</small></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="./#try">Try it</a>
+        <a href="install.html">Install</a>
+        <a href="typing.html">Typing guide</a>
+        <a href="learning.html">How it learns</a>
+        <a href="./#faq">FAQ</a>
+        <a href="about.html">About</a>
+        <a href="https://github.com/farout101/bime-reimagine">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap story-layout">
+    <article class="story" aria-labelledby="engine-title">
+      <header class="story-title">
+        <h1 id="engine-title">How it <em>chooses words</em></h1>
+        <p>Between your key press and the list of suggestions, the engine does four things: it reads your letters as Burmese sounds, finds every way to split them into syllables and words, gives each possible phrase a score, and shows the best ones. This page explains each step with real numbers from the engine.</p>
+      </header>
+
+      <section id="sounds" aria-labelledby="sounds-title">
+        <h2 id="sounds-title">1. Letters become sounds</h2>
+        <p>Both what you type and every word in the dictionary are turned into the same <strong>sound keys</strong>. A key is one syllable: its <strong>first consonant</strong>, whether it has a <strong>w</strong> sound, and its <strong>vowel or ending</strong>, with the <strong>tone</strong> kept alongside.</p>
+        <div class="table-wrap"><table class="latency-table spelling">
+          <thead><tr><th scope="col"></th><th scope="col">Consonant</th><th scope="col">w</th><th scope="col">Vowel / ending</th><th scope="col">Tone</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">You type <code>kyaung:</code></th><td><code>ky</code></td><td>no</td><td><code>aung</code></td><td>high (the <code>:</code>)</td></tr>
+            <tr><th scope="row">Dictionary <span lang="my">ကျောင်း</span></th><td><span lang="my">ကျ</span> = ky</td><td>no</td><td><span lang="my">ောင်</span> = aung</td><td>high (the <span lang="my">း</span>)</td></tr>
+          </tbody>
+        </table></div>
+        <p>Because the two sides meet in the middle, the dictionary only needs Burmese words, and every spelling of a sound (<code>par</code>, <code>pa</code>, <code>bar</code>) finds the same words. The spelling tables in the <a href="typing.html#consonants">typing guide</a> are exactly the ones the engine uses. Looser spellings (a plain letter for a breathy sound, <code>ch</code> for <code>ky</code>) are allowed but carry a small <strong>spelling penalty</strong>, so the closer reading wins when both exist.</p>
+        <p>The dictionary has <!-- guide:stats:start -->44,374 dictionary entries from 44,450 words in the myWord corpus<!-- guide:stats:end -->, by Sayar Ye Kyaw Thu and contributors, plus a short hand-made list of everyday words. A word is indexed under every reading its spelling allows. Letters that are written but not said, as in loanwords and Pali spellings, are left out of the key.</p>
+      </section>
+
+      <section id="split" aria-labelledby="split-title">
+        <h2 id="split-title">2. Every way to split the input</h2>
+        <p>Letters can usually be split into syllables in more than one way, and syllables into words in more than one way. The engine looks at all of them as a network: from each position in your input, every syllable that could start there, and every dictionary word those syllables could spell. It walks this network from left to right and keeps only the <strong>best few dozen partial phrases</strong> at every position (27 in the keyboard) (a <em>beam search</em>), so it never has to try every combination.</p>
+        <p>Words are also <strong>predicted</strong> before you finish them: if your last letters are the start of a syllable, the list includes common words that continue it. That’s why a long word can appear after only a few letters.</p>
+        <p>The search is <strong>incremental</strong>: when you type or delete a letter, everything before that letter is reused from the previous key press, and only the end is worked out again. A key press typically takes well under a millisecond (<a href="about.html#performance">measurements</a>).</p>
+        <!-- guide:split-engine:start --><div class="table-wrap"><table class="latency-table examples"><thead><tr><th scope="col">Type</th><th scope="col">Suggestions, with their score (lower is better)</th></tr></thead><tbody><tr><th scope="row"><code>naykaunglar</code></th><td><span lang="my">နေကောင်းလား</span> <small class="score">8.8</small><br><span lang="my">နေကောင်း</span> + <span lang="my">လာ</span> <small class="score">17.8</small><br><span lang="my">နေကောင်း</span> + <span lang="my">လ</span> <small class="score">20.2</small><br><span lang="my">နေ</span> + <span lang="my">ကောင်</span> + <span lang="my">လာ</span> <small class="score">21.0</small></td></tr><tr><th scope="row"><code>thwarmal</code></th><td><span lang="my">သွား</span> + <span lang="my">မယ်</span> <small class="score">12.2</small><br><span lang="my">သွား</span> + <span lang="my">မည်</span> <small class="score">12.3</small><br><span lang="my">သွား</span> + <span lang="my">မယ့်</span> <small class="score">15.7</small><br><span lang="my">သွား</span> + <span lang="my">မည့်</span> <small class="score">15.9</small></td></tr></tbody></table></div><!-- guide:split-engine:end -->
+        <p class="note">“(prediction)” marks a word predicted from letters you haven’t finished; “(spelled)” a syllable spelled out by rule because no dictionary word matched.</p>
+      </section>
+
+      <section id="score" aria-labelledby="score-title">
+        <h2 id="score-title">3. The score</h2>
+        <p>Every possible phrase gets a <strong>score: lower is better</strong>. It’s a sum of costs, one for each word plus a few adjustments. The list shows phrases in order of score.</p>
+        <div class="table-wrap"><table class="latency-table spelling">
+          <thead><tr><th scope="col">Part</th><th scope="col">What it does</th><th scope="col">Size</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Word frequency</th><td>Common words cost less. The cost is the negative logarithm of how often the word appears in the corpus.</td><td>about 3 (very common) to 16 (rare)</td></tr>
+            <tr><th scope="row">Spelling penalty</th><td>A looser spelling of a sound (a plain letter for a breathy one, <code>ch</code> for <code>ky</code>, <code>s</code> for <code>th</code>) costs a little extra.</td><td>0.2 to 2.5 per syllable</td></tr>
+            <tr><th scope="row">Tone</th><td>Without a tone mark, each step away from the tone a spelling suggests costs extra. A typed mark rules other tones out. Spellings that mark the tone themselves (<code>arr</code>, <code>ell</code>) are strict.</td><td>0.75 per step (6 for strict spellings)</td></tr>
+            <tr><th scope="row">Word pairs</th><td>A word that often follows the word before it in the corpus gets cheaper (after <span lang="my">မြန်မာ</span>, <span lang="my">ပြည်</span>).</td><td>up to −6</td></tr>
+            <tr><th scope="row">Word triples</th><td>The same for the two words before: about 23,000 common three-word sequences.</td><td>up to −6</td></tr>
+            <tr><th scope="row">Prediction</th><td>A word predicted from unfinished letters costs extra, more for each syllable still to come, and much more if your last letters already finish a syllable (so <code>lak</code> is <span lang="my">လက်</span>, not <span lang="my">လား</span> + a word starting with k).</td><td>2.5 + 0.7 per syllable (+6)</td></tr>
+            <tr><th scope="row">Spelled-out syllable</th><td>A syllable no dictionary word covers is spelled by rule, at a high cost, so real words win whenever they exist.</td><td>14 or more</td></tr>
+            <tr><th scope="row">Unconverted letter</th><td>A letter that can’t be read as Burmese at all. Only used when nothing else fits.</td><td>25</td></tr>
+          </tbody>
+        </table></div>
+        <!-- guide:score:start --><div class="table-wrap"><table class="latency-table examples"><thead><tr><th scope="col">Type</th><th scope="col">Suggestions, with their score (lower is better)</th></tr></thead><tbody><tr><th scope="row"><code>kar</code></th><td><span lang="my">က</span> <small class="score">6.7</small><br><span lang="my">ကား</span> <small class="score">8.3</small><br><span lang="my">ကာ</span> <small class="score">8.3</small><br><span lang="my">ခါ</span> <small class="score">10.7</small></td></tr><tr><th scope="row"><code>kar:</code></th><td><span lang="my">ကား</span> <small class="score">7.5</small><br><span lang="my">ခါး</span> <small class="score">13.1</small><br><span lang="my">ကားလမ်း</span> <small>(prediction)</small> <small class="score">15.2</small><br><span lang="my">ဂါး</span> <small>(spelled)</small> <small class="score">16.0</small></td></tr><tr><th scope="row"><code>thar</code></th><td><span lang="my">သာ</span> <small class="score">7.9</small><br><span lang="my">သား</span> <small class="score">8.3</small><br><span lang="my">ထား</span> <small class="score">8.6</small><br><span lang="my">ထ</span> <small class="score">10.3</small></td></tr><tr><th scope="row"><code>lak</code></th><td><span lang="my">လက်</span> <small class="score">9.3</small><br><span lang="my">လက်ဖက်ရည်</span> <small>(prediction)</small> <small class="score">12.2</small><br><span lang="my">လက်ရှိ</span> <small>(prediction)</small> <small class="score">13.0</small><br><span lang="my">လက်ခံ</span> <small>(prediction)</small> <small class="score">13.0</small></td></tr></tbody></table></div><!-- guide:score:end -->
+      </section>
+
+      <section id="context" aria-labelledby="context-title">
+        <h2 id="context-title">4. Context: the words before</h2>
+        <p>The engine remembers the last one or two words you committed and uses them for the word-pair and word-triple scores of the next word. Pressing <kbd>Space</kbd>, punctuation or <kbd>Enter</kbd> outside a word starts fresh.</p>
+        <!-- guide:context-engine:start --><div class="table-wrap"><table class="latency-table examples"><thead><tr><th scope="col">Type</th><th scope="col">Suggestions, with their score (lower is better)</th></tr></thead><tbody><tr><th scope="row"><code>pyi</code></th><td><span lang="my">ပြီ</span> <small class="score">6.4</small><br><span lang="my">ပြီး</span> <small class="score">7.4</small><br><span lang="my">ပြည့်</span> <small class="score">9.4</small><br><span lang="my">ပြည်</span> <small class="score">9.8</small></td></tr><tr><th scope="row"><code>pyi</code><br><small>after <span lang="my">မြန်မာ</span></small></th><td><span lang="my">ပြည်</span> <small class="score">4.6</small><br><span lang="my">ပြီ</span> <small class="score">6.4</small><br><span lang="my">ပြီး</span> <small class="score">7.4</small><br><span lang="my">ပြည့်</span> <small class="score">9.4</small></td></tr></tbody></table></div><!-- guide:context-engine:end -->
+      </section>
+
+      <section id="you" aria-labelledby="you-title">
+        <h2 id="you-title">5. What it learned from you</h2>
+        <p>Your own history changes the scores on top of the corpus (<a href="learning.html">details</a>):</p>
+        <ul>
+          <li><strong>Reading memory:</strong> the word you picked last time for exactly these letters goes first, whatever its score.</li>
+          <li><strong>Your words:</strong> a word you’ve chosen costs at most 8, minus 3 × log(1 + uses). Uses fade by half every 90 days, and a word used in the last few days gets up to 1 more off.</li>
+          <li><strong>Your phrases:</strong> word pairs and triples you wrote get 1.5 × log(1 + uses) off.</li>
+          <li><strong>Your own word list:</strong> those words get the frequency of a common word and never fade.</li>
+        </ul>
+      </section>
+
+      <section id="limits" aria-labelledby="limits-title">
+        <h2 id="limits-title">Where it can go wrong</h2>
+        <ul>
+          <li><strong>Homophones:</strong> words with the same sound and tone but different spelling can only be told apart by frequency and context. The more common one comes first until you pick the other.</li>
+          <li><strong>Tone left out:</strong> without a mark, a very common word in another tone can win. A tone mark fixes it (<a href="typing.html#similar-tones">examples</a>).</li>
+          <li><strong>Words outside the corpus:</strong> new words and many names aren’t in the dictionary. They are spelled out syllable by syllable and learned when you pick them, or add them to your own word list.</li>
+          <li><strong>Unusual spellings:</strong> a spelling the tables don’t know is read as something else. If you find one people really use, <a href="https://github.com/farout101/bime-reimagine/issues/new/choose">report it</a> and it can be added.</li>
+        </ul>
+        <p>The engine is open source: <a href="https://github.com/farout101/bime-reimagine/tree/master/core/src">core/src</a> (<code>phonology.rs</code> for the spellings, <code>engine.rs</code> for the scores).</p>
+      </section>
+    </article>
+
+    <nav class="story-contents" aria-label="On this page">
+      <a href="#sounds">Letters to sounds</a>
+      <a href="#split">Splitting</a>
+      <a href="#score">The score</a>
+      <a href="#context">Context</a>
+      <a href="#you">Your learning</a>
+      <a href="#limits">Limits</a>
+      <a href="typing.html">Typing guide</a>
+    </nav>
+  </main>
+
+<!-- Shared site footer -->
+</body>
+</html>

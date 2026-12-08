@@ -35,10 +35,10 @@ pub static ONSETS: &[(&str, &[&str])] = &[
     ("s", &["စ"]),
     ("hs", &["ဆ"]),
     ("z", &["ဇ", "ဈ", "စျ"]),
-    ("ny", &["ည", "ဉ", "ငြ"]),
-    ("t", &["တ", "ဋ"]),
+    ("ny", &["ည", "ဉ", "ငြ", "နျ"]),
+    ("t", &["တ", "ဋ", "တြ"]),
     ("ht", &["ထ", "ဌ"]),
-    ("d", &["ဒ", "ဍ", "ဓ", "ဎ"]),
+    ("d", &["ဒ", "ဍ", "ဓ", "ဎ", "ဒြ"]),
     ("n", &["န", "ဏ"]),
     ("p", &["ပ"]),
     ("hp", &["ဖ"]),
@@ -59,9 +59,9 @@ pub static ONSETS: &[(&str, &[&str])] = &[
     ("ly", &["လျ"]),
     ("sh", &["ရှ", "သျှ", "လျှ", "ယှ"]),
     ("hm", &["မှ"]),
-    ("hn", &["နှ"]),
+    ("hn", &["နှ", "ဏှ"]),
     ("hl", &["လှ"]),
-    ("hny", &["ညှ"]),
+    ("hny", &["ညှ", "ငြှ"]),
     ("hng", &["ငှ"]),
     ("hw", &["ဝှ"]),
     ("hmy", &["မျှ", "မြှ"]),
@@ -144,7 +144,8 @@ fn extra_rhymes() -> Vec<(&'static str, u8, String)> {
                 ("ော", "auk"),
             ],
         ),
-        (C_FINALS, &[("", "it"), ("ိ", "eik")]),
+        // ရာဇ် (as in သက္ကရာဇ်) is read "yit".
+        (C_FINALS, &[("", "it"), ("ိ", "eik"), ("ာ", "it")]),
     ];
     for (finals, vowels) in stops {
         for f in finals {
@@ -180,6 +181,11 @@ fn extra_rhymes() -> Vec<(&'static str, u8, String)> {
         ("o", LOW, "ိုယ်"),
         ("o", CREAKY, "ိုယ့်"),
         ("o", LOW, "ိုဟ်"),
+        // Common variant spellings: ကျုး (for ကျူး), သုဉ်း (for သုန်း).
+        ("u", HIGH, "ုး"),
+        ("oun", CREAKY, "ုဉ့်"),
+        ("oun", LOW, "ုဉ်"),
+        ("oun", HIGH, "ုဉ်း"),
     ] {
         v.push((rhyme, tone, s.to_string()));
     }
@@ -196,6 +202,7 @@ pub static ONSET_ROMAN: &[(&str, &str, f32)] = &[
     ("kh", "kh", 0.0),
     ("kh", "k", 1.0),
     ("g", "g", 0.0),
+    ("gh", "g", 0.0), // ဃ
     ("g", "k", 1.5),
     ("ng", "ng", 0.0),
     ("s", "s", 0.0),
@@ -213,6 +220,7 @@ pub static ONSET_ROMAN: &[(&str, &str, f32)] = &[
     ("th", "th", 0.0),
     ("th", "ht", 1.0),
     ("d", "d", 0.0),
+    ("dh", "d", 0.0), // ဓ (Pali spellings)
     ("d", "t", 1.5),
     ("n", "n", 0.0),
     ("p", "p", 0.0),
@@ -335,6 +343,8 @@ pub static RHYME_ROMAN: &[(&str, &str, bool, f32, &[u8])] = &[
     ("ut", "at", true, 0.2, STOP),
     ("et", "et", false, 0.0, STOP),
     ("ek", "et", false, 0.3, STOP),
+    // Chat spelling of -က်: twak → တွက်, lak → လက်, kyak → ကြက်.
+    ("ak", "et", false, 0.3, STOP),
     ("it", "it", false, 0.0, STOP),
     ("ik", "it", false, 0.5, STOP),
     ("eik", "eik", false, 0.0, STOP),
@@ -498,7 +508,8 @@ impl Tables {
         for (oi, (_, onset_spellings)) in ONSETS.iter().enumerate() {
             let oi = oi as u8;
             for w in [false, true] {
-                if w && (oi == vowel_onset || oi == w_onset || oi == hw_onset) {
+                // A vowel-initial syllable can take medial ွ: အွန်လိုင်း (online).
+                if w && (oi == w_onset || oi == hw_onset) {
                     continue;
                 }
                 for os in onset_spellings.iter() {
@@ -534,6 +545,8 @@ impl Tables {
             ("၏", "i", CREAKY),
             ("ဧ", "ay", LOW),
             ("ဩ", "aw", HIGH),
+            ("သြ", "aw", HIGH), // the common variant of ဩ: သြဂုတ်, အံ့သြ
+            ("ဥုံ", "oun", LOW),
             ("ဪ", "aw", LOW),
             ("ဥက်", "oat", CHECKED),
             ("ဥစ်", "oat", CHECKED),
@@ -559,6 +572,11 @@ impl Tables {
     }
 
     /// Whether a medial ွ may follow this onset.
+    /// ဝ and ဝှ: the onset is already the w sound.
+    pub fn is_w_onset(&self, onset: u8) -> bool {
+        onset == self.w_onset || onset == self.hw_onset
+    }
+
     pub fn onset_takes_w(&self, onset: u8) -> bool {
         onset != self.vowel_onset && onset != self.w_onset && onset != self.hw_onset
     }

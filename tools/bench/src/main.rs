@@ -8,6 +8,12 @@
 //! bime-bench startup             one cold start: engine build time, first key, memory (JSON)
 //! bime-bench latency <workload>  per-key processing time by input length (JSON)
 //! bime-bench accuracy            how often the intended word is suggested (JSON)
+//! bime-bench guide <inputs…>     spelling tables and conversions for the
+//!                                website's typing guide (JSON; see tools/site)
+//! bime-bench rules               accuracy of the spelling ruleset and of each
+//!                                alternative base spelling (see the typing guide)
+//! bime-bench audit               every dictionary word not on the first page
+//!                                when typed in the standard romanization (TSV)
 //! ```
 //!
 //! Accuracy is measured by typing each dictionary word in a standard romanization
@@ -19,7 +25,7 @@ use std::collections::{HashMap, HashSet};
 use std::hint::black_box;
 use std::time::Instant;
 
-use burmese_ime_core::phonology::{split_key, tables, CHECKED, CREAKY, LOW, ONSETS};
+use burmese_ime_core::phonology::{split_key, tables, CHECKED, CREAKY, HIGH, LOW, ONSETS};
 use burmese_ime_core::syllable::syllabify;
 use burmese_ime_core::{Context, Engine, Key, Session};
 
@@ -35,6 +41,10 @@ fn main() {
         Some("startup") => startup(),
         Some("latency") => latency(args.get(2).expect("latency <workload file>")),
         Some("accuracy") => accuracy(),
+        Some("audit") => audit(),
+        Some("guide") => guide(&args[2..]),
+        Some("rules") if args.get(2).map(String::as_str) == Some("--final") => rules_final(),
+        Some("rules") => rules(),
         _ => {
             eprintln!("usage: bime-bench workload | startup | latency <file> | accuracy");
             std::process::exit(2);
@@ -522,6 +532,339 @@ fn accuracy() {
         pt[2].json(),
         table,
         heldout,
+        examples.join(",")
+    );
+}
+
+/// One line per corpus word that typing its standard romanization (with and
+/// without tone marks) doesn't put on the first page of suggestions:
+/// `rank_plain  rank_marked  count  word  plain  marked  first_suggestion  in_dictionary`.
+fn audit() {
+    let engine = Engine::new();
+    let rows = corpus();
+    let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
+    let chunk = rows.len().div_ceil(threads);
+    let lines: Vec<String> = std::thread::scope(|s| {
+        let handles: Vec<_> = rows
+            .chunks(chunk)
+            .map(|part| {
+                let engine = &engine;
+                s.spawn(move || {
+                    let mut out = Vec::new();
+                    for (w, c) in part {
+                        let in_dict = engine.dictionary().lookup(w).is_some();
+                        let (Some(p), Some(m)) = (romanize(w, false), romanize(w, true)) else {
+                            out.push(format!("unromanizable\t-\t{c}\t{w}\t-\t-\t-\t{in_dict}"));
+                            continue;
+                        };
+                        let cp = engine.convert(&p, LIMIT);
+                        let rp = rank(&cp, w);
+                        let rm = rank(&engine.convert(&m, LIMIT), w);
+                        if rp.is_none() || rm.is_none() {
+                            let show =
+                                |r: Option<usize>| r.map_or("-".into(), |r| (r + 1).to_string());
+                            let first = cp.first().map_or(String::new(), |c| c.text.clone());
+                            out.push(format!(
+                                "{}\t{}\t{c}\t{w}\t{p}\t{m}\t{first}\t{in_dict}",
+                                show(rp),
+                                show(rm)
+                            ));
+                        }
+                    }
+                    out
+                })
+            })
+            .collect();
+        handles
+            .into_iter()
+            .flat_map(|h| h.join().unwrap())
+            .collect()
+    });
+    for l in lines {
+        println!("{l}");
+    }
+}
+
+fn json_str(s: &str) -> String {
+    let mut out = String::from("\"");
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// The engine's own spelling tables and real conversions, for the website.
+/// Each input may carry context words before a `|`: "မြန်မာ|pyi".
+fn guide(inputs: &[String]) {
+    use burmese_ime_core::phonology::{join, ONSET_ROMAN, RHYMES, RHYME_ROMAN};
+    let engine = Engine::new();
+    let onsets: Vec<String> = ONSETS
+        .iter()
+        .map(|(id, spellings)| {
+            let romans: Vec<String> = ONSET_ROMAN
+                .iter()
+                .filter(|(_, o, _)| o == id)
+                .map(|(r, _, p)| format!("[{},{}]", json_str(r), p))
+                .collect();
+            format!(
+                "{{\"id\":{},\"burmese\":[{}],\"romans\":[{}]}}",
+                json_str(id),
+                spellings
+                    .iter()
+                    .map(|s| json_str(s))
+                    .collect::<Vec<_>>()
+                    .join(","),
+                romans.join(",")
+            )
+        })
+        .collect();
+    let rhymes: Vec<String> = RHYMES
+        .iter()
+        .map(|(id, checked, forms)| {
+            let romans: Vec<String> = RHYME_ROMAN
+                .iter()
+                .filter(|(_, r, _, _, _)| r == id)
+                .map(|(r, _, w, p, prefs)| {
+                    format!(
+                        "[{},{},{},{}]",
+                        json_str(r),
+                        w,
+                        p,
+                        prefs.first().copied().unwrap_or(0)
+                    )
+                })
+                .collect();
+            // Example spellings with က: creaky, low, high (or the stopped form).
+            let ex: Vec<String> = forms
+                .iter()
+                .map(|f| f.first().map_or("null".into(), |f| json_str(&join("က", f))))
+                .collect();
+            format!(
+                "{{\"id\":{},\"checked\":{},\"forms\":[{}],\"romans\":[{}]}}",
+                json_str(id),
+                checked,
+                ex.join(","),
+                romans.join(",")
+            )
+        })
+        .collect();
+    let conversions: Vec<String> = inputs
+        .iter()
+        .map(|arg| {
+            let (ctx, input) = match arg.split_once('|') {
+                Some((c, i)) => (c.split(' ').map(str::to_string).collect::<Vec<_>>(), i),
+                None => (Vec::new(), arg.as_str()),
+            };
+            let cands = engine.convert_with(
+                &Context {
+                    words: &ctx,
+                    app: None,
+                },
+                input,
+                5,
+            );
+            let list: Vec<String> = cands
+                .iter()
+                .map(|c| {
+                    let segs: Vec<String> = c
+                        .segments
+                        .iter()
+                        .filter(|s| !s.text.is_empty())
+                        .map(|s| {
+                            format!(
+                                "[{},{}]",
+                                json_str(&s.text),
+                                json_str(match s.source {
+                                    burmese_ime_core::Source::Dictionary => "dictionary",
+                                    burmese_ime_core::Source::Prediction => "prediction",
+                                    burmese_ime_core::Source::Spelled => "spelled",
+                                    burmese_ime_core::Source::Raw => "raw",
+                                })
+                            )
+                        })
+                        .collect();
+                    format!(
+                        "{{\"text\":{},\"cost\":{:.2},\"segments\":[{}]}}",
+                        json_str(&c.text),
+                        c.cost,
+                        segs.join(",")
+                    )
+                })
+                .collect();
+            format!(
+                "{{\"input\":{},\"context\":[{}],\"candidates\":[{}]}}",
+                json_str(input),
+                ctx.iter()
+                    .map(|w| json_str(w))
+                    .collect::<Vec<_>>()
+                    .join(","),
+                list.join(",")
+            )
+        })
+        .collect();
+    println!(
+        "{{\"onsets\":[{}],\"rhymes\":[{}],\"conversions\":[{}],\"dictionary_words\":{},\"corpus_words\":{}}}",
+        onsets.join(","),
+        rhymes.join(","),
+        conversions.join(","),
+        engine.dictionary().len(),
+        corpus().len()
+    );
+}
+
+/// The spelling ruleset (website typing guide): each consonant by its main
+/// spelling, `w` for the medial, one base spelling per vowel or ending, and
+/// the tone always marked: nothing for low, `.` for creaky, `:` for high.
+/// With `apostrophe`, a vowel-initial syllable inside a word gets a `'`
+/// (part of the ruleset; `bime-bench rules` measures the alternatives).
+pub const RULE_BASES: [(&str, &str); 20] = [
+    ("a", "ar"),
+    ("i", "ee"),
+    ("u", "oo"),
+    ("ay", "ay"),
+    ("e", "al"),
+    ("aw", "aw"),
+    ("o", "o"),
+    ("an", "an"),
+    ("in", "in"),
+    ("ein", "ein"),
+    ("oun", "oun"),
+    ("aing", "aing"),
+    ("aung", "aung"),
+    ("at", "at"),
+    ("et", "et"),
+    ("it", "it"),
+    ("eik", "eik"),
+    ("oat", "oat"),
+    ("aik", "aik"),
+    ("auk", "auk"),
+];
+
+fn romanize_rules(word: &str, bases: &HashMap<&str, &str>, apostrophe: bool) -> Option<String> {
+    use burmese_ime_core::phonology::RHYMES;
+    let t = tables();
+    let mut out = String::new();
+    for (i, syl) in syllabify(word)?.into_iter().enumerate() {
+        let (key, tone) = *syl.first()?;
+        let (onset, w, rhyme) = split_key(key);
+        let id = ONSETS[onset].0;
+        if apostrophe && i > 0 && id.is_empty() {
+            out.push('\'');
+        }
+        out.push_str(id);
+        let rid = RHYMES[rhyme].0;
+        if w && t.onset_takes_w(onset as u8) {
+            out.push('w');
+            out.push_str(bases.get(rid)?);
+        } else if w {
+            // A vowel-initial syllable with medial w: the "w + an" spelling.
+            let r = t
+                .rhyme_roman
+                .iter()
+                .find(|r| r.rhyme as usize == rhyme && r.adds_w)?;
+            out.extend(&r.roman);
+        } else {
+            out.push_str(bases.get(rid)?);
+        }
+        match tone {
+            CREAKY => out.push('.'),
+            HIGH => out.push(':'),
+            _ => {}
+        }
+    }
+    (!out.is_empty()).then_some(out)
+}
+
+/// First-suggestion and first-page accuracy (weighted by use) for a ruleset.
+fn rules_accuracy(
+    engine: &Engine,
+    words: &[(String, f64)],
+    bases: &HashMap<&str, &str>,
+    apostrophe: bool,
+) -> (f64, f64, f64, usize) {
+    let typed: Vec<(String, f64, String)> = words
+        .iter()
+        .filter(|(w, _)| engine.dictionary().lookup(w).is_some())
+        .filter_map(|(w, c)| Some((w.clone(), *c, romanize_rules(w, bases, apostrophe)?)))
+        .collect();
+    let t = parallel(&typed, 1, |(w, c, input), t| {
+        t[0].add(rank(&engine.convert(input, LIMIT), w), *c);
+    });
+    let pct = |x: f64| 100.0 * x / t[0].weight.max(1.0);
+    (
+        pct(t[0].hits_w[0]),
+        pct(t[0].hits_w[1]),
+        pct(t[0].hits_w[2]),
+        typed.len(),
+    )
+}
+
+fn rules() {
+    use burmese_ime_core::phonology::RHYMES;
+    let engine = Engine::new();
+    let words = corpus();
+    let base: HashMap<&str, &str> = RULE_BASES.iter().copied().collect();
+    let report = |label: &str, bases: &HashMap<&str, &str>, apostrophe: bool| {
+        let (a1, a3, a9, n) = rules_accuracy(&engine, &words, bases, apostrophe);
+        println!("{label:<28} first {a1:6.2}%  top3 {a3:6.2}%  first page {a9:6.2}%  ({n} words)");
+    };
+    report("ruleset without apostrophe", &base, false);
+    report("ruleset", &base, true);
+    // Every other spelling of each vowel / ending, one at a time.
+    for (rid, _, _) in RHYMES.iter() {
+        for alt in RHYME_ROMAN_ALTS(rid) {
+            if Some(&alt.as_str()) == base.get(rid) {
+                continue;
+            }
+            let mut b = base.clone();
+            let alt: &'static str = Box::leak(alt.into_boxed_str());
+            b.insert(rid, alt);
+            report(&format!("{rid}: {alt}"), &b, true);
+        }
+    }
+}
+
+/// Spellings of rhyme `rid` that don't add a w and have no tone of their own.
+#[allow(non_snake_case)]
+fn RHYME_ROMAN_ALTS(rid: &str) -> Vec<String> {
+    use burmese_ime_core::phonology::{HIGH as H, RHYME_ROMAN};
+    RHYME_ROMAN
+        .iter()
+        .filter(|(_, r, w, _, prefs)| *r == rid && !w && prefs.first() != Some(&H))
+        .map(|(roman, ..)| roman.to_string())
+        .collect()
+}
+
+/// The ruleset's accuracy and its spellings, as JSON for the website.
+fn rules_final() {
+    let engine = Engine::new();
+    let words = corpus();
+    let base: HashMap<&str, &str> = RULE_BASES.iter().copied().collect();
+    let (a1, a3, a9, n) = rules_accuracy(&engine, &words, &base, true);
+    let bases: Vec<String> = RULE_BASES
+        .iter()
+        .map(|(r, b)| format!("[{},{}]", json_str(r), json_str(b)))
+        .collect();
+    let examples: Vec<String> = words
+        .iter()
+        .take(40)
+        .filter_map(|(w, _)| {
+            Some(format!(
+                "[{},{}]",
+                json_str(w),
+                json_str(&romanize_rules(w, &base, true)?)
+            ))
+        })
+        .collect();
+    println!(
+        "{{\"first\":{a1:.2},\"top3\":{a3:.2},\"first_page\":{a9:.2},\"words\":{n},\"bases\":[{}],\"examples\":[{}]}}",
+        bases.join(","),
         examples.join(",")
     );
 }

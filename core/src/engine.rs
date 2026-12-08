@@ -37,6 +37,9 @@ const RAW_COST: f32 = 25.0;
 const PREDICT_BASE: f32 = 2.5;
 const PREDICT_PER_SYLLABLE: f32 = 0.7;
 const PREDICT_FROM_NOTHING: f32 = 1.5;
+/// Extra cost of reading trailing consonants as the start of a new word when
+/// they already finish the syllable before ("lak": လက်, not လား + က…).
+const CLOSING_PREDICT: f32 = 6.0;
 const USER_WEIGHT: f32 = 3.0;
 /// Cost ceiling for any word the user has chosen before (before the count bonus),
 /// so learned words compete with common dictionary words.
@@ -953,12 +956,16 @@ impl Engine {
             walk.pop();
         }
         if self.options.prediction {
+            let closing = closes_syllable(chars, syls, pos);
             for (lo, hi, pp) in syllable::partial_at(chars, pos) {
-                let extra = if walk.key.is_empty() {
+                let mut extra = if walk.key.is_empty() {
                     PREDICT_FROM_NOTHING
                 } else {
                     0.0
                 };
+                if closing {
+                    extra += CLOSING_PREDICT;
+                }
                 self.completions(walk, Some((lo, hi)), penalty + pp + extra, n, out);
             }
         }
@@ -1058,6 +1065,19 @@ fn reading_key(input: &str) -> String {
         .flat_map(char::to_lowercase)
         .filter(|&c| !is_separator(c) && c != '\t' && c != '\n')
         .collect()
+}
+
+/// Whether the input from `pos` to the end is only consonant letters that,
+/// together with letters before them, already make a complete syllable
+/// ending at the end of the input ("la|k" is the syllable "lak").
+fn closes_syllable(chars: &[char], syls: &[Vec<RSyl>], pos: usize) -> bool {
+    let n = chars.len();
+    let consonants = chars[pos..]
+        .iter()
+        .all(|c| c.is_ascii_alphabetic() && !"aeiou".contains(*c));
+    consonants
+        && (pos.saturating_sub(max_syllable_span())..pos)
+            .any(|q| syls[q].iter().any(|s| s.end == n))
 }
 
 fn is_learnable(text: &str) -> bool {
@@ -1272,6 +1292,18 @@ mod tests {
             ("htarr", "ထား"),
             ("htrr", "ထား"),
             ("htar:", "ထား"),
+            ("atwak", "အတွက်"),
+            // Loanwords and Pali spellings with silent finals, typed as said.
+            ("vaiyat", "ဗိုင်းရပ်စ်"),
+            ("sekkayit", "သက္ကရာဇ်"),
+            ("awgoat", "ဩဂုတ်"),
+            // "un" (w + an) after ဝ, after a typed w, and after a vowel.
+            ("wunkyi", "ဝန်ကြီး"),
+            ("hswun", "ဆွမ်း"),
+            ("onlaing", "အွန်လိုင်း"),
+            ("lak", "လက်"),
+            ("nak", "နက်"),
+            ("pyak", "ပျက်"),
             ("bhone", "ဘုန်း"),
             ("mon", "မွန်"),
             ("monee", "မုန်း"),

@@ -201,3 +201,15 @@ nav a[aria-current="page"] { color: var(--gold-text); }
 .feature-list dt { color: var(--ink); font-weight: 700; margin-bottom: 4px; }
 .feature-list dd { margin: 0; color: var(--muted); }
 div.information { padding: 16px 18px; }
+
+/* Typing guide and engine pages */
+.rules { display: grid; gap: 10px; padding-left: 1.4em; }
+.rules li { padding-left: 4px; }
+.rules li::marker { color: var(--gold-text); font-weight: 700; }
+.examples td.first { color: var(--ink); font-weight: 600; }
+.examples td, .examples th { vertical-align: top; }
+.examples td { white-space: normal; }
+.examples [lang="my"] { font-size: 1.15em; }
+.spelling td, .spelling th { vertical-align: top; }
+.spelling td { white-space: normal; }
+.score { color: var(--muted); margin-left: 4px; }

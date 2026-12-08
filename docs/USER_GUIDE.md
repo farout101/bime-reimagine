@@ -285,6 +285,14 @@ Any time:
 
 ## 4. How to type every sound
 
+> **For the most consistent results, follow the
+> [spelling rules](https://farout101.github.io/bime-reimagine/typing.html#rules)** on the
+> website: one spelling per sound and the tone always marked (`.` creaky, `:` high). Typed
+> that way, the intended word comes first about 95% of the time and is on the first page
+> 99.99% of the time. The website's [typing guide](https://farout101.github.io/bime-reimagine/typing.html)
+> also explains how to tell similar sounds apart, and
+> [how it chooses words](https://farout101.github.io/bime-reimagine/engine.html) explains the scoring.
+
 A Burmese syllable = **consonant** (+ optional **w** / **y** / **h** sound) + **vowel**
 + **tone**. Type them in that order: `k` + `y` + `aung` + `:` → ကျောင်း.
 

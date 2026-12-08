@@ -43,9 +43,9 @@ pub fn parse_at(input: &[char], i: usize) -> Vec<RSyl> {
         }
         for (k, w) in starts {
             for r in &t.rhyme_roman {
-                if r.adds_w && (w || !t.onset_takes_w(o.onset)) {
-                    continue;
-                }
+                // "un" is w + an. Typed after a w ("kwun") or after ဝ ("wun")
+                // it adds nothing more; after a vowel it gives အွ (onlaing → အွန်လိုင်း).
+                let adds_w = r.adds_w && !t.is_w_onset(o.onset);
                 if !starts_with(input, k, &r.roman) {
                     continue;
                 }
@@ -70,7 +70,7 @@ pub fn parse_at(input: &[char], i: usize) -> Vec<RSyl> {
                 if o.onset == t.vowel_onset && i > 0 && !is_separator(input[i - 1]) {
                     penalty += VOWEL_INITIAL_PENALTY;
                 }
-                let key = make_key(o.onset, w || r.adds_w, r.rhyme);
+                let key = make_key(o.onset, w || adds_w, r.rhyme);
                 match out
                     .iter_mut()
                     .find(|s| s.end == end && s.key == key && s.tone == tone)
@@ -124,8 +124,8 @@ pub fn partial_at(input: &[char], i: usize) -> Vec<(SylKey, SylKey, f32)> {
         // Part of a rhyme typed: every rhyme whose romanization continues it.
         let typed = &input[k..];
         for r in &t.rhyme_roman {
-            if r.roman.len() > typed.len() && r.roman.starts_with(typed) && !(r.adds_w && w) {
-                let key = make_key(o.onset, w || r.adds_w, r.rhyme);
+            if r.roman.len() > typed.len() && r.roman.starts_with(typed) {
+                let key = make_key(o.onset, w || (r.adds_w && !t.is_w_onset(o.onset)), r.rhyme);
                 if !out.iter().any(|(lo, _, _)| *lo == key) {
                     out.push((key, key + 1, o.penalty + r.penalty));
                 }
@@ -194,15 +194,32 @@ pub fn syllabify(word: &str) -> Option<Vec<Vec<(SylKey, u8)>>> {
     if n == 0 {
         return None;
     }
-    // Fewest-syllables segmentation: best[i] = (count, previous boundary).
-    let mut best: Vec<Option<(usize, usize)>> = vec![None; n + 1];
-    best[0] = Some((0, 0));
+    // Segmentation with the fewest silent finals, then the fewest syllables:
+    // best[i] = ((silent, syllables), previous boundary, was it a silent final).
+    type Step = ((usize, usize), usize, bool);
+    let mut best: Vec<Option<Step>> = vec![None; n + 1];
+    best[0] = Some(((0, 0), 0, false));
+    let better = |cur: &Option<Step>, score: (usize, usize)| cur.is_none_or(|(s, _, _)| score < s);
     for i in 0..n {
-        let Some((count, _)) = best[i] else { continue };
+        let Some(((silent, count), _, _)) = best[i] else {
+            continue;
+        };
         for len in 1..=t.max_spelling_chars.min(n - i) {
             let s: String = chars[i..i + len].iter().collect();
-            if t.reverse.contains_key(&s) && best[i + len].is_none_or(|(c, _)| count + 1 < c) {
-                best[i + len] = Some((count + 1, i));
+            let score = (silent, count + 1);
+            if t.reverse.contains_key(&s) && better(&best[i + len], score) {
+                best[i + len] = Some((score, i, false));
+            }
+        }
+        // A silent extra final after a complete syllable, as in loanwords and
+        // Pali spellings: ဆဲလ် (cell), ဗိုင်းရပ်စ်, ပလ္လင်, မက်ဆေ့ချ်. It is
+        // not pronounced, so it adds no syllable; used only when needed.
+        if i > 0 {
+            if let Some(len) = silent_final(&chars[i..]) {
+                let score = (silent + 1, count);
+                if better(&best[i + len], score) {
+                    best[i + len] = Some((score, i, true));
+                }
             }
         }
     }
@@ -210,9 +227,14 @@ pub fn syllabify(word: &str) -> Option<Vec<Vec<(SylKey, u8)>>> {
     let mut spans = Vec::new();
     let mut end = n;
     while end > 0 {
-        let (_, start) = best[end]?;
-        spans.push((start, end));
+        let (_, start, silent) = best[end]?;
+        if !silent {
+            spans.push((start, end));
+        }
         end = start;
+    }
+    if spans.is_empty() {
+        return None;
     }
     spans.reverse();
     Some(
@@ -223,9 +245,55 @@ pub fn syllabify(word: &str) -> Option<Vec<Vec<(SylKey, u8)>>> {
     )
 }
 
+/// Length of a killed consonant at the start of `chars` (a consonant, any
+/// medials, then ် with an optional dot below and visarga), or `None`.
+fn silent_final(chars: &[char]) -> Option<usize> {
+    let is_consonant = |c: char| ('\u{1000}'..='\u{1021}').contains(&c);
+    let is_medial = |c: char| ('\u{103B}'..='\u{103E}').contains(&c);
+    if !chars.first().is_some_and(|&c| is_consonant(c)) {
+        return None;
+    }
+    let mut i = 1;
+    while chars.get(i).is_some_and(|&c| is_medial(c)) {
+        i += 1;
+    }
+    // ် with a dot below before or after it, then perhaps a visarga (ပိုစ့်, ပအိုဝ်း).
+    if chars.get(i) == Some(&'\u{1037}') {
+        i += 1;
+    }
+    if chars.get(i) != Some(&'\u{103A}') {
+        return None;
+    }
+    i += 1;
+    if chars.get(i) == Some(&'\u{1037}') {
+        i += 1;
+    }
+    if chars.get(i) == Some(&'\u{1038}') {
+        i += 1;
+    }
+    Some(i)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn silent_finals_only_when_needed() {
+        let keys = |w: &str| syllabify(w).map(|v| v.len());
+        // Loanwords and Pali spellings: the extra final is silent.
+        assert_eq!(keys("ဆဲလ်"), Some(1));
+        assert_eq!(keys("ဗိုင်းရပ်စ်"), Some(2));
+        assert_eq!(keys("ပို့စ်"), Some(1));
+        assert_eq!(keys("ပလ္လင်"), Some(2));
+        assert_eq!(keys("အွန်လိုင်း"), Some(2));
+        // A real final is never treated as silent: ဂုဏ် is one syllable "goun".
+        let goun = syllabify("ဂုဏ်").unwrap();
+        let oun = syllabify("ဂုန်").unwrap();
+        assert_eq!(goun, oun);
+        // Junk is still rejected.
+        assert_eq!(keys("ခ်ခ်"), None);
+    }
 
     #[test]
     fn detects_zawgyi() {
