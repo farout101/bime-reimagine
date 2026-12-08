@@ -78,8 +78,8 @@ Download the file for your system from the
 
    ```sh
    sudo install -d -m 0755 /etc/apt/keyrings
-   sudo curl -fsSL https://b-ime.site/repo/key.asc -o /etc/apt/keyrings/burmese-phonetic.asc
-   sudo curl -fsSL https://b-ime.site/repo/burmese-phonetic.sources -o /etc/apt/sources.list.d/burmese-phonetic.sources
+   sudo curl -fsSL https://burmify.site/repo/key.asc -o /etc/apt/keyrings/burmese-phonetic.asc
+   sudo curl -fsSL https://burmify.site/repo/burmese-phonetic.sources -o /etc/apt/sources.list.d/burmese-phonetic.sources
    sudo apt update
    sudo apt install ibus-burmese-phonetic
    ```
@@ -110,7 +110,7 @@ Download the file for your system from the
    versions arrive with your normal system updates):
 
    ```sh
-   sudo curl -fsSL https://b-ime.site/repo/burmese-phonetic.repo -o /etc/yum.repos.d/burmese-phonetic.repo
+   sudo curl -fsSL https://burmify.site/repo/burmese-phonetic.repo -o /etc/yum.repos.d/burmese-phonetic.repo
    sudo dnf install ibus-burmese-phonetic
    ```
 
@@ -286,12 +286,12 @@ Any time:
 ## 4. How to type every sound
 
 > **For the most consistent results, follow the
-> [spelling rules](https://b-ime.site/typing.html#rules)** on the
+> [spelling rules](https://burmify.site/typing.html#rules)** on the
 > website: one spelling per sound and the tone always marked (`.` creaky, `:` high). Typed
 > that way, the intended word comes first about 95% of the time and is on the first page
-> 99.99% of the time. The website's [typing guide](https://b-ime.site/typing.html)
+> 99.99% of the time. The website's [typing guide](https://burmify.site/typing.html)
 > also explains how to tell similar sounds apart, and
-> [how it chooses words](https://b-ime.site/engine.html) explains the scoring.
+> [how it chooses words](https://burmify.site/engine.html) explains the scoring.
 
 A Burmese syllable = **consonant** (+ optional **w** / **y** / **h** sound) + **vowel**
 + **tone**. Type them in that order: `k` + `y` + `aung` + `:` → ကျောင်း.
@@ -488,7 +488,7 @@ choice for `thwarmalnaw`.
 ## 7. Learning, forgetting and privacy
 
 Everything it learns stays in a small file on your computer. See also
-[How it learns](https://b-ime.site/learning.html) on the website.
+[How it learns](https://burmify.site/learning.html) on the website.
 
 **What it learns:**
 

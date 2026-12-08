@@ -57,7 +57,7 @@ Depends: ibus (>= 1.5.0), python3 (>= 3.8), python3-gi, gir1.2-ibus-1.0, libc6 (
 Recommends: gir1.2-gtk-4.0, gir1.2-adw-1 (>= 1.4)
 Section: utils
 Priority: optional
-Homepage: https://b-ime.site
+Homepage: https://burmify.site
 Description: Burmify: phonetic Burmese input method for IBus
  Type Burmese the way it sounds in Latin letters and get Unicode Burmese,
  like a Japanese romaji IME: mingalarpar -> မင်္ဂလာပါ. Shows an inline

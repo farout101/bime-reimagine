@@ -79,7 +79,7 @@ for name in pages:
         page = page.replace(f'{attribute}="{asset}"', f'{attribute}="{asset}?v={version}"')
     (output / name).write_text(page, encoding='utf-8')
 
-site_url = 'https://b-ime.site/'
+site_url = 'https://burmify.site/'
 urls = ''.join(f'  <url><loc>{site_url}{name if name != "index.html" else ""}</loc></url>\n' for name in pages)
 (output / 'sitemap.xml').write_text(
     '<?xml version="1.0" encoding="UTF-8"?>\n'

@@ -10,7 +10,7 @@ naykaunglar          → နေကောင်းလား
 mhar / htarr         → မှာ / ထား
 ```
 
-**Install** (full steps: [installation guide](https://b-ime.site/install.html)):
+**Install** (full steps: [installation guide](https://burmify.site/install.html)):
 
 * **Ubuntu / Debian / Fedora:** from the signed package repository, so updates come
   with your system updates; or download the `.deb` / `.rpm`.

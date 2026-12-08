@@ -15,7 +15,7 @@
 set -euo pipefail
 IN="$(cd "$1" && pwd)"
 OUT="$2"
-URL="${REPO_URL:-https://b-ime.site/repo}"
+URL="${REPO_URL:-https://burmify.site/repo}"
 : "${REPO_SIGNING_KEY:?REPO_SIGNING_KEY (armored secret key) is not set}"
 
 export GNUPGHOME="$(mktemp -d)"

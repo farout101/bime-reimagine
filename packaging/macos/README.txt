@@ -24,6 +24,6 @@ Before replacing or removing the app, switch to another input source and log
 out after the change. To uninstall, also remove it from your input sources.
 
 Settings and learning use ~/Library/Application Support/BurmeseIME/.
-Website: https://b-ime.site
+Website: https://burmify.site
 See the repository's packaging guide for building from source:
 https://github.com/farout101/burmify

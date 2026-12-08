@@ -6,7 +6,7 @@
   <version>@VERSION@</version>
   <author>Burmify contributors</author>
   <license>Apache-2.0</license>
-  <homepage>https://b-ime.site</homepage>
+  <homepage>https://burmify.site</homepage>
   <textdomain>ibus-burmese</textdomain>
   <engines>
     <engine>

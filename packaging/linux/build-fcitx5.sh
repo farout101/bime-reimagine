@@ -59,7 +59,7 @@ if [ "$KIND" = deb ]; then
         echo "Recommends: fonts-noto-core | fonts-padauk"
         echo "Section: utils"
         echo "Priority: optional"
-        echo "Homepage: https://b-ime.site"
+        echo "Homepage: https://burmify.site"
         echo "Description: Burmify: phonetic Burmese input method for Fcitx 5"
         echo "$DESCRIPTION" | sed 's/^$/./; s/^/ /'
     } > "$STAGE/DEBIAN/control"
@@ -75,7 +75,7 @@ Version:        $VERSION
 Release:        1
 Summary:        Burmify: phonetic Burmese input method for Fcitx 5
 License:        Apache-2.0 AND MIT
-URL:            https://b-ime.site
+URL:            https://burmify.site
 Requires:       fcitx5
 
 %description

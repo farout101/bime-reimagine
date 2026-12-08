@@ -39,7 +39,7 @@ Version:        $VERSION
 Release:        1
 Summary:        Burmify: phonetic Burmese input method for IBus
 License:        Apache-2.0 AND MIT
-URL:            https://b-ime.site
+URL:            https://burmify.site
 Requires:       ibus >= 1.5.0
 Requires:       python3 >= 3.8
 Requires:       python3-gobject

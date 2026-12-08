@@ -15,12 +15,12 @@
              Compressed="yes"
              InstallScope="perMachine"
              Description="Type Burmese by sound in Latin letters"
-             Comments="https://b-ime.site" />
+             Comments="https://burmify.site" />
 
     <Media Id="1" Cabinet="ime.cab" EmbedCab="yes" />
     <Icon Id="AppIcon" SourceFile="burmese.ico" />
     <Property Id="ARPPRODUCTICON" Value="AppIcon" />
-    <Property Id="ARPURLINFOABOUT" Value="https://b-ime.site" />
+    <Property Id="ARPURLINFOABOUT" Value="https://burmify.site" />
     <Property Id="ARPHELPLINK" Value="https://github.com/farout101/burmify/issues" />
 
     <!-- Replace older installs and rebuilds with the same version. -->

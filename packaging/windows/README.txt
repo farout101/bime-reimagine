@@ -33,7 +33,7 @@ Learned words are stored in %APPDATA%\BurmeseIME\user.tsv, settings in
 Full user guide (how to type every sound, settings, troubleshooting):
 https://github.com/farout101/burmify/blob/master/docs/USER_GUIDE.md
 
-Website: https://b-ime.site
+Website: https://burmify.site
 Source:  https://github.com/farout101/burmify
 Thanks: the dictionary comes from myWord by Sayar Ye Kyaw Thu and the
 contributors who segmented its corpus (https://github.com/ye-kyaw-thu/myWord).
