@@ -35,11 +35,6 @@ and desktop (GNOME, KDE…) on Linux.
 - [ ] `ibus restart` (or log out and in).
 - [ ] **Settings → Keyboard → Input Sources → +** shows **Burmese → Burmese (Burmify)**. Add it.
 - [ ] **Super + Space** switches to it; the top bar shows **မ**.
-- [ ] **Upgrade from 0.1.x** (on a computer that had an older version with
-      Burmese added as an input source): install the new package, log out and
-      back in. **Settings → Keyboard → Input Sources** lists **one** Burmese
-      (Burmify) at the old position, typing works, and words you used before
-      still come first. `~/.local/share/burmify` exists; `~/.local/share/burmese-ime` is gone.
 
 ### Typing
 
@@ -132,20 +127,6 @@ that shows no underline.
 - [ ] **My words…** opens Notepad; add a word, save, and it's offered first in Notepad.
 - [ ] **Export…**, **Reset…**, **Import…** as in the Linux list.
 
-### Upgrade from Burmese Phonetic IME (0.1.x)
-
-- [ ] Uninstall Burmify, then install `BurmesePhoneticIME-0.1.3-x64.msi` from the
-      [0.1.3 release](https://github.com/farout101/burmify/releases/tag/v0.1.3),
-      add its keyboard, type and commit a few words, and add one word with **My words…**.
-- [ ] Install the new `Burmify-<version>-x64.msi` over it (no uninstall first).
-- [ ] **Installed apps** shows one **Burmify** entry, and
-      `C:\Program Files\Burmese Phonetic IME` is gone (after a restart if an app had it open).
-- [ ] The Burmese keyboard list shows **one** Burmese (Burmify), and typing works
-      without adding it again.
-- [ ] `%APPDATA%\Burmify` holds `user.tsv`, `custom.tsv` and `settings.toml`;
-      `%APPDATA%\BurmeseIME` is gone. The words you used and your own word come first again.
-- [ ] Windows Settings → keyboard → **Options** still opens Burmify Settings.
-
 ### Remove
 
 - [ ] **Settings → Apps → Installed apps → Burmify → Uninstall**. Afterwards
@@ -164,12 +145,6 @@ that shows no underline.
       navigate with Space, and use Enter to commit **မင်္ဂလာပါ**.
 - [ ] Try selecting a candidate with the mouse and switching between two apps
       with an unfinished word. Check whether typing in a secure field bypasses conversion.
-- [ ] **Upgrade from 0.1.x:** install `BurmesePhoneticIME-0.1.3-macOS-universal.pkg`
-      from the [0.1.3 release](https://github.com/farout101/burmify/releases/tag/v0.1.3),
-      type a few words, then install the new `.pkg`. `/Library/Input Methods` holds
-      only `Burmify.app`; after logging out and in, add Burmese (Burmify) and check
-      that only one Burmese keyboard is listed and that
-      `~/Library/Application Support/Burmify` holds the old learned words.
 
 ## Virtual machines
 

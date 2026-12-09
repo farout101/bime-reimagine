@@ -7,10 +7,10 @@
 const repository = 'farout101/burmify';
 const assetBase = 'https://github.com/' + repository + '/releases/download/';
 const kinds = {
-  'deb': name => (name.startsWith('burmify-ibus_') || name.startsWith('ibus-burmese-phonetic_')) && name.endsWith('.deb'),
-  'rpm': name => (name.startsWith('burmify-ibus-') || name.startsWith('ibus-burmese-phonetic-')) && name.endsWith('.rpm'),
-  'fcitx5-deb': name => (name.startsWith('burmify-fcitx5_') || name.startsWith('fcitx5-burmese-phonetic_')) && name.endsWith('.deb'),
-  'fcitx5-rpm': name => (name.startsWith('burmify-fcitx5-') || name.startsWith('fcitx5-burmese-phonetic-')) && name.endsWith('.rpm'),
+  'deb': name => name.startsWith('burmify-ibus_') && name.endsWith('.deb'),
+  'rpm': name => name.startsWith('burmify-ibus-') && name.endsWith('.rpm'),
+  'fcitx5-deb': name => name.startsWith('burmify-fcitx5_') && name.endsWith('.deb'),
+  'fcitx5-rpm': name => name.startsWith('burmify-fcitx5-') && name.endsWith('.rpm'),
   'msi': name => name.endsWith('.msi'),
   'pkg': name => name.endsWith('.pkg'),
   'sums': name => name === 'SHA256SUMS',
@@ -29,8 +29,7 @@ async function showRelease() {
     asset.browser_download_url.startsWith(assetBase)
   );
   for (const [kind, matches] of Object.entries(kinds)) {
-    const asset = assets.find(a => a.name.startsWith('burmify-') && matches(a.name))
-      ?? assets.find(a => matches(a.name));
+    const asset = assets.find(a => matches(a.name));
     for (const link of document.querySelectorAll(`[data-download="${kind}"]`)) {
       if (kind === 'pkg' && link.dataset.optional !== undefined) link.hidden = !asset;
       if (!asset) continue;

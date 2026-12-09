@@ -194,17 +194,6 @@ const WASM_B64 = "__WASM_BASE64__";
 const $ = id => document.getElementById(id);
 const ed = $('ed'), pop = $('pop'), sheet = $('sheet');
 const isSiteEditor = Boolean(ed.closest('main'));
-// Saved in the browser under burmify.*; versions before 0.2.0 used bime.*,
-// which is moved over the first time.
-try {
-  for (const k of ['opts', 'user', 'custom', 'text', 'theme']) {
-    const old = localStorage.getItem('bime.' + k);
-    if (old !== null) {
-      if (localStorage.getItem('burmify.' + k) === null) localStorage.setItem('burmify.' + k, old);
-      localStorage.removeItem('bime.' + k);
-    }
-  }
-} catch {}
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch {} }

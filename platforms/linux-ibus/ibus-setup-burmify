@@ -20,7 +20,7 @@ from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 
 VERSION = "@VERSION@"
 LOGO_PATH = "/usr/share/burmify/settings-logo.png"
-LIB_PATH = os.environ.get("BURMIFY_LIB") or os.environ.get("BIME_LIB") or "/usr/lib/burmify/libburmify.so"
+LIB_PATH = os.environ.get("BURMIFY_LIB") or "/usr/lib/burmify/libburmify.so"
 
 
 def default_paths():

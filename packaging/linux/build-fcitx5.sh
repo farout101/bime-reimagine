@@ -58,8 +58,6 @@ if [ "$KIND" = deb ]; then
         echo "Installed-Size: $(du -sk "$STAGE/usr" | cut -f1)"
         echo "Depends: fcitx5, $DEPS"
         echo "Recommends: fonts-noto-core | fonts-padauk"
-        echo "Breaks: fcitx5-burmese-phonetic (<< $VERSION)"
-        echo "Replaces: fcitx5-burmese-phonetic (<< $VERSION)"
         echo "Section: utils"
         echo "Priority: optional"
         echo "Homepage: https://burmify.site"
@@ -68,7 +66,6 @@ if [ "$KIND" = deb ]; then
     } > "$STAGE/DEBIAN/control"
     OUT="dist/${PKG}_${VERSION}_${ARCH}.deb"
     dpkg-deb --root-owner-group --build "$STAGE" "$OUT"
-    bash packaging/linux/build-transition-deb.sh fcitx5-burmese-phonetic "$PKG" "$VERSION" "$ARCH"
 else
     TOP="$ROOT/$WORK/rpm"
     mkdir -p "$TOP"/{BUILD,RPMS,SPECS,SRPMS,SOURCES}
@@ -81,8 +78,6 @@ Summary:        Burmify: phonetic Burmese input method for Fcitx 5
 License:        Apache-2.0 AND MIT
 URL:            https://burmify.site
 Requires:       fcitx5
-Provides:       fcitx5-burmese-phonetic = %{version}-%{release}
-Obsoletes:      fcitx5-burmese-phonetic < %{version}-%{release}
 
 %description
 $DESCRIPTION

@@ -1,13 +1,5 @@
 (() => {
   const key = 'burmify.theme';
-  try {
-    // The key's name before 0.2.0.
-    const old = localStorage.getItem('bime.theme');
-    if (old !== null) {
-      if (localStorage.getItem(key) === null) localStorage.setItem(key, old);
-      localStorage.removeItem('bime.theme');
-    }
-  } catch {}
   const root = document.documentElement;
   const meta = document.querySelector('meta[name="theme-color"]');
 

@@ -106,7 +106,6 @@ jobs:
           name: fcitx5-deb
           path: |
             dist/burmify-fcitx5_*.deb
-            dist/fcitx5-burmese-phonetic_*.deb
           retention-days: 30
 
   fcitx5-rpm:
@@ -135,10 +134,12 @@ jobs:
       matrix:
         image: ["ubuntu:22.04", "ubuntu:24.04", "debian:12", "debian:13", "fedora:42", "fedora:latest"]
         frontend: [ibus, fcitx5]
-        install: [fresh, upgrade]
+        # "old-user": the user's files and keyboard list as Burmese Phonetic
+        # IME (before 0.2.0) left them; Burmify must move them over.
+        install: [fresh, old-user]
     container: ${{ matrix.image }}
     env:
-      UPGRADE_FROM: ${{ matrix.install == 'upgrade' && 'latest' || '' }}
+      OLD_USER: ${{ matrix.install == 'old-user' && '1' || '' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8

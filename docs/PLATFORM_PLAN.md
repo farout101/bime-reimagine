@@ -116,7 +116,8 @@ package, installer, file, folder and identifier, and upgrades older installs:
 - **macOS:** new bundle identifier `site.burmify.inputmethod.Burmify`; the
   installer's postinstall script removes `Burmese Phonetic IME.app`. Users add
   the input source again.
-- **Repositories:** `burmify.asc/.sources/.repo` are published next to the old
-  names, which keep working. The apt Release file's Origin/Label stay "Bime":
-  changing them makes `apt update` fail until each user accepts the change.
+- **Repositories:** the setup files are `burmify.asc/.sources/.repo`; the old
+  names are no longer published, and the apt Origin/Label are "Burmify".
+- **Packages:** no transitional packages; the old package names
+  (`ibus-burmese-phonetic`, `fcitx5-burmese-phonetic`) are not built anymore.
 

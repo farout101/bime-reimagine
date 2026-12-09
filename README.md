@@ -19,9 +19,19 @@ mhar / htarr         → မှာ / ထား
 * **macOS:** an experimental universal `.pkg`.
 
 All files are on the [releases page](https://github.com/farout101/burmify/releases/latest).
-Burmify was called Burmese Phonetic IME before 0.2.0; upgrading keeps your learned
-words and settings, and if you added the package repository under its old name,
-[switch it over](https://burmify.site/install.html#rename).
+> [!WARNING]
+> **Installed Burmese Phonetic IME (before 0.2.0)?** The project is now Burmify and
+> the old package, installer and repository names are no longer published.
+> * **Remove the old packages** first, or you get two Burmese keyboards:
+>   `sudo dpkg --remove ibus-burmese-phonetic fcitx5-burmese-phonetic` (Ubuntu/Debian) or
+>   `sudo dnf remove ibus-burmese-phonetic fcitx5-burmese-phonetic` (Fedora).
+> * **Switch the package repository** if you added it, or you stop getting updates:
+>   remove the `burmese-phonetic` setup files, add the `burmify` ones, and run
+>   `sudo apt update --allow-releaseinfo-change` once.
+> * Learned words and settings move over by themselves. If they don't, or you see two
+>   keyboards, follow [fix it by hand](https://burmify.site/install.html#fix-by-hand).
+>
+> Full steps: [Moving from Burmese Phonetic](https://burmify.site/install.html#rename).
 
 **[User guide](docs/USER_GUIDE.md)**: installing, every key, how to type every
 Burmese sound, word-by-word editing, settings and troubleshooting.

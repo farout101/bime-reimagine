@@ -23,8 +23,7 @@ FDEB="$(ls burmify-fcitx5_"$VERSION"_*.deb)"
 FRPM="$(ls burmify-fcitx5-"$VERSION"-*.rpm)"
 MAC="Burmify-$VERSION-macOS-universal.pkg"
 MSI="$(ls Burmify-"$VERSION"-x64.msi)"
-TRANSITIONS=(ibus-burmese-phonetic_"${VERSION}"_*.deb fcitx5-burmese-phonetic_"${VERSION}"_*.deb)
-sha256sum "$DEB" "$RPM" "$FDEB" "$FRPM" "$MAC" "$MSI" "${TRANSITIONS[@]}" > SHA256SUMS
+sha256sum "$DEB" "$RPM" "$FDEB" "$FRPM" "$MAC" "$MSI" > SHA256SUMS
 cat SHA256SUMS
 
 # The annotated tag's message becomes the top of the release notes.
@@ -70,7 +69,7 @@ The dictionary comes from [myWord](https://github.com/ye-kyaw-thu/myWord) by **S
 If the Windows package is unsigned, SmartScreen may ask you to confirm. Check downloads against \`SHA256SUMS\`.
 NOTES
 
-gh release create "$TAG" "$DEB" "$RPM" "$FDEB" "$FRPM" "$MAC" "$MSI" "${TRANSITIONS[@]}" SHA256SUMS \
+gh release create "$TAG" "$DEB" "$RPM" "$FDEB" "$FRPM" "$MAC" "$MSI" SHA256SUMS \
     --repo "$GITHUB_REPOSITORY" \
     --title "Burmify $VERSION" \
     --notes-file notes.md \

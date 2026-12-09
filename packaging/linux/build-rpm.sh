@@ -33,8 +33,6 @@ URL:            https://burmify.site
 Requires:       ibus >= 1.5.0
 Requires:       python3 >= 3.8
 Requires:       python3-gobject
-Provides:       ibus-burmese-phonetic = %{version}-%{release}
-Obsoletes:      ibus-burmese-phonetic < %{version}-%{release}
 # For the settings window only.
 Recommends:     gtk4
 Recommends:     libadwaita >= 1.4

@@ -6,20 +6,16 @@
 # A burmify-fcitx5 package (or "fcitx5" with a URL) is tested through a
 # headless Fcitx 5 instead of IBus.
 #
-# Upgrades: with UPGRADE_FROM=<older package file or URL, or "latest" for the
-# latest GitHub release's package of the same kind>, that package is installed
-# first and left with learned words, an own word, settings and an input
-# source list as an older version keeps them; the test then installs the new
-# package over it and checks they all survive under the new names.
-# With a repository URL, OLD_REPO_SETUP=1 first adds the repository under the
-# file names used before 0.2.0 and then switches over as the website explains.
+# Upgrades: with OLD_USER=1 the user starts out with learned words, an own
+# word, settings and an input source list where Burmese Phonetic IME (before
+# 0.2.0) kept them; the test checks Burmify moves them all to its own names.
 #
 # Meant for a throwaway container (CI runs it in ubuntu, debian and fedora
 # images): it installs packages system-wide.
 set -euo pipefail
 PKG="$1"
 FLAVOR="${2:-ibus}"
-case "$(basename "$PKG")" in burmify-fcitx5[-_]*|fcitx5-burmese-phonetic[-_]*) FLAVOR=fcitx5 ;; esac
+case "$(basename "$PKG")" in burmify-fcitx5[-_]*) FLAVOR=fcitx5 ;; esac
 NAME=burmify-ibus
 [ "$FLAVOR" = fcitx5 ] && NAME=burmify-fcitx5
 OLD_ENGINE=burmese-phonetic
@@ -34,29 +30,7 @@ pkg_install() {
     if $APT; then apt-get install -y -qq "$@" >/dev/null; else dnf install -y -q "$@" >/dev/null; fi
 }
 
-# A package file or URL as a local file (UPGRADE_FROM=latest: the latest
-# release's package of the same kind as $PKG).
-fetch_old() {
-    local from="$1"
-    if [ "$from" = latest ]; then
-        pkg_install curl ca-certificates
-        local tag version kind
-        tag="$(curl -fsSI https://github.com/farout101/burmify/releases/latest | tr -d '\r' |
-            sed -n 's#^[Ll]ocation: .*/tag/##p')"
-        version="${tag#v}"
-        if $APT; then kind="${NAME}_${version}_amd64.deb"; else kind="${NAME}-${version}-1.x86_64.rpm"; fi
-        from="https://github.com/farout101/burmify/releases/download/$tag/$kind"
-    fi
-    if [[ "$from" == http* ]]; then
-        pkg_install curl ca-certificates
-        local file="/tmp/$(basename "$from")"
-        curl -fsSL "$from" -o "$file"
-        from="$file"
-    fi
-    echo "$from"
-}
-
-# What an older version leaves behind for a user (see upgrade_checks.py).
+# What Burmese Phonetic IME left behind for a user (see upgrade_checks.py).
 seed_old_user() {
     mkdir -p "$XDG_DATA_HOME/burmese-ime" "$XDG_CONFIG_HOME/burmese-ime"
     printf 'ဗမာ\t5\t%s\n' "$(($(date +%s) / 3600))" > "$XDG_DATA_HOME/burmese-ime/user.tsv"
@@ -68,34 +42,10 @@ seed_old_user() {
     fi
 }
 
-if [ -n "${UPGRADE_FROM:-}" ] && [[ "$PKG" != http* ]]; then
-    OLD="$(fetch_old "$UPGRADE_FROM")"
-    pkg_install "$OLD"
-    echo "installed the older package: $OLD"
-    seed_old_user
-fi
+[ "${OLD_USER:-}" = 1 ] && seed_old_user
 
 if [[ "$PKG" == http* ]]; then
     pkg_install ca-certificates curl
-    if [ "${OLD_REPO_SETUP:-}" = 1 ]; then
-        # --- the setup the user guide gave before 0.2.0
-        if $APT; then
-            install -d -m 0755 /etc/apt/keyrings
-            curl -fsSL "$PKG/key.asc" -o /etc/apt/keyrings/burmese-phonetic.asc
-            curl -fsSL "$PKG/burmese-phonetic.sources" -o /etc/apt/sources.list.d/burmese-phonetic.sources
-            apt-get update -qq
-        else
-            curl -fsSL "$PKG/burmese-phonetic.repo" -o /etc/yum.repos.d/burmese-phonetic.repo
-        fi
-        pkg_install $NAME
-        seed_old_user
-        # --- switching over, as in the notice on the website's install page
-        if $APT; then
-            rm -f /etc/apt/sources.list.d/burmese-phonetic.sources /etc/apt/keyrings/burmese-phonetic.asc
-        else
-            rm -f /etc/yum.repos.d/burmese-phonetic.repo
-        fi
-    fi
     if $APT; then
         # --- as in docs/USER_GUIDE.md
         install -d -m 0755 /etc/apt/keyrings
@@ -112,7 +62,6 @@ if [[ "$PKG" == http* ]]; then
         # ---
         rpm -q --qf '%{NAME} signed: %{SIGPGP:pgpsig}%{RSAHEADER:pgpsig}\n' $NAME
     fi
-    [ "${OLD_REPO_SETUP:-}" = 1 ] && export UPGRADE_FROM=repository
     PKG="$NAME from $PKG"
 else
     case "$PKG" in
@@ -129,10 +78,10 @@ if [ "$FLAVOR" = fcitx5 ]; then
     test -f /usr/share/fcitx5/addon/burmify.conf
     test -f /usr/share/fcitx5/addon/burmify-migrate.conf
     test ! -e /usr/share/fcitx5/inputmethod/$OLD_ENGINE.conf
-    # An upgrade starts from the profile an older version left: it names the
-    # old input method, which the migration module renames.
+    # An older version's profile names the old input method, which the
+    # migration module renames.
     IM=burmify
-    [ -n "${UPGRADE_FROM:-}" ] && IM=$OLD_ENGINE
+    [ "${OLD_USER:-}" = 1 ] && IM=$OLD_ENGINE
     mkdir -p "$XDG_CONFIG_HOME/fcitx5"
     printf '%s\n' '[Groups/0]' 'Name=Default' 'Default Layout=us' "DefaultIM=$IM" '' \
         '[Groups/0/Items/0]' 'Name=keyboard-us' 'Layout=' '' \
@@ -155,7 +104,7 @@ test -x /usr/libexec/ibus-engine-burmify
 test -f /usr/share/ibus/component/burmify.xml
 test -f /usr/lib/burmify/libburmify.so
 test ! -e /usr/share/ibus/component/$OLD_ENGINE.xml
-if [ -n "${UPGRADE_FROM:-}" ]; then
+if [ "${OLD_USER:-}" = 1 ]; then
     # What the login script does for each user (/etc/xdg/autostart).
     test -f /etc/xdg/autostart/burmify-migrate-input-sources.desktop
     /usr/libexec/burmify-migrate-input-sources

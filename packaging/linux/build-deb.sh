@@ -6,7 +6,6 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 
 PKG=burmify-ibus
-OLD_PKG=ibus-burmese-phonetic
 VERSION="$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)"
 ARCH="$(dpkg --print-architecture)"
 STAGE="$ROOT/target/deb/${PKG}_${VERSION}_${ARCH}"
@@ -30,8 +29,6 @@ Maintainer: farout101 <94994299+farout101@users.noreply.github.com>
 Installed-Size: $INSTALLED_KB
 Depends: ibus (>= 1.5.0), python3 (>= 3.8), python3-gi, gir1.2-ibus-1.0, libc6 (>= $GLIBC_MIN), libgcc-s1
 Recommends: gir1.2-gtk-4.0, gir1.2-adw-1 (>= 1.4)
-Breaks: $OLD_PKG (<< $VERSION)
-Replaces: $OLD_PKG (<< $VERSION)
 Section: utils
 Priority: optional
 Homepage: https://burmify.site
@@ -61,5 +58,4 @@ chmod 755 "$STAGE/DEBIAN/postinst"
 
 mkdir -p dist
 dpkg-deb --root-owner-group --build "$STAGE" "$OUT"
-bash packaging/linux/build-transition-deb.sh "$OLD_PKG" "$PKG" "$VERSION" "$ARCH"
 echo "built $OUT"

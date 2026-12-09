@@ -42,7 +42,7 @@
 
       <aside class="status-note rename-note" aria-labelledby="rename-note-title">
         <p><strong id="rename-note-title">Burmese Phonetic is now Burmify.</strong> As part of the rebranding, the packages are now <code>burmify-ibus</code> and <code>burmify-fcitx5</code> (no longer <code>ibus-burmese-phonetic</code> / <code>fcitx5-burmese-phonetic</code>), and the installers are <code>Burmify-…</code>. Upgrading keeps your learned words and settings.</p>
-        <p><strong>Added the package repository before?</strong> Remove the old <code>burmese-phonetic</code> setup and add the new one: <a href="#rename">see how</a>.</p>
+        <p><strong>Installed an earlier version?</strong> The old names are no longer published. <a href="#remove-old">Remove the old packages</a> (or you get two Burmese keyboards), <a href="#switch-repo">switch the package repository</a> if you added it (or you stop getting updates), and if something still looks wrong, <a href="#fix-by-hand">fix it by hand</a>.</p>
       </aside>
 
       <section id="choose" aria-labelledby="choose-title">
@@ -73,7 +73,7 @@ sudo apt install burmify-ibus</code></pre>
           <button class="copy" type="button" data-copy="cmd-apt">Copy</button>
         </div>
         <p class="note">What this does: saves the project’s signing key, adds the repository, and installs the keyboard. Packages are checked against its signature (see <a href="#verify">check a download</a>).</p>
-        <p class="note"><strong>Already added it under the old name <code>burmese-phonetic</code>?</strong> Don’t add it twice: <a href="#rename">switch the old setup over</a> instead.</p>
+        <p class="note"><strong>Already added it under the old name <code>burmese-phonetic</code>?</strong> Don’t add it twice: <a href="#switch-repo">switch the old setup over</a> instead.</p>
 
         <h3>Or: download the package</h3>
         <p>Download <a data-download="deb" href="https://github.com/farout101/burmify/releases/latest" target="_blank" rel="noopener">the .deb file</a>, then in the folder you saved it to:</p>
@@ -104,7 +104,7 @@ sudo dnf install burmify-ibus</code></pre>
           <button class="copy" type="button" data-copy="cmd-dnf">Copy</button>
         </div>
         <p class="note">dnf asks once to import the signing key. Check that it shows the fingerprint <code>804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F</code>, then answer <kbd>y</kbd>.</p>
-        <p class="note"><strong>Already added it under the old name <code>burmese-phonetic</code>?</strong> <a href="#rename">Switch the old setup over</a> instead.</p>
+        <p class="note"><strong>Already added it under the old name <code>burmese-phonetic</code>?</strong> <a href="#switch-repo">Switch the old setup over</a> instead.</p>
 
         <h3>Or: download the package</h3>
         <p>Download <a data-download="rpm" href="https://github.com/farout101/burmify/releases/latest" target="_blank" rel="noopener">the .rpm file</a>, then in its folder:</p>
@@ -190,16 +190,32 @@ sudo dnf install burmify-fcitx5</code></pre>
 
       <section id="rename" aria-labelledby="rename-title">
         <h2 id="rename-title">Moving from Burmese Phonetic</h2>
-        <p>Burmify used to be called <strong>Burmese Phonetic IME</strong>. With version 0.2.0 the rebranding is complete: every package, installer and folder now uses the Burmify name. Updating keeps everything you had:</p>
-        <ul>
-          <li><strong>Learned words, your own words and settings</strong> move to the new folders the first time the new version runs.</li>
-          <li><strong>Linux:</strong> after the update, log out and back in. Your input source list then names the new keyboard, so you don’t end up with a second or broken Burmese entry.</li>
-          <li><strong>Windows:</strong> the new <code>.msi</code> replaces the old installation; the keyboard stays in your list.</li>
-          <li><strong>macOS:</strong> the installer removes the old “Burmese Phonetic IME” app. Add <strong>Burmese (Burmify)</strong> to your input sources again.</li>
-        </ul>
+        <p>Burmify used to be called <strong>Burmese Phonetic IME</strong>. With version 0.2.0 the rebranding is complete: every package, installer, repository file and folder now uses the Burmify name, and <strong>the old names are no longer published</strong>. If you installed an earlier version, do the steps below once.</p>
+        <p>The new version moves your <strong>learned words, own words and settings</strong> to its new folders by itself the first time it runs, and renames the keyboard in your input source list when you next log in. If that doesn’t happen, see <a href="#fix-by-hand">fix it by hand</a>.</p>
 
-        <h3>If you added the package repository before</h3>
-        <p>Your computer still has the repository under its old name, <code>burmese-phonetic</code>. Remove that setup and add the new one: both point to the same repository, and with both in place apt stops with “Conflicting values set for option Signed-By”.</p>
+        <h3 id="remove-old">1. Remove the old packages</h3>
+        <p>Versions up to 0.1.2 were packaged as <code>ibus-burmese-phonetic</code> and <code>fcitx5-burmese-phonetic</code>. The new packages don’t replace them, so with both installed you get two Burmese keyboards. Remove the old ones first: your learned words stay in your home folder.</p>
+        <p><strong>Ubuntu, Debian, Linux Mint</strong> (safe to run even if they aren’t installed):</p>
+        <div class="command">
+          <pre id="cmd-apt-remove-old"><code>sudo dpkg --remove ibus-burmese-phonetic fcitx5-burmese-phonetic</code></pre>
+          <button class="copy" type="button" data-copy="cmd-apt-remove-old">Copy</button>
+        </div>
+        <p><strong>Fedora:</strong></p>
+        <div class="command">
+          <pre id="cmd-dnf-remove-old"><code>sudo dnf remove ibus-burmese-phonetic fcitx5-burmese-phonetic</code></pre>
+          <button class="copy" type="button" data-copy="cmd-dnf-remove-old">Copy</button>
+        </div>
+        <p><strong>Windows:</strong> the new <code>.msi</code> removes the old version by itself. If <strong>Settings → Apps → Installed apps</strong> still lists <em>Burmese Phonetic IME</em>, uninstall it there, then run the Burmify <code>.msi</code> again.</p>
+        <p><strong>macOS:</strong> the Burmify installer removes the old app. If <em>Burmese Phonetic IME</em> is still in your input menu, delete it by hand and log out and back in:</p>
+        <div class="command">
+          <pre id="cmd-mac-remove-old"><code>sudo rm -rf "/Library/Input Methods/Burmese Phonetic IME.app"
+rm -rf ~/"Library/Input Methods/Burmese Phonetic IME.app"</code></pre>
+          <button class="copy" type="button" data-copy="cmd-mac-remove-old">Copy</button>
+        </div>
+        <p class="note">Old installer files you downloaded (<code>ibus-burmese-phonetic_*.deb</code>, <code>*.rpm</code>, <code>BurmesePhoneticIME-*.msi</code>, <code>BurmesePhoneticIME-*.pkg</code>) can be deleted from your Downloads folder. Don’t install them again: they bring back the old keyboard.</p>
+
+        <h3 id="switch-repo">2. Switch the package repository</h3>
+        <p>Only if you added the repository before: your computer has it under the old name, <code>burmese-phonetic</code>. Those setup files are no longer published, so <strong>you get no more updates until you switch</strong>. Remove the old setup and add the new one (with both in place apt stops with “Conflicting values set for option Signed-By”).</p>
         <p><strong>Ubuntu, Debian, Linux Mint:</strong></p>
         <div class="command">
           <pre id="cmd-apt-rename"><code>sudo rm -f /etc/apt/sources.list.d/burmese-phonetic.sources
@@ -207,19 +223,74 @@ sudo rm -f /etc/apt/keyrings/burmese-phonetic.asc
 sudo install -d -m 0755 /etc/apt/keyrings
 sudo curl -fsSL https://burmify.site/repo/burmify.asc -o /etc/apt/keyrings/burmify.asc
 sudo curl -fsSL https://burmify.site/repo/burmify.sources -o /etc/apt/sources.list.d/burmify.sources
-sudo apt update &amp;&amp; sudo apt upgrade</code></pre>
+sudo apt update --allow-releaseinfo-change
+sudo apt install burmify-ibus</code></pre>
           <button class="copy" type="button" data-copy="cmd-apt-rename">Copy</button>
         </div>
+        <p class="note"><code>--allow-releaseinfo-change</code> is needed once: the repository’s name changed from “Bime” to “Burmify”, and without it apt stops with “changed its 'Origin' value”. Using Fcitx 5? Install <code>burmify-fcitx5</code> instead of <code>burmify-ibus</code>.</p>
         <p><strong>Fedora:</strong></p>
         <div class="command">
           <pre id="cmd-dnf-rename"><code>sudo rm -f /etc/yum.repos.d/burmese-phonetic.repo
 sudo curl -fsSL https://burmify.site/repo/burmify.repo -o /etc/yum.repos.d/burmify.repo
-sudo dnf upgrade --refresh</code></pre>
+sudo dnf upgrade --refresh
+sudo dnf install burmify-ibus</code></pre>
           <button class="copy" type="button" data-copy="cmd-dnf-rename">Copy</button>
         </div>
-        <p class="note">The signing key hasn’t changed (fingerprint <code>804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F</code>). The old setup keeps receiving updates for now, so nothing breaks if you switch later.</p>
-        <p class="note">Installed the keyboard under its old package name? That name is now an empty transitional package. To remove it, first mark the new package as one you chose: <code>sudo apt install burmify-ibus &amp;&amp; sudo apt remove ibus-burmese-phonetic</code> (with Fcitx 5: <code>burmify-fcitx5</code> and <code>fcitx5-burmese-phonetic</code>).</p>
-        <p class="note">Older downloads stay on the <a href="https://github.com/farout101/burmify/releases" target="_blank" rel="noopener">releases page</a> under their old names.</p>
+        <p class="note">The signing key hasn’t changed (fingerprint <code>804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F</code>).</p>
+
+        <h3 id="fix-by-hand">3. Fix it by hand</h3>
+        <p>Do these only if something still looks wrong after updating and logging out and back in.</p>
+        <dl class="feature-list">
+          <div>
+            <dt>Two Burmese keyboards, or one that types nothing</dt>
+            <dd>
+              <p>GNOME (Ubuntu, Fedora): <strong>Settings → Keyboard → Input Sources</strong>, remove every Burmese entry, then <strong>+ → Burmese → Burmese (Burmify)</strong>. Or let Burmify rename the entry for you:</p>
+              <div class="command">
+                <pre id="cmd-fix-sources"><code>/usr/libexec/burmify-migrate-input-sources
+ibus restart</code></pre>
+                <button class="copy" type="button" data-copy="cmd-fix-sources">Copy</button>
+              </div>
+              <p>KDE Plasma (Fcitx 5): <strong>System Settings → Input Method</strong>, remove the old Burmese entry, add <strong>Burmese (Burmify)</strong>, then run <code>fcitx5 -r</code>. Windows: <strong>Language options → Keyboards</strong>, remove the Burmese keyboard and add <strong>Burmese (Burmify)</strong>. macOS: <strong>Keyboard → Text Input → Edit</strong>, remove the old one and add Burmese (Burmify).</p>
+            </dd>
+          </div>
+          <div>
+            <dt>Burmify isn’t in the list of keyboards (Linux)</dt>
+            <dd>Make sure the old package is removed (step 1), then run <code>ibus write-cache; ibus restart</code>, or log out and back in.</dd>
+          </div>
+          <div>
+            <dt>Learned words, own words or settings are missing</dt>
+            <dd>
+              <p>Copy them from the old folder into the new one. Burmify merges the learned words into what it already has the next time you type.</p>
+              <p>Linux:</p>
+              <div class="command">
+                <pre id="cmd-fix-data-linux"><code>mkdir -p ~/.local/share/burmify ~/.config/burmify
+cp ~/.local/share/burmese-ime/user.tsv ~/.local/share/burmify/import.tsv
+cat ~/.local/share/burmese-ime/custom.tsv &gt;&gt; ~/.local/share/burmify/custom.tsv
+cp -n ~/.config/burmese-ime/settings.toml ~/.config/burmify/</code></pre>
+                <button class="copy" type="button" data-copy="cmd-fix-data-linux">Copy</button>
+              </div>
+              <p>macOS:</p>
+              <div class="command">
+                <pre id="cmd-fix-data-mac"><code>cd ~/"Library/Application Support"
+mkdir -p Burmify
+cp BurmeseIME/user.tsv Burmify/import.tsv
+cat BurmeseIME/custom.tsv &gt;&gt; Burmify/custom.tsv
+cp -n BurmeseIME/settings.toml Burmify/</code></pre>
+                <button class="copy" type="button" data-copy="cmd-fix-data-mac">Copy</button>
+              </div>
+              <p>Windows: open <code>%APPDATA%</code> in File Explorer. In the <code>BurmeseIME</code> folder, copy <code>user.tsv</code> into the <code>Burmify</code> folder and rename the copy to <code>import.tsv</code>; copy <code>custom.tsv</code> and <code>settings.toml</code> too if <code>Burmify</code> doesn’t have them yet.</p>
+              <p>Once your words are back, you can delete the old folder.</p>
+            </dd>
+          </div>
+          <div>
+            <dt>apt: “Conflicting values set for option Signed-By”</dt>
+            <dd>Both the old and the new repository setup are present. Remove the old files: <code>sudo rm -f /etc/apt/sources.list.d/burmese-phonetic.sources /etc/apt/keyrings/burmese-phonetic.asc</code>.</dd>
+          </div>
+          <div>
+            <dt>apt: “changed its 'Origin' value from 'Bime' to 'Burmify'”</dt>
+            <dd>Accept the new name once: <code>sudo apt update --allow-releaseinfo-change</code>.</dd>
+          </div>
+        </dl>
       </section>
     </article>
 

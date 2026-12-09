@@ -1,14 +1,14 @@
-"""Checks shared by ibus-smoke.py and fcitx5-smoke.py after an upgrade from an
-older release (smoke.sh with UPGRADE_FROM): smoke.sh left learned words, an
-own word and settings in the folders older versions used, and the upgraded
-input method must have moved them to the new ones."""
+"""Checks shared by ibus-smoke.py and fcitx5-smoke.py for a user coming from
+Burmese Phonetic IME (smoke.sh with OLD_USER=1): smoke.sh left learned words,
+an own word and settings in the folders that version used, and Burmify must
+have moved them to its own."""
 
 import os
 
 DATA_HOME = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
 CONFIG_HOME = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
 DATA = os.path.join(DATA_HOME, "burmify")
-# Written by smoke.sh before the upgrade.
+# Written by smoke.sh before the input method starts.
 LEARNED_WORD = "ဗမာ"
 OWN_WORD = "မောင်"
 
@@ -22,7 +22,7 @@ def read(path):
 
 
 def run(check):
-    if not os.environ.get("UPGRADE_FROM"):
+    if os.environ.get("OLD_USER") != "1":
         return
     check("old data folder moved", os.path.exists(os.path.join(DATA_HOME, "burmese-ime")), False)
     check("old settings folder moved", os.path.exists(os.path.join(CONFIG_HOME, "burmese-ime")), False)

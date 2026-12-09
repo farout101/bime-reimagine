@@ -662,24 +662,41 @@ Your learned words and settings stay in the folders above until you delete them.
 ### Moving from Burmese Phonetic (versions before 0.2.0)
 
 Version 0.2.0 finished renaming the project from "Burmese Phonetic IME" to
-**Burmify**: the packages are `burmify-ibus` and `burmify-fcitx5` (not
-`ibus-burmese-phonetic` / `fcitx5-burmese-phonetic`), and the Windows and
-macOS installers are `Burmify-<version>-…`. Upgrading keeps everything:
+**Burmify**. The packages are `burmify-ibus` and `burmify-fcitx5`, the Windows
+and macOS installers are `Burmify-<version>-…`, and **the old names are no
+longer published**. If you installed an earlier version, do these steps once.
 
-* **Learned words, your own words and settings** move from the old folders
-  (`burmese-ime`, `BurmeseIME`) to the ones in the table above the first time
-  the new version runs.
-* **Linux:** log out and back in after the upgrade. The keyboard is renamed in
-  your input source list then (GNOME, IBus and Fcitx 5), so you don't get a
-  second or broken Burmese entry.
-* **Windows:** the new installer replaces the old installation; the keyboard
-  stays in your list.
-* **macOS:** the installer removes the old `Burmese Phonetic IME.app`. Add
-  **Burmese (Burmify)** to your input sources again.
+The new version moves your learned words, own words and settings to the
+folders in the table above by itself the first time it runs, and renames the
+keyboard in your input source list when you next log in (Linux). On Windows
+the new installer replaces the old one; on macOS it removes the old app, and
+you add **Burmese (Burmify)** to your input sources again.
 
-**If you added the package repository before 0.2.0,** replace its old setup
-files with the new ones. Both point to the same repository, and with both in
-place apt stops with "Conflicting values set for option Signed-By".
+**1. Remove the old packages.** Versions up to 0.1.2 were packaged as
+`ibus-burmese-phonetic` and `fcitx5-burmese-phonetic`. The new packages don't
+replace them, so with both installed you get two Burmese keyboards. Your
+learned words stay in your home folder.
+
+```sh
+# Ubuntu, Debian, Linux Mint (safe to run even if they aren't installed)
+sudo dpkg --remove ibus-burmese-phonetic fcitx5-burmese-phonetic
+# Fedora
+sudo dnf remove ibus-burmese-phonetic fcitx5-burmese-phonetic
+```
+
+* Windows: if **Installed apps** still lists *Burmese Phonetic IME*, uninstall
+  it, then run the Burmify `.msi` again.
+* macOS: if *Burmese Phonetic IME* is still in the input menu, delete
+  `/Library/Input Methods/Burmese Phonetic IME.app` (and the same under
+  `~/Library/Input Methods`), then log out and back in.
+* Delete old installer files you downloaded (`ibus-burmese-phonetic_*.deb`,
+  `*.rpm`, `BurmesePhoneticIME-*.msi`, `BurmesePhoneticIME-*.pkg`) so you don't
+  install them again by mistake.
+
+**2. Switch the package repository** (only if you added it before). The old
+`burmese-phonetic` setup files are no longer published, so you get no updates
+until you switch. With both setups in place apt stops with "Conflicting values
+set for option Signed-By".
 
 Ubuntu, Debian, Linux Mint:
 
@@ -689,8 +706,13 @@ sudo rm -f /etc/apt/keyrings/burmese-phonetic.asc
 sudo install -d -m 0755 /etc/apt/keyrings
 sudo curl -fsSL https://burmify.site/repo/burmify.asc -o /etc/apt/keyrings/burmify.asc
 sudo curl -fsSL https://burmify.site/repo/burmify.sources -o /etc/apt/sources.list.d/burmify.sources
-sudo apt update && sudo apt upgrade
+sudo apt update --allow-releaseinfo-change
+sudo apt install burmify-ibus      # or burmify-fcitx5
 ```
+
+`--allow-releaseinfo-change` is needed once: the repository's name changed
+from "Bime" to "Burmify", and without it apt stops with "changed its 'Origin'
+value".
 
 Fedora:
 
@@ -698,17 +720,37 @@ Fedora:
 sudo rm -f /etc/yum.repos.d/burmese-phonetic.repo
 sudo curl -fsSL https://burmify.site/repo/burmify.repo -o /etc/yum.repos.d/burmify.repo
 sudo dnf upgrade --refresh
+sudo dnf install burmify-ibus      # or burmify-fcitx5
 ```
 
 The signing key is the same (fingerprint
-`804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F`). The old setup files keep
-working for now, so updates don't stop if you switch later.
+`804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F`).
 
-If you installed the keyboard under its old package name, that name is now an
-empty transitional package. To remove it, first mark the new package as one
-you chose (or apt may later offer to remove it as unneeded):
-`sudo apt install burmify-ibus && sudo apt remove ibus-burmese-phonetic`
-(with Fcitx 5: `burmify-fcitx5` and `fcitx5-burmese-phonetic`).
+**3. Fix it by hand** if something still looks wrong after logging out and back in:
+
+* **Two Burmese keyboards, or one that types nothing:** remove every Burmese
+  entry from your input sources and add **Burmese (Burmify)** again. On GNOME,
+  `/usr/libexec/burmify-migrate-input-sources && ibus restart` does the
+  rename for you; on Fcitx 5, run `fcitx5 -r` afterwards.
+* **Burmify isn't listed (Linux):** check step 1, then
+  `ibus write-cache; ibus restart`.
+* **Learned words, own words or settings are missing:** copy them over;
+  learned words are merged in the next time you type:
+
+  ```sh
+  mkdir -p ~/.local/share/burmify ~/.config/burmify
+  cp ~/.local/share/burmese-ime/user.tsv ~/.local/share/burmify/import.tsv
+  cat ~/.local/share/burmese-ime/custom.tsv >> ~/.local/share/burmify/custom.tsv
+  cp -n ~/.config/burmese-ime/settings.toml ~/.config/burmify/
+  ```
+
+  On Windows do the same in `%APPDATA%`, from `BurmeseIME` to `Burmify`
+  (copy `user.tsv` as `import.tsv`); on macOS in
+  `~/Library/Application Support`, from `BurmeseIME` to `Burmify`.
+* **apt: "Conflicting values set for option Signed-By":** remove the old
+  setup files (first two lines of step 2).
+* **apt: "changed its 'Origin' value from 'Bime' to 'Burmify'":**
+  `sudo apt update --allow-releaseinfo-change`.
 
 ---
 
