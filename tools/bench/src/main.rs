@@ -469,14 +469,8 @@ fn accuracy() {
         let t = parallel(list, 3, |(a, b, c, n, third, all), t| {
             let one = [b.clone()];
             let two = [a.clone(), b.clone()];
-            let ctx1 = Context {
-                words: &one,
-                app: None,
-            };
-            let ctx2 = Context {
-                words: &two,
-                app: None,
-            };
+            let ctx1 = Context { words: &one };
+            let ctx2 = Context { words: &two };
             t[0].add(rank(&engine.convert_with(&ctx1, third, LIMIT), c), *n);
             t[1].add(rank(&engine.convert_with(&ctx2, third, LIMIT), c), *n);
             t[2].add(rank(&engine.convert(all, LIMIT), &format!("{a}{b}{c}")), *n);
@@ -661,14 +655,7 @@ fn guide(inputs: &[String]) {
                 Some((c, i)) => (c.split(' ').map(str::to_string).collect::<Vec<_>>(), i),
                 None => (Vec::new(), arg.as_str()),
             };
-            let cands = engine.convert_with(
-                &Context {
-                    words: &ctx,
-                    app: None,
-                },
-                input,
-                5,
-            );
+            let cands = engine.convert_with(&Context { words: &ctx }, input, 5);
             let list: Vec<String> = cands
                 .iter()
                 .map(|c| {

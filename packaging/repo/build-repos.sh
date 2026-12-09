@@ -24,9 +24,21 @@ chmod 700 "$GNUPGHOME"
 echo "$REPO_SIGNING_KEY" | gpg --batch --quiet --import
 KEYID="$(gpg --batch --with-colons --list-secret-keys | awk -F: '/^fpr/ {print $10; exit}')"
 SIGN=(gpg --batch --yes --pinentry-mode loopback --local-user "$KEYID" --digest-algo SHA256)
+KEY_UID="Burmify packages (github.com/farout101/burmify)"
+
+# Update the public identity in this temporary keyring. Existing installations
+# can keep verifying repository signatures with the same signing key.
+if ! gpg --batch --with-colons --list-keys "$KEYID" | awk -F: -v uid="$KEY_UID" '
+    $1 == "uid" && $10 == uid { found = 1 }
+    END { exit !found }
+'; then
+    gpg --batch --pinentry-mode loopback --passphrase '' --quick-add-uid "$KEYID" "$KEY_UID"
+fi
+gpg --batch --pinentry-mode loopback --passphrase '' --quick-set-primary-uid "$KEYID" "$KEY_UID"
 
 rm -rf "$OUT" && mkdir -p "$OUT/apt/pool/main" "$OUT/apt/dists/stable/main/binary-amd64" "$OUT/rpm"
-gpg --batch --armor --export "$KEYID" > "$OUT/burmify.asc"
+gpg --batch --armor --export-filter "keep-uid=uid = $KEY_UID" --export "$KEYID" > "$OUT/burmify.asc"
+test -s "$OUT/burmify.asc"
 
 # ---- apt
 shopt -s nullglob

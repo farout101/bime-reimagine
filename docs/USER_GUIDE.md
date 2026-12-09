@@ -87,9 +87,9 @@ Download the file for your system from the
    (If `curl` is missing: `sudo apt install curl`.) Added the repository
    before version 0.2.0, under the name `burmese-phonetic`? Switch it over as in
    [Moving from Burmese Phonetic](#moving-from-burmese-phonetic-versions-before-020).
-   The repository and its
-   packages are signed; the key's fingerprint is
-   `804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F`.
+   APT verifies the repository metadata and checks package hashes against it.
+   The repository key is **Burmify packages (github.com/farout101/burmify)**
+   with fingerprint `804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F`.
 
    **Or** install a downloaded file once (no automatic updates). In the folder with
    the download, keep the `./` so apt uses the file:
@@ -117,8 +117,9 @@ Download the file for your system from the
    sudo dnf install burmify-ibus
    ```
 
-   dnf asks you to accept the repository's signing key the first time; its
-   fingerprint is `804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F`.
+   dnf asks you to accept the repository signing key on first use.
+   **Burmify packages (github.com/farout101/burmify)** has fingerprint
+   `804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F`.
 
    **Or** install a downloaded file once (no automatic updates):
 
@@ -178,8 +179,9 @@ when you next switch to Burmese (Burmify).
 
 ### 1.4 Windows 10 / 11
 
-A Winget package (`farout101.Burmify`) is on its way. Until then, download the
-`.msi` installer from the
+Burmify isn't in WinGet yet: the `farout101.Burmify` submission is still
+under review, so `winget install` doesn't find it. Download the `.msi`
+installer from the
 [latest release](https://github.com/farout101/burmify/releases/latest):
 
 1. Double-click `Burmify-<version>-x64.msi`.
@@ -725,8 +727,9 @@ sudo dnf upgrade --refresh
 sudo dnf install burmify-ibus      # or burmify-fcitx5
 ```
 
-The signing key is the same (fingerprint
-`804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F`).
+The repository key now displays **Burmify packages (github.com/farout101/burmify)**.
+Its fingerprint is still `804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F`.
+An existing copy with the earlier name continues to verify repository updates.
 
 **3. Fix it by hand** if something still looks wrong after logging out and back in:
 

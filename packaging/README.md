@@ -19,14 +19,16 @@ Version comes from `[workspace.package] version` in the root `Cargo.toml`.
 The GitHub Actions workflow (`.github/workflows/ci.yml`) builds all four
 package formats, with separate IBus and Fcitx 5 builds for Linux, on pushes to
 `master`, pull requests, matching version tags, and
-manual runs. Download successful builds from the run's **Artifacts** (kept 30
-days). The browser editor and the macOS development ZIP are separate CI
+manual runs. Download successful builds from the run's **Artifacts**: this repository
+keeps them for **one day** only, so download soon after the run. Published
+release files are separate and stay on the releases page. The browser editor and the macOS development ZIP are separate CI
 artifacts. To publish a release:
 
 ```sh
-# 1. bump [workspace.package] version in Cargo.toml, commit, push
-git tag -a v0.2.0 -m "What changed in this release"   # message becomes the release notes
-git push origin v0.2.0
+# 1. bump [workspace.package] version in Cargo.toml to X.Y.Z, and rename
+#    "Unreleased" in CHANGELOG.md to "X.Y.Z (YYYY-MM-DD)"; commit, push
+git tag -a vX.Y.Z -m "What changed in this release"   # message becomes the release notes
+git push origin vX.Y.Z
 ```
 
 The `release` job (`release.sh`) checks the tag matches `Cargo.toml` and
@@ -44,6 +46,11 @@ maintainers can publish.
 | `WINDOWS_SIGN_PFX_BASE64` (`base64 -w0 cert.pfx`) / `WINDOWS_SIGN_PASSWORD`, signed with osslsigncode | msi |
 | `SIGNPATH_API_TOKEN` plus repository variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`, and `SIGNPATH_POLICY_SLUG` | Optional SignPath signing for tagged Windows builds |
 | `REPO_SIGNING_KEY` | Signs the Linux repositories published by the Pages workflow |
+
+The Pages build publishes `burmify.asc` as **Burmify packages (github.com/farout101/burmify)**.
+It sets the display name in its temporary GPG keyring and exports only the
+public key. The fingerprint and the stored GitHub signing secret remain the
+same. See [Signing](../SECURITY.md#signing) for the fingerprint.
 
 See `docs/PLATFORM_PLAN.md` for what goes into each package.
 

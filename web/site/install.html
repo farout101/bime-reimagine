@@ -72,7 +72,7 @@ sudo apt update
 sudo apt install burmify-ibus</code></pre>
           <button class="copy" type="button" data-copy="cmd-apt">Copy</button>
         </div>
-        <p class="note">What this does: saves the project’s signing key, adds the repository, and installs the keyboard. Packages are checked against its signature (see <a href="#verify">check a download</a>).</p>
+        <p class="note">What this does: saves the project’s signing key, adds the repository, and installs the keyboard. APT verifies the repository signature and checks package hashes against the signed index (see <a href="#verify">check a download</a>).</p>
         <p class="note"><strong>Already added it under the old name <code>burmese-phonetic</code>?</strong> Don’t add it twice: <a href="#switch-repo">switch the old setup over</a> instead.</p>
 
         <h3>Or: download the package</h3>
@@ -103,7 +103,7 @@ sudo apt install burmify-ibus</code></pre>
 sudo dnf install burmify-ibus</code></pre>
           <button class="copy" type="button" data-copy="cmd-dnf">Copy</button>
         </div>
-        <p class="note">dnf asks once to import the signing key. Check that it shows the fingerprint <code>804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F</code>, then answer <kbd>y</kbd>.</p>
+        <p class="note">dnf asks once to import the signing key <strong>Burmify packages (github.com/farout101/burmify)</strong>. Check that it shows fingerprint <code>804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F</code>, then answer <kbd>y</kbd>.</p>
         <p class="note"><strong>Already added it under the old name <code>burmese-phonetic</code>?</strong> <a href="#switch-repo">Switch the old setup over</a> instead.</p>
 
         <h3>Or: download the package</h3>
@@ -146,7 +146,7 @@ sudo dnf install burmify-fcitx5</code></pre>
         <p class="requirements">Windows 10 (version 1809) or newer, 64-bit · works in 64-bit and 32-bit apps</p>
 
         <h3>Download the installer</h3>
-        <p>A Winget package (<code>farout101.Burmify</code>) is on its way. Use the <code>.msi</code> to install or update for now: it replaces an earlier “Burmese Phonetic IME” installation and keeps your keyboard in the list.</p>
+        <p>Use the <code>.msi</code> to install or update: it replaces an earlier “Burmese Phonetic IME” installation and keeps your keyboard in the list. Burmify isn’t in WinGet yet; the <code>farout101.Burmify</code> submission is still under review.</p>
         <ol>
           <li>Download <a data-download="msi" href="https://github.com/farout101/burmify/releases/latest" target="_blank" rel="noopener">the .msi installer</a> and open it.</li>
           <li>If Windows says <strong>“Windows protected your PC”</strong>, click <strong>More info → Run anyway</strong>. The installer isn’t code-signed yet. Accept the administrator prompt.</li>
@@ -174,7 +174,7 @@ sudo dnf install burmify-fcitx5</code></pre>
       <section id="verify" aria-labelledby="verify-title">
         <h2 id="verify-title">Check a download</h2>
         <p>Every release lists the SHA-256 checksum of each file in <a data-download="sums" href="https://github.com/farout101/burmify/releases/latest" target="_blank" rel="noopener">SHA256SUMS</a>. On Linux, in the download folder: <code>sha256sum -c SHA256SUMS --ignore-missing</code>. On Windows, use <code>Get-FileHash .\Burmify-*-x64.msi</code> in PowerShell. On macOS, use <code>shasum -a 256 Burmify-*-macOS-universal.pkg</code>. Compare the result with the checksum listed for your installer.</p>
-        <p>The package repositories are signed. Their key’s fingerprint is <code>804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F</code>.</p>
+        <p>The apt and dnf repository metadata is signed with <strong>Burmify packages (github.com/farout101/burmify)</strong>. Its fingerprint is <code>804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F</code>.</p>
       </section>
 
       <section id="uninstall" aria-labelledby="uninstall-title">
@@ -236,7 +236,7 @@ sudo dnf upgrade --refresh
 sudo dnf install burmify-ibus</code></pre>
           <button class="copy" type="button" data-copy="cmd-dnf-rename">Copy</button>
         </div>
-        <p class="note">The signing key hasn’t changed (fingerprint <code>804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F</code>).</p>
+        <p class="note">The signing key now displays <strong>Burmify packages (github.com/farout101/burmify)</strong>. The fingerprint is still <code>804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F</code>. A local copy with the earlier name continues to verify updates.</p>
 
         <h3 id="fix-by-hand">3. Fix it by hand</h3>
         <p>Do these only if something still looks wrong after updating and logging out and back in.</p>

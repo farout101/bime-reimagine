@@ -6,8 +6,6 @@
 //! * **recency**: words used in the last few days get an extra bonus;
 //! * **context**: word pairs and triples the user wrote, so a word is preferred
 //!   after the words it usually follows *for this user*;
-//! * **legacy app-specific usage**: counts used by engine callers that supply
-//!   an app context. Desktop sessions use the shared vocabulary;
 //! * **reading memory**: the last choice for an exact input (see `engine.rs`).
 //!
 //! Custom words (the user's own word list) live in the dictionary instead and
@@ -24,8 +22,6 @@ pub const RECENT_HOURS: f32 = 3.0 * 24.0;
 pub const MAX_WORDS: usize = 20_000;
 pub const MAX_PAIRS: usize = 20_000;
 pub const MAX_TRIPLES: usize = 10_000;
-pub const MAX_APPS: usize = 20;
-pub const MAX_APP_WORDS: usize = 2_000;
 /// Entries that have faded below this are dropped when saving (one use fades
 /// this far after a little over a year).
 pub const FORGOTTEN: f32 = 0.05;

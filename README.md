@@ -15,8 +15,11 @@ mhar / htarr         → မှာ / ထား
 * **Ubuntu / Debian / Fedora:** from the signed package repository, so updates come
   with your system updates; or download the `.deb` / `.rpm`.
 * **KDE Plasma:** the Fcitx 5 package `burmify-fcitx5`.
-* **Windows 10/11 (x64):** download the `.msi`. A Winget package (`farout101.Burmify`) is on its way.
+* **Windows 10/11 (x64):** download the `.msi` from the releases page. Burmify isn't
+  in WinGet yet (the `farout101.Burmify` submission is under review).
 * **macOS:** an experimental universal `.pkg`.
+
+For the Linux repository key name and fingerprint, see [Signing](SECURITY.md#signing).
 
 All files are on the [releases page](https://github.com/farout101/burmify/releases/latest).
 

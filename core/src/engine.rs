@@ -23,8 +23,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use crate::bigram::{Bigrams, Trigrams};
 use crate::dict::{Dictionary, Tones};
 use crate::learn::{
-    hours_now, prune, strongest, Usage, FORGOTTEN, MAX_APPS, MAX_APP_WORDS, MAX_PAIRS, MAX_TRIPLES,
-    MAX_WORDS,
+    hours_now, prune, strongest, Usage, FORGOTTEN, MAX_PAIRS, MAX_TRIPLES, MAX_WORDS,
 };
 use crate::phonology::{spellings, tables, SylKey, CHECKED, HIGH};
 use crate::syllable::{self, is_separator, RSyl};
@@ -130,7 +129,6 @@ struct Lattice {
     chars: Vec<char>,
     prev: Option<u32>,
     prev2: Option<u32>,
-    app: Option<String>,
     now: u32,
     width: usize,
     prediction: bool,
@@ -173,7 +171,6 @@ struct Reading {
 pub enum Change {
     Learn {
         words: Vec<String>,
-        app: Option<String>,
         input: String,
         cand: Candidate,
     },
@@ -185,8 +182,6 @@ pub enum Change {
 pub struct Context<'a> {
     /// Words just before the input, oldest first; the last two rank what follows.
     pub words: &'a [String],
-    /// Optional app context for legacy engine callers. Desktop sessions use `None`.
-    pub app: Option<&'a str>,
 }
 
 pub struct Engine {
@@ -198,10 +193,7 @@ pub struct Engine {
     /// Word pairs and triples the user wrote (by word id).
     pairs: HashMap<(u32, u32), Usage>,
     triples: HashMap<(u32, u32, u32), Usage>,
-    /// Word use per app (only with per-app learning).
-    apps: HashMap<String, HashMap<String, Usage>>,
-    /// Normalised input (prefixed with `app` + U+001F for per-app memory) →
-    /// the candidate last chosen for it.
+    /// Normalised input → the candidate last chosen for it.
     readings: HashMap<String, Reading>,
     /// Words that exist only because the user taught them (not in the base dictionary).
     learned: HashSet<String>,
@@ -260,7 +252,6 @@ impl Engine {
             user: HashMap::new(),
             pairs: HashMap::new(),
             triples: HashMap::new(),
-            apps: HashMap::new(),
             readings: HashMap::new(),
             learned: HashSet::new(),
             custom: HashSet::new(),
@@ -370,20 +361,8 @@ impl Engine {
                 }
                 continue;
             }
-            if let Some(app) = cols[0].strip_prefix('@') {
-                if let [_, word, n, h] = cols[..] {
-                    if let (Some(u), Some(_)) =
-                        (parse_usage(n, Some(h), now), self.word_ids([word]))
-                    {
-                        self.apps
-                            .entry(app.to_string())
-                            .or_default()
-                            .entry(word.to_string())
-                            .or_insert(Usage::new(now))
-                            .add(u, now);
-                    }
-                }
-                continue;
+            if cols[0].starts_with('@') {
+                continue; // per-app use, from versions before 0.2.1
             }
             let (word, n, h) = match cols[..] {
                 [w, n] => (w, n, None),
@@ -425,17 +404,6 @@ impl Engine {
                 usage_columns(&u)
             ));
         }
-        let mut apps: Vec<(&String, f32)> = self
-            .apps
-            .iter()
-            .map(|(app, m)| (app, m.values().map(|u| u.decayed(now)).sum()))
-            .collect();
-        apps.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(b.0)));
-        for (app, _) in apps.into_iter().take(MAX_APPS) {
-            for (w, u) in strongest(&self.apps[app], MAX_APP_WORDS, now) {
-                out.push_str(&format!("@{app}\t{w}\t{}\n", usage_columns(&u)));
-            }
-        }
         let mut readings: Vec<_> = self.readings.iter().collect();
         readings.sort_by_key(|(_, r)| std::cmp::Reverse(r.seq));
         readings.truncate(MAX_READINGS);
@@ -462,13 +430,10 @@ impl Engine {
         );
     }
 
-    fn remember(&mut self, ctx: &Context, input: &str, text: &str) {
+    fn remember(&mut self, input: &str, text: &str) {
         let key = reading_key(input);
         if key.is_empty() {
             return;
-        }
-        if let Some(app) = ctx.app {
-            self.remember_key(format!("{app}\u{1f}{key}"), text);
         }
         self.remember_key(key, text);
     }
@@ -488,7 +453,6 @@ impl Engine {
         if let Some(log) = self.changes.as_mut() {
             log.push(Change::Learn {
                 words: ctx.words.to_vec(),
-                app: ctx.app.map(str::to_string),
                 input: input.to_string(),
                 cand: cand.clone(),
             });
@@ -520,16 +484,6 @@ impl Engine {
                 .entry(s.text.clone())
                 .or_insert(Usage::new(now))
                 .bump(now);
-            if let Some(app) = ctx.app {
-                if self.apps.len() < MAX_APPS || self.apps.contains_key(app) {
-                    self.apps
-                        .entry(app.to_string())
-                        .or_default()
-                        .entry(s.text.clone())
-                        .or_insert(Usage::new(now))
-                        .bump(now);
-                }
-            }
             chain.push(self.dict.lookup(&s.text));
         }
         // Every pair and triple that includes a new word.
@@ -558,13 +512,10 @@ impl Engine {
                 .or_insert(Usage::new(now))
                 .bump(now);
         }
-        self.remember(ctx, input, &cand.text);
+        self.remember(input, &cand.text);
         prune(&mut self.user, MAX_WORDS, now);
         prune(&mut self.pairs, MAX_PAIRS, now);
         prune(&mut self.triples, MAX_TRIPLES, now);
-        for m in self.apps.values_mut() {
-            prune(m, MAX_APP_WORDS, now);
-        }
     }
 
     /// Undo learning of `text` (the user deleted it from the candidate list):
@@ -576,9 +527,6 @@ impl Engine {
             log.push(Change::Forget(text.to_string()));
         }
         self.user.remove(text);
-        for m in self.apps.values_mut() {
-            m.remove(text);
-        }
         if let Some(id) = self.dict.lookup(text) {
             self.pairs.retain(|k, _| k.0 != id && k.1 != id);
             self.triples
@@ -590,14 +538,13 @@ impl Engine {
         self.readings.retain(|_, r| r.text != text);
     }
 
-    /// Forget everything learned: word use, context, per-app use, reading
+    /// Forget everything learned: word use, context, reading
     /// memory and taught words. The user's own words stay.
     pub fn reset_learning(&mut self) {
         self.invalidate();
         self.user.clear();
         self.pairs.clear();
         self.triples.clear();
-        self.apps.clear();
         self.readings.clear();
         self.seq = 0;
         if let Some(log) = self.changes.as_mut() {
@@ -638,16 +585,8 @@ impl Engine {
     pub fn replay(&mut self, changes: Vec<Change>) {
         for change in changes {
             match change {
-                Change::Learn {
-                    words,
-                    app,
-                    input,
-                    cand,
-                } => {
-                    let ctx = Context {
-                        words: &words,
-                        app: app.as_deref(),
-                    };
+                Change::Learn { words, input, cand } => {
+                    let ctx = Context { words: &words };
                     self.learn_with(&ctx, &input, &cand);
                 }
                 Change::Forget(text) => self.forget(&text),
@@ -717,15 +656,12 @@ impl Engine {
     /// input, e.g. the last one committed) used to rank what usually follows it.
     pub fn convert_after(&self, prev: Option<&str>, input: &str, limit: usize) -> Vec<Candidate> {
         let words: Vec<String> = prev.map(str::to_string).into_iter().collect();
-        let ctx = Context {
-            words: &words,
-            app: None,
-        };
+        let ctx = Context { words: &words };
         self.convert_with(&ctx, input, limit)
     }
 
     /// Like [`Engine::convert`], ranked for the words before the input (the
-    /// last two) and, with per-app learning, the app.
+    /// last two).
     pub fn convert_with(&self, ctx: &Context, input: &str, limit: usize) -> Vec<Candidate> {
         let chars: Vec<char> = input.chars().flat_map(char::to_lowercase).collect();
         let n = chars.len();
@@ -736,14 +672,12 @@ impl Engine {
         let mut tail = ctx.words.iter().rev().map(|w| self.dict.lookup(w));
         let prev_id = tail.next().flatten();
         let prev2_id = prev_id.and(tail.next().flatten());
-        let app = ctx.app;
 
         // Reuse the previous search up to the first changed letter.
         let mut cache = self.lattice.try_lock().ok();
         let reused = cache.as_mut().and_then(|c| c.take()).filter(|l| {
             l.prev == prev_id
                 && l.prev2 == prev2_id
-                && l.app.as_deref() == app
                 && l.now == self.now
                 && l.width == width
                 && l.prediction == self.options.prediction
@@ -802,7 +736,6 @@ impl Engine {
                             if let Some(b) = path.last {
                                 next.cost -= self.context_bonus(path.prev2, b, w);
                             }
-                            next.cost -= self.app_bonus(app, w);
                         }
                         next.prev2 = w.and(path.last);
                         next.last = w;
@@ -826,7 +759,6 @@ impl Engine {
                 chars: chars.clone(),
                 prev: prev_id,
                 prev2: prev2_id,
-                app: app.map(str::to_string),
                 now: self.now,
                 width,
                 prediction: self.options.prediction,
@@ -858,11 +790,9 @@ impl Engine {
             .collect();
 
         // Reading memory: what the user picked last time for this exact input
-        // (in this app, with per-app learning) goes first.
+        // goes first.
         let key = reading_key(input);
-        let memory = app
-            .and_then(|a| self.readings.get(&format!("{a}\u{1f}{key}")))
-            .or_else(|| self.readings.get(&key));
+        let memory = self.readings.get(&key);
         if let Some(r) = memory {
             let best = out.first().map_or(0.0, |c| c.cost);
             let cand = match out.iter().position(|c| c.text == r.text) {
@@ -904,13 +834,6 @@ impl Engine {
             }
         }
         bonus
-    }
-
-    /// Cost removed for a word the user uses in this app (per-app learning).
-    fn app_bonus(&self, app: Option<&str>, w: u32) -> f32 {
-        app.and_then(|a| self.apps.get(a))
-            .and_then(|m| m.get(&self.dict.word(w).text))
-            .map_or(0.0, |u| self.usage_bonus(u))
     }
 
     fn word_cost(&self, id: u32) -> f32 {
@@ -1463,10 +1386,7 @@ mod tests {
         );
         // Triples: X after "ကလေး ရဲ့" is learned from the two words before.
         let words = ["ကလေး".to_string(), "ရဲ့".to_string()];
-        let ctx = Context {
-            words: &words,
-            app: None,
-        };
+        let ctx = Context { words: &words };
         e.learn_with(&ctx, "thar", &word_candidate(&[&x]));
         let (a, b, c) = (
             e.dict.lookup("ကလေး").unwrap(),
@@ -1536,46 +1456,15 @@ mod tests {
     }
 
     #[test]
-    fn per_app_memory_keeps_each_apps_choice() {
-        let mut e = Engine::new();
-        let cands = e.convert("thar", 9);
-        let (x, y) = (cands[2].clone(), cands[3].clone());
-        let chat = Context {
-            words: &[],
-            app: Some("chat"),
-        };
-        let code = Context {
-            words: &[],
-            app: Some("code"),
-        };
-        e.learn_with(&chat, "thar", &x);
-        e.learn_with(&code, "thar", &y);
-        assert_eq!(e.convert_with(&chat, "thar", 9)[0].text, x.text);
-        assert_eq!(e.convert_with(&code, "thar", 9)[0].text, y.text);
-        assert_eq!(top(&e, "thar"), y.text, "without an app: the latest choice");
-    }
-
-    #[test]
     fn learned_data_survives_save_and_load() {
         let mut e = Engine::new();
         let x = e.convert("thar", 9)[2].clone();
-        let app = Context {
-            words: &[],
-            app: Some("chat"),
-        };
-        e.learn_with(&app, "thar", &x);
+        e.learn("thar", &x);
         e.learn("kalaythar", &word_candidate(&["ကလေး", &x.text]));
         let words = ["ကလေး".to_string(), "ရဲ့".to_string()];
-        e.learn_with(
-            &Context {
-                words: &words,
-                app: None,
-            },
-            "thar",
-            &x,
-        );
+        e.learn_with(&Context { words: &words }, "thar", &x);
         let saved = e.user_data();
-        for prefix in ["~~", "~", "@chat\t", ">"] {
+        for prefix in ["~~", "~", ">"] {
             assert!(
                 saved.lines().any(|l| l.starts_with(prefix)),
                 "{prefix} in\n{saved}"
@@ -1593,6 +1482,19 @@ mod tests {
         // Loading the same data again (an import) adds it up.
         f.load_user_data(&saved);
         assert!(f.user[&x.text].count > e.user[&x.text].count * 1.9);
+    }
+
+    #[test]
+    fn per_app_lines_of_older_versions_are_dropped() {
+        let mut e = Engine::new();
+        let x = e.convert("thar", 9)[2].clone();
+        let now = e.now;
+        e.load_user_data(&format!(
+            "{}\t2\t{now}\n@chat\t{}\t5\t{now}\n",
+            x.text, x.text
+        ));
+        assert_eq!(e.user[&x.text].count, 2.0, "the per-app line adds nothing");
+        assert!(!e.user_data().contains('@'), "and isn't saved again");
     }
 
     #[test]

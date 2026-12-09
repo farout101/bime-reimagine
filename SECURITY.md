@@ -43,6 +43,9 @@ Wrong suggestions and ordinary crashes are bugs, not security problems: use the
 
 ## Signing
 
-Linux packages and the apt/dnf repositories are signed with the key
-`804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F`. Every release lists the
-SHA-256 checksum of each file in `SHA256SUMS`.
+The apt and dnf repository metadata and the RPMs served through dnf are signed
+with the [Burmify repository key](https://burmify.site/repo/burmify.asc). Its
+public identity is **Burmify packages (github.com/farout101/burmify)** and its fingerprint is
+`804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F`. Existing installations
+can continue using a copy that displays the earlier name. Every GitHub release
+lists the SHA-256 checksum of each downloadable package in `SHA256SUMS`.

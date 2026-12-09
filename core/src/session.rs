@@ -169,7 +169,7 @@ impl Session {
 
     /// What conversions and learning see around the input.
     fn ctx<'a>(&'a self, words: &'a [String]) -> Context<'a> {
-        Context { words, app: None }
+        Context { words }
     }
 
     /// Tell the session what kind of field has focus. Switching to a password
