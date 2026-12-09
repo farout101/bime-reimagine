@@ -3,7 +3,7 @@
 //! Type Burmese the way it sounds, in Latin letters, and get Burmese script:
 //!
 //! ```
-//! use burmese_ime_core::Engine;
+//! use burmify_core::Engine;
 //! let engine = Engine::new();
 //! let best = &engine.convert("mingalarpar", 5)[0];
 //! assert_eq!(best.text, "မင်္ဂလာပါ");
@@ -16,11 +16,13 @@
 //! * [`engine`]: lattice + beam search conversion, prediction, learning
 //! * [`session`]: the keystroke-level IME state machine that frontends drive
 //! * [`settings`]: the user settings file shared by all frontends
+//! * [`paths`]: where settings and learned data live (and moving old folders)
 
 pub mod bigram;
 pub mod dict;
 pub mod engine;
 pub mod learn;
+pub mod paths;
 pub mod phonology;
 pub mod session;
 pub mod settings;

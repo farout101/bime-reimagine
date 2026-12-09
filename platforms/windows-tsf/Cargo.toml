@@ -1,16 +1,16 @@
 [package]
-name = "burmese-ime-tsf"
+name = "burmify-tsf"
 description = "Windows TSF text service (input method) for Burmify"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [lib]
-name = "burmese_ime_tsf"
+name = "burmify_tsf"
 crate-type = ["cdylib"]
 
 [target.'cfg(windows)'.dependencies]
-burmese-ime-core = { path = "../../core" }
+burmify-core = { path = "../../core" }
 windows = { version = "0.101", features = [
     "Win32_Foundation",
     "Win32_Graphics_Gdi",

@@ -2,7 +2,7 @@
  * runner): create it from its CLSID like TSF does and query its display
  * attributes (the underline styles, src/display.rs).
  *   x86_64-w64-mingw32-gcc -o t.exe windows-com-test.c -lole32 -loleaut32 -luuid
- *   wine64 t.exe burmese_ime_tsf.dll
+ *   wine64 t.exe burmify_tsf.dll
  */
 #define COBJMACROS
 #define INITGUID

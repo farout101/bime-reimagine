@@ -1,5 +1,5 @@
 [package]
-name = "burmese-ime-wasm"
+name = "burmify-wasm"
 description = "WebAssembly bindings for the Burmify engine"
 version.workspace = true
 edition.workspace = true
@@ -9,4 +9,4 @@ license.workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
-burmese-ime-core = { path = "../core" }
+burmify-core = { path = "../core" }

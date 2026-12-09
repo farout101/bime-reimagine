@@ -83,10 +83,10 @@ staples the ticket before writing the installer to `dist/`.
 docker build --network host -t burmify-win-builder packaging/windows
 docker run --rm --network host -u "$(id -u):$(id -g)" -e CARGO_HOME=/src/target/cargo-home \
   -v "$PWD":/src -w /src burmify-win-builder packaging/windows/build-msi.sh
-# -> dist/BurmesePhoneticIME-<version>-x64.msi
+# -> dist/Burmify-<version>-x64.msi
 ```
 
-The installer puts both DLLs in `C:\Program Files\Burmese Phonetic IME` and
+The installer puts both DLLs in `C:\Program Files\Burmify` and
 registers them through their `MsiRegister` export (COM class, TSF profile under
 Burmese, keyboard categories). Uninstall reverses it. For development without
-the installer, `regsvr32 burmese_ime_tsf.dll` (elevated) does the same.
+the installer, `regsvr32 burmify_tsf.dll` (elevated) does the same.

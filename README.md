@@ -15,11 +15,13 @@ mhar / htarr         → မှာ / ထား
 * **Ubuntu / Debian / Fedora:** from the signed package repository, so updates come
   with your system updates; or download the `.deb` / `.rpm`.
 * **KDE Plasma:** the Fcitx 5 package `burmify-fcitx5`.
-* **Windows 10/11 (x64):** download the `.msi`.
-  The [Winget submission](https://github.com/microsoft/winget-pkgs/pull/499558) is pending.
+* **Windows 10/11 (x64):** download the `.msi`. A Winget package (`farout101.Burmify`) is on its way.
 * **macOS:** an experimental universal `.pkg`.
 
 All files are on the [releases page](https://github.com/farout101/burmify/releases/latest).
+Burmify was called Burmese Phonetic IME before 0.2.0; upgrading keeps your learned
+words and settings, and if you added the package repository under its old name,
+[switch it over](https://burmify.site/install.html#rename).
 
 **[User guide](docs/USER_GUIDE.md)**: installing, every key, how to type every
 Burmese sound, word-by-word editing, settings and troubleshooting.
@@ -44,7 +46,7 @@ Burmese sound, word-by-word editing, settings and troubleshooting.
 Settings" in the Start menu. They cover the Space key, the toggle key, Burmese
 digits and punctuation, candidates per page, list layout, learning on/off, and on
 Windows the candidate text size and colours. Stored in
-`~/.config/burmese-ime/settings.toml` / `%APPDATA%\BurmeseIME\settings.toml`.
+`~/.config/burmify/settings.toml` / `%APPDATA%\Burmify\settings.toml`.
 
 On macOS the [settings file](docs/USER_GUIDE.md#8-settings) is edited directly.
 The browser editor has its own controls and uses **Ctrl+Space** to switch modes.
@@ -62,7 +64,7 @@ for how each platform handles secure and private fields.
 ## Layout
 
 ```
-core/            burmese-ime-core: the engine, pure Rust, no dependencies
+core/            burmify-core: the engine, pure Rust, no dependencies
   phonology.rs     onset/rhyme/tone tables, shared by both conversion directions
   syllable.rs      romanized input → syllable lattice;  Burmese word → syllables
   dict.rs          dictionary indexed by phonetic syllable keys
@@ -72,10 +74,11 @@ core/            burmese-ime-core: the engine, pure Rust, no dependencies
   bigram.rs        word-pair and triple scores for phrases and the next word
   learn.rs         contextual learning and frequency decay
   userfiles.rs     desktop files for personal words, imports, and resets
+  paths.rs         where settings and data live; moves pre-0.2.0 folders
   data/            myWord corpus data and curated base.tsv
 cli/             burmify: terminal frontend for testing
 wasm/ + web/     WebAssembly build and a single-file web editor
-ffi/             C ABI (libburmese_ime.so + burmese_ime.h) for non-Rust frontends
+ffi/             C ABI (libburmify.so + burmify.h) for non-Rust frontends
 platforms/
   linux-ibus/      IBus engine (Python + ffi) and GTK settings window
   linux-fcitx5/    Fcitx 5 add-on (C++, Rust engine linked statically) for KDE Plasma
@@ -101,8 +104,8 @@ candidate display, text insertion, and secure-field signals.
 
 ```sh
 cargo test --workspace
-cargo run --release -p burmese-ime-cli -- --live       # live IME in the terminal
-cargo run --release -p burmese-ime-cli -- mingalarpar  # one-shot conversion
+cargo run --release -p burmify-cli -- --live       # live IME in the terminal
+cargo run --release -p burmify-cli -- mingalarpar  # one-shot conversion
 web/build.sh                                           # → web/index.html
 packaging/linux/build-deb.sh                           # → dist/*.deb
 ```

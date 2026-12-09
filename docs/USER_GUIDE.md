@@ -67,8 +67,8 @@ Download the file for your system from the
 |---|---|
 | `burmify-ibus_<version>_amd64.deb` | Ubuntu, Debian, Linux Mint |
 | `burmify-ibus-<version>-1.x86_64.rpm` | Fedora |
-| `BurmesePhoneticIME-<version>-x64.msi` | Windows 10 / 11 |
-| `BurmesePhoneticIME-<version>-macOS-universal.pkg` | macOS |
+| `Burmify-<version>-x64.msi` | Windows 10 / 11 |
+| `Burmify-<version>-macOS-universal.pkg` | macOS |
 | `SHA256SUMS` | optional: check the download with `sha256sum -c SHA256SUMS --ignore-missing` |
 
 ### 1.2 Ubuntu, Debian, Linux Mint
@@ -78,13 +78,16 @@ Download the file for your system from the
 
    ```sh
    sudo install -d -m 0755 /etc/apt/keyrings
-   sudo curl -fsSL https://burmify.site/repo/key.asc -o /etc/apt/keyrings/burmese-phonetic.asc
-   sudo curl -fsSL https://burmify.site/repo/burmese-phonetic.sources -o /etc/apt/sources.list.d/burmese-phonetic.sources
+   sudo curl -fsSL https://burmify.site/repo/burmify.asc -o /etc/apt/keyrings/burmify.asc
+   sudo curl -fsSL https://burmify.site/repo/burmify.sources -o /etc/apt/sources.list.d/burmify.sources
    sudo apt update
    sudo apt install burmify-ibus
    ```
 
-   (If `curl` is missing: `sudo apt install curl`.) The repository and its
+   (If `curl` is missing: `sudo apt install curl`.) Added the repository
+   before version 0.2.0, under the name `burmese-phonetic`? Switch it over as in
+   [Moving from Burmese Phonetic](#moving-from-burmese-phonetic-versions-before-020).
+   The repository and its
    packages are signed; the key's fingerprint is
    `804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F`.
 
@@ -110,7 +113,7 @@ Download the file for your system from the
    versions arrive with your normal system updates):
 
    ```sh
-   sudo curl -fsSL https://burmify.site/repo/burmese-phonetic.repo -o /etc/yum.repos.d/burmese-phonetic.repo
+   sudo curl -fsSL https://burmify.site/repo/burmify.repo -o /etc/yum.repos.d/burmify.repo
    sudo dnf install burmify-ibus
    ```
 
@@ -170,16 +173,16 @@ and settings as the IBus version.
 4. Switch with **Ctrl + Space** (Fcitx 5's default) or the keyboard icon in the panel.
 
 The settings window comes with the IBus package; with Fcitx 5 only, edit
-`~/.config/burmese-ime/settings.toml` ([section 8](#8-settings)). Changes apply
+`~/.config/burmify/settings.toml` ([section 8](#8-settings)). Changes apply
 when you next switch to Burmese (Burmify).
 
 ### 1.4 Windows 10 / 11
 
-The [Winget submission](https://github.com/microsoft/winget-pkgs/pull/499558)
-is awaiting review. Download the `.msi` installer from the
+A Winget package (`farout101.Burmify`) is on its way. Until then, download the
+`.msi` installer from the
 [latest release](https://github.com/farout101/burmify/releases/latest):
 
-1. Double-click `BurmesePhoneticIME-<version>-x64.msi`.
+1. Double-click `Burmify-<version>-x64.msi`.
    * If Windows says **"Windows protected your PC"**, click **More info → Run anyway**.
      The installer isn't code-signed yet; this warning is expected.
    * Accept the administrator prompt: input methods are installed for the whole PC.
@@ -198,7 +201,7 @@ menu item **Burmify Settings**.
 Download the experimental macOS installer from the
 [latest release](https://github.com/farout101/burmify/releases/latest).
 
-1. Double-click `BurmesePhoneticIME-<version>-macOS-universal.pkg` and follow
+1. Double-click `Burmify-<version>-macOS-universal.pkg` and follow
    Installer. An administrator approves the installation into `/Library/Input Methods`.
 2. Log out and back in. In **System Settings → Keyboard → Text Input → Edit**,
    add **Burmese (Burmify)** and select it in the input menu.
@@ -207,7 +210,7 @@ Download the experimental macOS installer from the
 
 The CI installer has no Apple notarization ticket.
 If macOS blocks it, follow the [Mac source build instructions](../packaging/README.md#macos-installer).
-Settings and learned words live in `~/Library/Application Support/BurmeseIME`.
+Settings and learned words live in `~/Library/Application Support/Burmify`.
 To uninstall, switch to another input source, remove Burmese (Burmify) from
 your input sources, remove the app from `/Library/Input Methods`, and log out.
 For a manual ZIP install, remove the app from `~/Library/Input Methods` instead.
@@ -549,7 +552,7 @@ How to open settings on each platform:
   "Burmify Settings" in the app list.
 * **Windows:** Start menu → **Burmify Settings** (also offered as the
   keyboard's Options in Windows language settings, where Windows shows that button).
-* **macOS:** edit `~/Library/Application Support/BurmeseIME/settings.toml`, then
+* **macOS:** edit `~/Library/Application Support/Burmify/settings.toml`, then
   switch to another input source and back to apply the settings. Create the file
   if needed. For example, use `learn = false` to turn off learning.
 
@@ -574,8 +577,8 @@ The settings window also has **Your words**: edit your own word list, export,
 import and reset learning ([section 7](#7-learning-forgetting-and-privacy)).
 
 The settings are a small text file you can also edit by hand:
-`~/.config/burmese-ime/settings.toml` (Linux) or
-`%APPDATA%\BurmeseIME\settings.toml` (Windows).
+`~/.config/burmify/settings.toml` (Linux) or
+`%APPDATA%\Burmify\settings.toml` (Windows).
 
 ---
 
@@ -621,9 +624,9 @@ expected and what you got.
 
 | What | Linux | Windows | macOS |
 |---|---|---|---|
-| Learned words | `~/.local/share/burmese-ime/user.tsv` | `%APPDATA%\BurmeseIME\user.tsv` | `~/Library/Application Support/BurmeseIME/user.tsv` |
-| Your own words | `~/.local/share/burmese-ime/custom.tsv` | `%APPDATA%\BurmeseIME\custom.tsv` | `~/Library/Application Support/BurmeseIME/custom.tsv` |
-| Settings | `~/.config/burmese-ime/settings.toml` | `%APPDATA%\BurmeseIME\settings.toml` | `~/Library/Application Support/BurmeseIME/settings.toml` |
+| Learned words | `~/.local/share/burmify/user.tsv` | `%APPDATA%\Burmify\user.tsv` | `~/Library/Application Support/Burmify/user.tsv` |
+| Your own words | `~/.local/share/burmify/custom.tsv` | `%APPDATA%\Burmify\custom.tsv` | `~/Library/Application Support/Burmify/custom.tsv` |
+| Settings | `~/.config/burmify/settings.toml` | `%APPDATA%\Burmify\settings.toml` | `~/Library/Application Support/Burmify/settings.toml` |
 
 To **back up or move** what it learned, use **Export…** / **Import…** in the
 settings window, or copy the folder. To **start fresh**, use **Reset learning**
@@ -650,11 +653,62 @@ one save can overwrite the other.
 * Ubuntu/Debian: `sudo apt remove burmify-ibus`
 * Fedora: `sudo dnf remove burmify-ibus`
 * To also remove the package repository: Ubuntu/Debian
-  `sudo rm /etc/apt/sources.list.d/burmese-phonetic.sources /etc/apt/keyrings/burmese-phonetic.asc`,
-  Fedora `sudo rm /etc/yum.repos.d/burmese-phonetic.repo`
+  `sudo rm /etc/apt/sources.list.d/burmify.sources /etc/apt/keyrings/burmify.asc`,
+  Fedora `sudo rm /etc/yum.repos.d/burmify.repo`
 * Windows: Settings → Apps → Installed apps → **Burmify** → Uninstall
 
 Your learned words and settings stay in the folders above until you delete them.
+
+### Moving from Burmese Phonetic (versions before 0.2.0)
+
+Version 0.2.0 finished renaming the project from "Burmese Phonetic IME" to
+**Burmify**: the packages are `burmify-ibus` and `burmify-fcitx5` (not
+`ibus-burmese-phonetic` / `fcitx5-burmese-phonetic`), and the Windows and
+macOS installers are `Burmify-<version>-…`. Upgrading keeps everything:
+
+* **Learned words, your own words and settings** move from the old folders
+  (`burmese-ime`, `BurmeseIME`) to the ones in the table above the first time
+  the new version runs.
+* **Linux:** log out and back in after the upgrade. The keyboard is renamed in
+  your input source list then (GNOME, IBus and Fcitx 5), so you don't get a
+  second or broken Burmese entry.
+* **Windows:** the new installer replaces the old installation; the keyboard
+  stays in your list.
+* **macOS:** the installer removes the old `Burmese Phonetic IME.app`. Add
+  **Burmese (Burmify)** to your input sources again.
+
+**If you added the package repository before 0.2.0,** replace its old setup
+files with the new ones. Both point to the same repository, and with both in
+place apt stops with "Conflicting values set for option Signed-By".
+
+Ubuntu, Debian, Linux Mint:
+
+```sh
+sudo rm -f /etc/apt/sources.list.d/burmese-phonetic.sources
+sudo rm -f /etc/apt/keyrings/burmese-phonetic.asc
+sudo install -d -m 0755 /etc/apt/keyrings
+sudo curl -fsSL https://burmify.site/repo/burmify.asc -o /etc/apt/keyrings/burmify.asc
+sudo curl -fsSL https://burmify.site/repo/burmify.sources -o /etc/apt/sources.list.d/burmify.sources
+sudo apt update && sudo apt upgrade
+```
+
+Fedora:
+
+```sh
+sudo rm -f /etc/yum.repos.d/burmese-phonetic.repo
+sudo curl -fsSL https://burmify.site/repo/burmify.repo -o /etc/yum.repos.d/burmify.repo
+sudo dnf upgrade --refresh
+```
+
+The signing key is the same (fingerprint
+`804B F84A 904D E698 4493 BE1A 1A7E 4780 97D1 956F`). The old setup files keep
+working for now, so updates don't stop if you switch later.
+
+If you installed the keyboard under its old package name, that name is now an
+empty transitional package. To remove it, first mark the new package as one
+you chose (or apt may later offer to remove it as unneeded):
+`sudo apt install burmify-ibus && sudo apt remove ibus-burmese-phonetic`
+(with Fcitx 5: `burmify-fcitx5` and `fcitx5-burmese-phonetic`).
 
 ---
 
@@ -670,20 +724,10 @@ settings window).
 ```sh
 git clone https://github.com/farout101/burmify
 cd burmify
-cargo build --release -p burmese-ime-ffi        # → target/release/libburmese_ime.so
+cargo build --release -p burmify-ffi            # → target/release/libburmify.so
 
-# install for IBus (system-wide)
-sudo install -Dm755 target/release/libburmese_ime.so /usr/lib/ibus-burmese/libburmese_ime.so
-sed "s/@VERSION@/dev/" platforms/linux-ibus/ibus-engine-burmese |
-  sudo install -Dm755 /dev/stdin /usr/libexec/ibus-engine-burmese
-sed "s/@VERSION@/dev/" platforms/linux-ibus/ibus-setup-burmese |
-  sudo install -Dm755 /dev/stdin /usr/libexec/ibus-setup-burmese
-sudo install -Dm644 web/site/logo.png /usr/share/ibus-burmese/settings-logo.png
-sudo install -Dm644 platforms/linux-ibus/burmese-ime-setup.desktop \
-  /usr/share/applications/burmese-ime-setup.desktop
-sudo install -Dm644 platforms/linux-ibus/icon.svg /usr/share/ibus-burmese/icon.svg
-sed "s/@VERSION@/dev/" platforms/linux-ibus/burmese-phonetic.xml.in |
-  sudo install -Dm644 /dev/stdin /usr/share/ibus/component/burmese-phonetic.xml
+# install for IBus (system-wide): the same files as the packages
+sudo packaging/linux/stage-ibus.sh / dev
 ibus restart
 ```
 

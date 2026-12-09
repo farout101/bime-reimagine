@@ -1,6 +1,6 @@
 //! Settings window for Burmify on Windows.
 //!
-//! Edits `%APPDATA%\BurmeseIME\settings.toml` (format: `core/src/settings.rs`).
+//! Edits `%APPDATA%\Burmify\settings.toml` (format: `core/src/settings.rs`).
 //! The input method reads that file again before each new word, so changes
 //! apply without restarting apps. Installed with a Start menu shortcut,
 //! "Burmify Settings".
@@ -16,6 +16,6 @@ fn main() {
 
 #[cfg(not(windows))]
 fn main() {
-    eprintln!("bime-settings is the Windows settings app; on Linux use ibus-setup-burmese.");
+    eprintln!("burmify-settings is the Windows settings app; on Linux use ibus-setup-burmify.");
     std::process::exit(1);
 }

@@ -25,9 +25,9 @@ use std::collections::{HashMap, HashSet};
 use std::hint::black_box;
 use std::time::Instant;
 
-use burmese_ime_core::phonology::{split_key, tables, CHECKED, CREAKY, HIGH, LOW, ONSETS};
-use burmese_ime_core::syllable::syllabify;
-use burmese_ime_core::{Context, Engine, Key, Session};
+use burmify_core::phonology::{split_key, tables, CHECKED, CREAKY, HIGH, LOW, ONSETS};
+use burmify_core::syllable::syllabify;
+use burmify_core::{Context, Engine, Key, Session};
 
 const CORPUS: &str = include_str!("../../../core/data/corpus.tsv");
 const BIGRAMS: &str = include_str!("../../../core/data/bigrams.tsv");
@@ -332,7 +332,7 @@ fn sound(word: &str) -> Option<Vec<(u16, u8)>> {
         .collect()
 }
 
-fn rank(cands: &[burmese_ime_core::Candidate], want: &str) -> Option<usize> {
+fn rank(cands: &[burmify_core::Candidate], want: &str) -> Option<usize> {
     cands.iter().position(|c| c.text == want)
 }
 
@@ -452,7 +452,7 @@ fn accuracy() {
 
     // Word triples: the third word after one and after two words, and all three
     // typed as one phrase. "table": triples in the trigram table (frequent);
-    // "heldout": BIME_HELDOUT_TRIPLES, real sequences too rare for the table,
+    // "heldout": BURMIFY_HELDOUT_TRIPLES, real sequences too rare for the table,
     // to check the table doesn't hurt ordinary text.
     let triples = |src: &str| -> Vec<(String, String, String, f64, String, String)> {
         rows(src)
@@ -490,7 +490,7 @@ fn accuracy() {
         )
     };
     let table = triple_json(&triples(TRIGRAMS));
-    let heldout = std::env::var("BIME_HELDOUT_TRIPLES")
+    let heldout = std::env::var("BURMIFY_HELDOUT_TRIPLES")
         .ok()
         .and_then(|p| std::fs::read_to_string(p).ok())
         .map(|src| triple_json(&triples(&src)))
@@ -602,7 +602,7 @@ fn json_str(s: &str) -> String {
 /// The engine's own spelling tables and real conversions, for the website.
 /// Each input may carry context words before a `|`: "မြန်မာ|pyi".
 fn guide(inputs: &[String]) {
-    use burmese_ime_core::phonology::{join, ONSET_ROMAN, RHYMES, RHYME_ROMAN};
+    use burmify_core::phonology::{join, ONSET_ROMAN, RHYMES, RHYME_ROMAN};
     let engine = Engine::new();
     let onsets: Vec<String> = ONSETS
         .iter()
@@ -681,10 +681,10 @@ fn guide(inputs: &[String]) {
                                 "[{},{}]",
                                 json_str(&s.text),
                                 json_str(match s.source {
-                                    burmese_ime_core::Source::Dictionary => "dictionary",
-                                    burmese_ime_core::Source::Prediction => "prediction",
-                                    burmese_ime_core::Source::Spelled => "spelled",
-                                    burmese_ime_core::Source::Raw => "raw",
+                                    burmify_core::Source::Dictionary => "dictionary",
+                                    burmify_core::Source::Prediction => "prediction",
+                                    burmify_core::Source::Spelled => "spelled",
+                                    burmify_core::Source::Raw => "raw",
                                 })
                             )
                         })
@@ -747,7 +747,7 @@ pub const RULE_BASES: [(&str, &str); 20] = [
 ];
 
 fn romanize_rules(word: &str, bases: &HashMap<&str, &str>, apostrophe: bool) -> Option<String> {
-    use burmese_ime_core::phonology::RHYMES;
+    use burmify_core::phonology::RHYMES;
     let t = tables();
     let mut out = String::new();
     for (i, syl) in syllabify(word)?.into_iter().enumerate() {
@@ -806,7 +806,7 @@ fn rules_accuracy(
 }
 
 fn rules() {
-    use burmese_ime_core::phonology::RHYMES;
+    use burmify_core::phonology::RHYMES;
     let engine = Engine::new();
     let words = corpus();
     let base: HashMap<&str, &str> = RULE_BASES.iter().copied().collect();
@@ -833,7 +833,7 @@ fn rules() {
 /// Spellings of rhyme `rid` that don't add a w and have no tone of their own.
 #[allow(non_snake_case)]
 fn RHYME_ROMAN_ALTS(rid: &str) -> Vec<String> {
-    use burmese_ime_core::phonology::{HIGH as H, RHYME_ROMAN};
+    use burmify_core::phonology::{HIGH as H, RHYME_ROMAN};
     RHYME_ROMAN
         .iter()
         .filter(|(_, r, w, _, prefs)| *r == rid && !w && prefs.first() != Some(&H))

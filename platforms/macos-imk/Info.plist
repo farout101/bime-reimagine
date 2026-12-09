@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key>
-    <string>io.github.farout101.bime-reimagine</string>
+    <string>site.burmify.inputmethod.Burmify</string>
     <key>CFBundleExecutable</key>
-    <string>burmese-ime</string>
+    <string>burmify</string>
     <key>CFBundleName</key>
     <string>Burmify</string>
     <key>CFBundleDisplayName</key>
@@ -23,11 +23,11 @@
     <key>LSBackgroundOnly</key>
     <true/>
     <key>InputMethodConnectionName</key>
-    <string>BurmesePhoneticIME_Connection</string>
+    <string>Burmify_Connection</string>
     <key>InputMethodServerControllerClass</key>
-    <string>BurmeseInputController</string>
+    <string>BurmifyInputController</string>
     <key>TISInputSourceID</key>
-    <string>io.github.farout101.bime-reimagine</string>
+    <string>site.burmify.inputmethod.Burmify</string>
     <key>tsInputMethodCharacterRepertoireKey</key>
     <array>
         <string>my</string>

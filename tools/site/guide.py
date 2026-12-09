@@ -2,7 +2,7 @@
 """Fill the generated parts of web/site/typing.html and web/site/engine.html
 from the engine itself, so the typing guide can't drift from what it does.
 
-    tools/site/guide.py            (needs target/release/burmify-bench: cargo build --release -p burmese-ime-bench)
+    tools/site/guide.py            (needs target/release/burmify-bench: cargo build --release -p burmify-bench)
 
 Replaces everything between <!-- guide:NAME:start --> and <!-- guide:NAME:end -->:
 spelling tables (from the engine's tables), the ruleset and its measured
@@ -139,7 +139,7 @@ def rhyme_table(rhymes, bases, checked):
 
 def main():
     if not BENCH.exists():
-        sys.exit("build the bench first: cargo build --release -p burmese-ime-bench")
+        sys.exit("build the bench first: cargo build --release -p burmify-bench")
     inputs = sorted({i for group in EXAMPLES.values() for i in group})
     data = run("guide", *inputs)
     rules = run("rules", "--final")

@@ -20,14 +20,14 @@ platform-specific focus and input-field signals.
 
 ## Linux: IBus (done)
 
-- `platforms/linux-ibus/ibus-engine-burmese`: Python (PyGObject) engine started by
-  `ibus-daemon`, calling `libburmese_ime.so` through ctypes.
+- `platforms/linux-ibus/ibus-engine-burmify`: Python (PyGObject) engine started by
+  `ibus-daemon`, calling `libburmify.so` through ctypes.
 - Underlined preedit, lookup table, Shift-tap toggle, Ctrl/Alt/Super pass through.
 - Field purpose from IBus `set_content_type`: password/PIN fields get no IME,
   `INPUT_HINT_PRIVATE` fields convert but never learn.
-- Settings window `ibus-setup-burmese` (GTK 4 + libadwaita), opened from the
+- Settings window `ibus-setup-burmify` (GTK 4 + libadwaita), opened from the
   engine's Preferences in GNOME; the engine re-reads `settings.toml` on focus.
-- Registered by `/usr/share/ibus/component/burmese-phonetic.xml`
+- Registered by `/usr/share/ibus/component/burmify.xml` (engine `burmify`)
   (GNOME shows it as "Burmese (Burmify)").
 - Packages: `.deb` (`packaging/linux/build-deb.sh`), `.rpm` (`build-rpm.sh`).
 
@@ -64,7 +64,7 @@ enable signing; and prevent overlapping app saves from losing learned choices.
   and the system candidate panel for alternatives.
 - The installer places the app in `/Library/Input Methods`. A development ZIP
   supports manual installation in `~/Library/Input Methods`. Settings and learned
-  words live in `~/Library/Application Support/BurmeseIME`. Edit
+  words live in `~/Library/Application Support/Burmify`. Edit
   `settings.toml` there using the shared settings format.
 - The macOS CI job builds an Apple silicon and Intel app, packages it in a native
   Installer package, and uploads a development ZIP separately. CI uses an
@@ -96,3 +96,27 @@ word-by-word editing, custom words, and import/export of learned choices.
 
 Open: report words the syllable reader rejects, and add prediction lists before
 typing where the platform can display them.
+
+## Rename to Burmify (0.2.0)
+
+Versions before 0.2.0 were "Burmese Phonetic IME". 0.2.0 renames every
+package, installer, file, folder and identifier, and upgrades older installs:
+
+- **User data:** `core/src/paths.rs` moves `burmese-ime` / `BurmeseIME`
+  folders to `burmify` / `Burmify` the first time a process asks for them,
+  merging learned data through `import.tsv` if both exist.
+- **IBus:** engine `burmese-phonetic` became `burmify`. A login script
+  (`/etc/xdg/autostart/burmify-migrate-input-sources.desktop`) renames it in
+  GNOME's input sources and IBus's engine list.
+- **Fcitx 5:** a small module (`burmify-migrate`, loaded at startup) renames the
+  input method in `~/.config/fcitx5/profile` before Fcitx reads it.
+- **Windows:** the UpgradeCode, text service CLSID and keyboard profile GUID
+  are unchanged, so the new MSI removes the old install and the keyboard keeps
+  its place.
+- **macOS:** new bundle identifier `site.burmify.inputmethod.Burmify`; the
+  installer's postinstall script removes `Burmese Phonetic IME.app`. Users add
+  the input source again.
+- **Repositories:** `burmify.asc/.sources/.repo` are published next to the old
+  names, which keep working. The apt Release file's Origin/Label stay "Bime":
+  changing them makes `apt update` fail until each user accepts the change.
+

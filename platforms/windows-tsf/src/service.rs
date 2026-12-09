@@ -4,7 +4,7 @@ use std::cell::RefCell;
 use std::mem::ManuallyDrop;
 use std::rc::Rc;
 
-use burmese_ime_core::{Key, Purpose, Session, ToggleKey};
+use burmify_core::{Key, Purpose, Session, ToggleKey};
 use windows::core::GUID;
 use windows::core::{implement, Interface, Ref, Result, BOOL};
 use windows::Win32::Foundation::{HWND, LPARAM, RECT, WPARAM};
@@ -406,7 +406,7 @@ impl ITfFnConfigure_Impl for TextService_Impl {
     fn Show(&self, _parent: HWND, _langid: u16, _profile: *const GUID) -> Result<()> {
         crate::guard(Err(windows::Win32::Foundation::E_FAIL.into()), || {
             let dll = std::path::PathBuf::from(crate::dll::module_path());
-            let exe = dll.with_file_name("bime-settings.exe");
+            let exe = dll.with_file_name("burmify-settings.exe");
             std::process::Command::new(exe)
                 .spawn()
                 .map(drop)

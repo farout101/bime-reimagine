@@ -1,7 +1,7 @@
 //! Windows input method (TSF text service) for Burmify.
 //!
 //! Windows loads this DLL into every app that receives text. It translates
-//! TSF key events into calls to `burmese_ime_core::Session`, shows the
+//! TSF key events into calls to `burmify_core::Session`, shows the
 //! highlighted candidate as an inline composition, and draws a candidate
 //! window. All input behaviour lives in `core`.
 //!
@@ -26,7 +26,7 @@ mod service;
 
 use std::sync::Mutex;
 
-use burmese_ime_core::{Engine, Settings, UserFiles};
+use burmify_core::{Engine, Settings, UserFiles};
 use windows::core::GUID;
 
 /// COM class of the text service.
@@ -38,7 +38,7 @@ pub const LANGID_BURMESE: u16 = 0x0455;
 pub const DESCRIPTION: &str = "Burmese (Burmify)";
 
 /// One engine (dictionary + learned words) per process, shared by every text
-/// field, with the user's files in `%APPDATA%\BurmeseIME`.
+/// field, with the user's files in `%APPDATA%\Burmify`.
 struct Store {
     engine: Engine,
     files: Option<UserFiles>,
@@ -66,7 +66,7 @@ pub(crate) fn with_engine<R>(f: impl FnOnce(&mut Engine) -> R) -> R {
 /// The settings file, re-read whenever its modification time changes.
 static SETTINGS: Mutex<Option<(Option<std::time::SystemTime>, Settings)>> = Mutex::new(None);
 
-/// Current settings (`%APPDATA%\BurmeseIME\settings.toml`). Cheap: one file
+/// Current settings (`%APPDATA%\Burmify\settings.toml`). Cheap: one file
 /// stat, and a read only after the settings app saved a change.
 pub(crate) fn settings() -> Settings {
     let path = Settings::default_path();

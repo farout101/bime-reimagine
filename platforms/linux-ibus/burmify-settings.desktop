@@ -2,8 +2,8 @@
 Type=Application
 Name=Burmify Settings
 Comment=Settings for Burmify, the phonetic Burmese input method
-Exec=/usr/libexec/ibus-setup-burmese
-Icon=/usr/share/ibus-burmese/settings-logo.png
+Exec=/usr/libexec/ibus-setup-burmify
+Icon=/usr/share/burmify/settings-logo.png
 Terminal=false
 Categories=Settings;
 Keywords=Burmese;Myanmar;input;IME;keyboard;

@@ -214,7 +214,7 @@ fn set_value(root: HKEY, path: &str, name: Option<&str>, value: &str) -> Result<
 
 fn register(dll: &str) -> Result<()> {
     let icon = std::path::Path::new(dll)
-        .with_file_name("burmese.ico")
+        .with_file_name("burmify.ico")
         .to_string_lossy()
         .into_owned();
 

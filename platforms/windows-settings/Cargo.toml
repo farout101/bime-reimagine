@@ -1,16 +1,16 @@
 [package]
-name = "burmese-ime-settings"
+name = "burmify-settings"
 description = "Settings window for Burmify on Windows"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [[bin]]
-name = "bime-settings"
+name = "burmify-settings"
 path = "src/main.rs"
 
 [target.'cfg(windows)'.dependencies]
-burmese-ime-core = { path = "../../core" }
+burmify-core = { path = "../../core" }
 windows = { version = "0.101", features = [
     "Win32_Foundation",
     "Win32_Graphics_Gdi",

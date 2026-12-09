@@ -244,6 +244,9 @@ kbd { display: inline-block; padding: 0 6px; background: var(--deep); border: 1p
   .command .copy { position: static; min-width: 60px; min-height: 44px; }
 }
 .status-note { padding: 10px 12px; border: 1px dashed var(--gold); color: var(--ink); font-size: 14px; }
+.status-note > :first-child { margin-top: 0; }
+.status-note > :last-child { margin-bottom: 0; }
+.rename-note { margin: 18px 0; }
 .feature-list { display: grid; gap: 14px; margin: 14px 0; }
 .feature-list div { padding: 14px; border: 1px solid var(--line); background: var(--paper); }
 .feature-list dt { color: var(--ink); font-weight: 700; margin-bottom: 4px; }

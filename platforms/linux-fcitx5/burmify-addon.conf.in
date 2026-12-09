@@ -1,8 +1,8 @@
 [Addon]
 Name=Burmese (Burmify)
 Category=InputMethod
-Version=@BIME_VERSION@
-Library=libburmese-phonetic
+Version=@BURMIFY_VERSION@
+Library=libburmify
 Type=SharedLibrary
 OnDemand=True
 Configurable=False

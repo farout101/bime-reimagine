@@ -25,7 +25,7 @@ fn main() {
     std::fs::write(
         &rc,
         version_info(
-            "burmese_ime_tsf.dll",
+            "burmify_tsf.dll",
             "Burmify: phonetic Burmese input method",
             2,
         ),

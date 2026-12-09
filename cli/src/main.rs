@@ -8,17 +8,14 @@ use std::fs;
 use std::io::{self, BufRead, Write};
 use std::path::PathBuf;
 
-use burmese_ime_core::{Candidate, Engine, Key, Session, Source};
+use burmify_core::{Candidate, Engine, Key, Session, Source};
 use crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers};
 use crossterm::style::{Attribute, Print, SetAttribute};
 use crossterm::terminal::{self, ClearType};
 use crossterm::{cursor, queue};
 
 fn user_data_path() -> Option<PathBuf> {
-    let base = std::env::var_os("XDG_DATA_HOME")
-        .map(PathBuf::from)
-        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")))?;
-    Some(base.join("burmese-ime").join("user.tsv"))
+    burmify_core::UserFiles::default_dir().map(|d| d.join(burmify_core::userfiles::USER_FILE))
 }
 
 fn save_user_data(engine: &Engine) {

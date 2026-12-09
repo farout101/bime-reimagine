@@ -1,5 +1,5 @@
 Burmify for macOS
-==============
+=================
 
 This development ZIP supports Apple silicon and Intel on macOS 11 and later.
 The CI build is ad-hoc signed and has no Apple notarization ticket. If macOS
@@ -12,8 +12,9 @@ Use either this manual installation or the system-wide .pkg installer.
 If you switch methods, remove the old app copy first and log out.
 
 1. Extract the ZIP. In Finder choose Go > Go to Folder and enter ~/Library.
-2. Create an Input Methods folder if needed and copy Burmese Phonetic IME.app
-   there (~/Library/Input Methods).
+2. Create an Input Methods folder if needed and copy Burmify.app there
+   (~/Library/Input Methods). If an older "Burmese Phonetic IME.app" is in
+   that folder or in /Library/Input Methods, remove it first.
 3. Log out and back in. Under System Settings > Keyboard > Text Input > Edit,
    add Burmese (Burmify). Select it from the input menu.
    On older macOS versions, use System Preferences > Keyboard > Input Sources.
@@ -23,7 +24,9 @@ If you switch methods, remove the old app copy first and log out.
 Before replacing or removing the app, switch to another input source and log
 out after the change. To uninstall, also remove it from your input sources.
 
-Settings and learning use ~/Library/Application Support/BurmeseIME/.
+Settings and learning use ~/Library/Application Support/Burmify/ (versions
+before 0.2.0 used ~/Library/Application Support/BurmeseIME/; it is moved on
+first use).
 Website: https://burmify.site
 See the repository's packaging guide for building from source:
 https://github.com/farout101/burmify

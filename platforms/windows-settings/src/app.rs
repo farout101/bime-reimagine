@@ -4,8 +4,8 @@
 
 use std::cell::RefCell;
 
-use burmese_ime_core::userfiles::{CUSTOM_FILE, CUSTOM_HEADER};
-use burmese_ime_core::{Settings, Theme, ToggleKey, UserFiles};
+use burmify_core::userfiles::{CUSTOM_FILE, CUSTOM_HEADER};
+use burmify_core::{Settings, Theme, ToggleKey, UserFiles};
 use windows::core::{w, PCWSTR};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::{
@@ -127,7 +127,7 @@ pub fn run() {
         let _ = InitCommonControlsEx(&icc);
         let instance = GetModuleHandleW(None).unwrap_or_default();
         let icon = LoadIconW(Some(instance.into()), PCWSTR(1 as _)).unwrap_or_default();
-        let class = w!("BurmesePhoneticSettings");
+        let class = w!("BurmifySettings");
         let wc = WNDCLASSEXW {
             cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32,
             lpfnWndProc: Some(wndproc),
@@ -512,10 +512,7 @@ fn edit_words(hwnd: HWND) {
 fn file_dialog(hwnd: HWND, save: bool) -> Option<std::path::PathBuf> {
     let mut buf = [0u16; 1024];
     if save {
-        for (d, s) in buf
-            .iter_mut()
-            .zip("burmese-phonetic-learned.tsv".encode_utf16())
-        {
+        for (d, s) in buf.iter_mut().zip("burmify-learned.tsv".encode_utf16()) {
             *d = s;
         }
     }

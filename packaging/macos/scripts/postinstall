@@ -1,0 +1,21 @@
+#!/bin/sh
+# Runs as root after the .pkg installs /Library/Input Methods/Burmify.app.
+# Versions before 0.2.0 were "Burmese Phonetic IME.app" (bundle identifier
+# io.github.farout101.bime-reimagine): remove that copy so the system doesn't
+# list two Burmese keyboards. Learned words and settings are kept; the new
+# version moves them from ~/Library/Application Support/BurmeseIME on first use.
+OLD_APP="Burmese Phonetic IME.app"
+OLD_PKG=io.github.farout101.bime-reimagine.installer
+
+# Stop the old and the current input method; macOS starts the new one when
+# it is next needed.
+/usr/bin/pkill -x burmese-ime 2>/dev/null || true
+/usr/bin/pkill -x burmify 2>/dev/null || true
+
+rm -rf "/Library/Input Methods/$OLD_APP"
+# A per-user copy from the development ZIP, for every user with a home folder.
+for home in /Users/*; do
+    [ -d "$home/Library/Input Methods/$OLD_APP" ] && rm -rf "$home/Library/Input Methods/$OLD_APP"
+done
+/usr/sbin/pkgutil --forget "$OLD_PKG" >/dev/null 2>&1 || true
+exit 0

@@ -2,9 +2,9 @@
 #import <Carbon/Carbon.h>
 #import <InputMethodKit/InputMethodKit.h>
 
-#include "burmese_ime.h"
+#include "burmify.h"
 
-static BimeEngine *engine;
+static BurmifyEngine *engine;
 static NSString *settingsPath;
 static const NSRange ClientReplacement = {NSNotFound, 0};
 
@@ -13,15 +13,15 @@ static NSString *takeString(char *utf8) {
         return nil;
     }
     NSString *text = [NSString stringWithUTF8String:utf8];
-    bime_string_free(utf8);
+    burmify_string_free(utf8);
     return text;
 }
 
-@interface BurmeseInputController : IMKInputController
+@interface BurmifyInputController : IMKInputController
 @end
 
-@implementation BurmeseInputController {
-    BimeSession *_session;
+@implementation BurmifyInputController {
+    BurmifySession *_session;
     IMKCandidates *_panel;
     NSArray<NSString *> *_visibleCandidates;
     uint32_t _pageStart;
@@ -33,7 +33,7 @@ static NSString *takeString(char *utf8) {
 - (instancetype)initWithServer:(IMKServer *)server delegate:(id)delegate client:(id)client {
     self = [super initWithServer:server delegate:delegate client:client];
     if (self) {
-        _session = bime_session_new();
+        _session = burmify_session_new();
         _panel = [[IMKCandidates alloc] initWithServer:server panelType:kIMKSingleColumnScrollingCandidatePanel];
         [_panel setDismissesAutomatically:NO];
         [self loadSettings];
@@ -42,18 +42,18 @@ static NSString *takeString(char *utf8) {
 }
 
 - (void)dealloc {
-    bime_session_free(_session);
+    burmify_session_free(_session);
 }
 
 - (void)loadSettings {
-    uint32_t settings = bime_session_apply_settings(_session, settingsPath.fileSystemRepresentation);
+    uint32_t settings = burmify_session_apply_settings(_session, settingsPath.fileSystemRepresentation);
     _toggleModifier = 0;
-    if (settings & BIME_SETTINGS_TOGGLE_SHIFT) {
+    if (settings & BURMIFY_SETTINGS_TOGGLE_SHIFT) {
         _toggleModifier = NSEventModifierFlagShift;
-    } else if (settings & BIME_SETTINGS_TOGGLE_CTRL) {
+    } else if (settings & BURMIFY_SETTINGS_TOGGLE_CTRL) {
         _toggleModifier = NSEventModifierFlagControl;
     }
-    [_panel setPanelType:(settings & BIME_SETTINGS_HORIZONTAL)
+    [_panel setPanelType:(settings & BURMIFY_SETTINGS_HORIZONTAL)
         ? kIMKSingleRowSteppingCandidatePanel : kIMKSingleColumnScrollingCandidatePanel];
 }
 
@@ -62,9 +62,9 @@ static NSString *takeString(char *utf8) {
     _togglePressedAlone = NO;
     [self loadSettings];
     // The user's word list, imports / resets from settings, per-app learning.
-    bime_engine_refresh(engine);
+    burmify_engine_refresh(engine);
     NSString *app = [sender respondsToSelector:@selector(bundleIdentifier)] ? [sender bundleIdentifier] : nil;
-    bime_session_set_app(_session, app.length ? app.UTF8String : NULL);
+    burmify_session_set_app(_session, app.length ? app.UTF8String : NULL);
 }
 
 - (NSUInteger)recognizedEvents:(id)sender {
@@ -76,14 +76,14 @@ static NSString *takeString(char *utf8) {
 }
 
 - (void)updatePreedit:(id<IMKTextInput>)client {
-    NSString *text = takeString(bime_session_preedit(_session)) ?: @"";
+    NSString *text = takeString(burmify_session_preedit(_session)) ?: @"";
     NSMutableAttributedString *marked = [[NSMutableAttributedString alloc] initWithString:text];
     NSRange caret = NSMakeRange(text.length, 0);
     [marked addAttribute:NSUnderlineStyleAttributeName value:@(NSUnderlineStyleSingle)
                    range:NSMakeRange(0, text.length)];
     uint32_t start, end;
     // The core produces only ASCII and Burmese (both in the BMP) in live preedit.
-    if (bime_session_focus(_session, &start, &end) && start <= end && end <= text.length) {
+    if (burmify_session_focus(_session, &start, &end) && start <= end && end <= text.length) {
         NSRange focus = NSMakeRange(start, end - start);
         [marked addAttribute:NSUnderlineStyleAttributeName value:@(NSUnderlineStyleDouble) range:focus];
         caret.location = end;
@@ -92,13 +92,13 @@ static NSString *takeString(char *utf8) {
 }
 
 - (void)updateCandidates {
-    uint32_t pageSize = bime_session_page_size(_session);
-    uint32_t selected = bime_session_selected(_session);
-    uint32_t count = bime_session_candidate_count(_session);
+    uint32_t pageSize = burmify_session_page_size(_session);
+    uint32_t selected = burmify_session_selected(_session);
+    uint32_t count = burmify_session_candidate_count(_session);
     _pageStart = pageSize ? selected / pageSize * pageSize : 0;
     NSMutableArray<NSString *> *page = [NSMutableArray array];
     for (uint32_t i = _pageStart; i < count && i - _pageStart < pageSize; i++) {
-        NSString *candidate = takeString(bime_session_candidate(_session, i));
+        NSString *candidate = takeString(burmify_session_candidate(_session, i));
         [page addObject:candidate ?: @""];
     }
     if (![_visibleCandidates isEqualToArray:page]) {
@@ -120,12 +120,12 @@ static NSString *takeString(char *utf8) {
 
 - (void)applyResult:(uint32_t)flags client:(id<IMKTextInput>)client {
     BOOL wasComposing = _composing;
-    _composing = (flags & BIME_COMPOSING) != 0;
-    if (flags & BIME_HAS_COMMIT) {
-        NSString *commit = takeString(bime_session_take_commit(_session));
+    _composing = (flags & BURMIFY_COMPOSING) != 0;
+    if (flags & BURMIFY_HAS_COMMIT) {
+        NSString *commit = takeString(burmify_session_take_commit(_session));
         if (commit) {
             [client insertText:commit replacementRange:ClientReplacement];
-            bime_engine_save(engine);
+            burmify_engine_save(engine);
         }
     } else if (wasComposing && !_composing) {
         [client setMarkedText:@"" selectionRange:NSMakeRange(0, 0) replacementRange:ClientReplacement];
@@ -140,7 +140,7 @@ static NSString *takeString(char *utf8) {
 }
 
 - (void)discardComposition:(id<IMKTextInput>)client {
-    bime_session_reset(_session);
+    burmify_session_reset(_session);
     [self applyResult:0 client:client];
 }
 
@@ -148,13 +148,13 @@ static NSString *takeString(char *utf8) {
     if (IsSecureEventInputEnabled()) {
         [self discardComposition:sender];
     } else if (_composing) {
-        [self applyResult:bime_session_key(engine, _session, BIME_KEY_ENTER, 0) client:sender];
+        [self applyResult:burmify_session_key(engine, _session, BURMIFY_KEY_ENTER, 0) client:sender];
     }
 }
 
 - (void)deactivateServer:(id)sender {
     [self commitComposition:sender];
-    bime_session_reset(_session);
+    burmify_session_reset(_session);
     _togglePressedAlone = NO;
     [_panel hide];
     [super deactivateServer:sender];
@@ -171,7 +171,7 @@ static NSString *takeString(char *utf8) {
     }
     NSUInteger row = [_visibleCandidates indexOfObject:candidate.string];
     if (_visibleCandidates && row != NSNotFound) {
-        uint32_t flags = bime_session_select(engine, _session, _pageStart + (uint32_t)row);
+        uint32_t flags = burmify_session_select(engine, _session, _pageStart + (uint32_t)row);
         [self applyResult:flags client:client];
     }
 }
@@ -197,59 +197,59 @@ static NSString *takeString(char *utf8) {
         BOOL toggle = toggleKey && _togglePressedAlone && modifiers == 0;
         _togglePressedAlone = toggleKey && modifiers == _toggleModifier && !_togglePressedAlone;
         if (toggle) {
-            [self applyResult:bime_session_key(engine, _session, BIME_KEY_TOGGLE_MODE, 0) client:sender];
+            [self applyResult:burmify_session_key(engine, _session, BURMIFY_KEY_TOGGLE_MODE, 0) client:sender];
         }
         return NO;
     }
     _togglePressedAlone = NO;
 
-    uint32_t key = BIME_KEY_CHAR;
+    uint32_t key = BURMIFY_KEY_CHAR;
     uint32_t codepoint = 0;
     if (modifiers == NSEventModifierFlagControl &&
         (event.keyCode == kVK_Delete || event.keyCode == kVK_ForwardDelete) && _composing) {
-        key = BIME_KEY_DELETE_CANDIDATE;
+        key = BURMIFY_KEY_DELETE_CANDIDATE;
     } else if (modifiers & (NSEventModifierFlagControl | NSEventModifierFlagCommand | NSEventModifierFlagOption)) {
         [self commitComposition:sender];
-        bime_session_reset(_session);
+        burmify_session_reset(_session);
         return NO;
     } else {
         NSString *characters = event.characters;
         if (characters.length != 1) {
             [self commitComposition:sender];
-            bime_session_reset(_session);
+            burmify_session_reset(_session);
             return NO;
         }
         unichar c = [characters characterAtIndex:0];
         BOOL shifted = (modifiers & NSEventModifierFlagShift) != 0;
         switch (c) {
-            case ' ': key = BIME_KEY_SPACE; break;
-            case '\r': case '\n': case NSEnterCharacter: key = BIME_KEY_ENTER; break;
-            case '\t': key = BIME_KEY_TAB; break;
-            case 0x1b: key = BIME_KEY_ESCAPE; break;
-            case NSBackspaceCharacter: case NSDeleteCharacter: key = BIME_KEY_BACKSPACE; break;
-            case NSUpArrowFunctionKey: key = BIME_KEY_UP; break;
-            case NSDownArrowFunctionKey: key = BIME_KEY_DOWN; break;
-            case NSLeftArrowFunctionKey: key = shifted ? BIME_KEY_SHIFT_LEFT : BIME_KEY_LEFT; break;
-            case NSRightArrowFunctionKey: key = shifted ? BIME_KEY_SHIFT_RIGHT : BIME_KEY_RIGHT; break;
-            case NSPageUpFunctionKey: key = BIME_KEY_PAGE_UP; break;
-            case NSPageDownFunctionKey: key = BIME_KEY_PAGE_DOWN; break;
+            case ' ': key = BURMIFY_KEY_SPACE; break;
+            case '\r': case '\n': case NSEnterCharacter: key = BURMIFY_KEY_ENTER; break;
+            case '\t': key = BURMIFY_KEY_TAB; break;
+            case 0x1b: key = BURMIFY_KEY_ESCAPE; break;
+            case NSBackspaceCharacter: case NSDeleteCharacter: key = BURMIFY_KEY_BACKSPACE; break;
+            case NSUpArrowFunctionKey: key = BURMIFY_KEY_UP; break;
+            case NSDownArrowFunctionKey: key = BURMIFY_KEY_DOWN; break;
+            case NSLeftArrowFunctionKey: key = shifted ? BURMIFY_KEY_SHIFT_LEFT : BURMIFY_KEY_LEFT; break;
+            case NSRightArrowFunctionKey: key = shifted ? BURMIFY_KEY_SHIFT_RIGHT : BURMIFY_KEY_RIGHT; break;
+            case NSPageUpFunctionKey: key = BURMIFY_KEY_PAGE_UP; break;
+            case NSPageDownFunctionKey: key = BURMIFY_KEY_PAGE_DOWN; break;
             default:
                 if ([[NSCharacterSet controlCharacterSet] characterIsMember:c] ||
                     (c >= NSF1FunctionKey && c <= NSModeSwitchFunctionKey)) {
                     [self commitComposition:sender];
-                    bime_session_reset(_session);
+                    burmify_session_reset(_session);
                     return NO;
                 }
                 codepoint = c;
                 break;
         }
     }
-    uint32_t flags = bime_session_key(engine, _session, key, codepoint);
+    uint32_t flags = burmify_session_key(engine, _session, key, codepoint);
     [self applyResult:flags client:sender];
-    if (key == BIME_KEY_DELETE_CANDIDATE) {
-        bime_engine_save(engine);
+    if (key == BURMIFY_KEY_DELETE_CANDIDATE) {
+        burmify_engine_save(engine);
     }
-    return (flags & BIME_HANDLED) != 0;
+    return (flags & BURMIFY_HANDLED) != 0;
 }
 
 @end
@@ -264,15 +264,19 @@ int main(void) {
         if (!server) {
             return 1;
         }
-        NSString *dataDir = [NSHomeDirectory() stringByAppendingPathComponent:@"Library/Application Support/BurmeseIME"];
-        settingsPath = [dataDir stringByAppendingPathComponent:@"settings.toml"];
-        NSString *userPath = [dataDir stringByAppendingPathComponent:@"user.tsv"];
-        engine = bime_engine_new(userPath.fileSystemRepresentation);
+        // ~/Library/Application Support/Burmify (the library moves an older
+        // version's ~/Library/Application Support/BurmeseIME there first).
+        char *settings = burmify_settings_path();
+        char *userPath = burmify_user_data_path();
+        settingsPath = settings ? [NSString stringWithUTF8String:settings] : nil;
+        engine = burmify_engine_new(userPath);
+        burmify_string_free(settings);
+        burmify_string_free(userPath);
         if (!engine) {
             return 1;
         }
         [NSApp run];
-        bime_engine_free(engine);
+        burmify_engine_free(engine);
     }
     return 0;
 }

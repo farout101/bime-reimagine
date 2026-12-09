@@ -1,6 +1,6 @@
 //! Translate Windows virtual keys into engine keys.
 
-use burmese_ime_core::{Key, ToggleKey};
+use burmify_core::{Key, ToggleKey};
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     GetKeyState, GetKeyboardState, ToUnicode, VIRTUAL_KEY, VK_BACK, VK_CAPITAL, VK_CONTROL,
     VK_DELETE, VK_DOWN, VK_ESCAPE, VK_LCONTROL, VK_LEFT, VK_LMENU, VK_LSHIFT, VK_LWIN, VK_MENU,

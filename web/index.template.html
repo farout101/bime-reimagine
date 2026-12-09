@@ -194,6 +194,17 @@ const WASM_B64 = "__WASM_BASE64__";
 const $ = id => document.getElementById(id);
 const ed = $('ed'), pop = $('pop'), sheet = $('sheet');
 const isSiteEditor = Boolean(ed.closest('main'));
+// Saved in the browser under burmify.*; versions before 0.2.0 used bime.*,
+// which is moved over the first time.
+try {
+  for (const k of ['opts', 'user', 'custom', 'text', 'theme']) {
+    const old = localStorage.getItem('bime.' + k);
+    if (old !== null) {
+      if (localStorage.getItem('burmify.' + k) === null) localStorage.setItem('burmify.' + k, old);
+      localStorage.removeItem('bime.' + k);
+    }
+  }
+} catch {}
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch {} }
@@ -220,12 +231,12 @@ const KEYS = { ' ': 1, Enter: 2, Backspace: 3, Escape: 4, ArrowUp: 5, ArrowDown:
 function configure() {
   if (!X) return;
   X.ime_configure(+$('optSpace').checked, +$('optPunct').checked, +$('optDigits').checked);
-  store.set('bime.opts', JSON.stringify([$('optSpace').checked, $('optPunct').checked, $('optDigits').checked]));
+  store.set('burmify.opts', JSON.stringify([$('optSpace').checked, $('optPunct').checked, $('optDigits').checked]));
 }
 
 function saveLearned() {
   const len = X.ime_user_data();
-  store.set('bime.user', dec.decode(new Uint8Array(X.memory.buffer, X.ime_out_ptr(), len)));
+  store.set('burmify.user', dec.decode(new Uint8Array(X.memory.buffer, X.ime_out_ptr(), len)));
 }
 
 // Pass text to an engine function taking (ptr, len).
@@ -238,7 +249,7 @@ function withText(text, fn) {
 }
 
 function setCustomWords(text) {
-  store.set('bime.custom', text);
+  store.set('burmify.custom', text);
   const n = withText(text, X.ime_set_custom_words);
   $('learnStatus').textContent = n === 1 ? '1 word of your own' : `${n} words of your own`;
 }
@@ -256,7 +267,7 @@ $('exportLearned').addEventListener('click', () => {
   const text = learnedText() + words.map(w => '+' + w + '\n').join('');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([text], { type: 'text/tab-separated-values' }));
-  a.download = 'burmese-phonetic-learned.tsv';
+  a.download = 'burmify-learned.tsv';
   a.click();
   URL.revokeObjectURL(a.href);
 });
@@ -429,7 +440,7 @@ function changed() {
   const n = [...ed.value].length;
   $('count').textContent = `${n} character${n === 1 ? '' : 's'}`;
   $('google').href = 'https://www.google.com/search?q=' + encodeURIComponent(ed.value.trim());
-  store.set('bime.text', ed.value);
+  store.set('burmify.text', ed.value);
 }
 
 $('mode').addEventListener('click', () => setMode(!on));
@@ -461,8 +472,8 @@ $('examples').addEventListener('click', e => {
   for (const c of b.dataset.r) apply(read(c === ' ' ? X.ime_key(0, 39) : X.ime_key(0, c.codePointAt(0))));
 });
 
-try { const o = JSON.parse(store.get('bime.opts')); if (o) [$('optSpace').checked, $('optPunct').checked, $('optDigits').checked] = o; } catch {}
-const draft = store.get('bime.text');
+try { const o = JSON.parse(store.get('burmify.opts')); if (o) [$('optSpace').checked, $('optPunct').checked, $('optDigits').checked] = o; } catch {}
+const draft = store.get('burmify.text');
 ed.value = draft ?? (isSiteEditor ? '' : 'မင်္ဂလာပါ။ ');
 changed();
 
@@ -471,14 +482,14 @@ async function startEngine() {
   const { instance } = await WebAssembly.instantiate(bytes, {});
   X = instance.exports;
   X.ime_set_hour(Math.floor(Date.now() / 3600000));
-  const learned = store.get('bime.user');
+  const learned = store.get('burmify.user');
   if (learned) {
     const b = enc.encode(learned), p = X.ime_alloc(b.length);
     new Uint8Array(X.memory.buffer, p, b.length).set(b);
     X.ime_load_user(p, b.length);
     X.ime_free(p, b.length);
   }
-  const custom = store.get('bime.custom');
+  const custom = store.get('burmify.custom');
   if (custom) {
     $('customWords').value = custom;
     setCustomWords(custom);

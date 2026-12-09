@@ -3,11 +3,12 @@
 #
 # GNOME opens it from Settings > Keyboard > Input Sources > Burmese (Burmify)
 # > Preferences (the component file names it as the engine's <setup>).
-# Every change is written to ~/.config/burmese-ime/settings.toml at once; the
+# Every change is written to ~/.config/burmify/settings.toml at once; the
 # input method picks it up the next time a text field gets focus.
 #
 # The file format is defined by core/src/settings.rs; this writes the same keys.
 
+import ctypes
 import os
 import sys
 
@@ -18,14 +19,39 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 
 VERSION = "@VERSION@"
-LOGO_PATH = "/usr/share/ibus-burmese/settings-logo.png"
+LOGO_PATH = "/usr/share/burmify/settings-logo.png"
+LIB_PATH = os.environ.get("BURMIFY_LIB") or os.environ.get("BIME_LIB") or "/usr/lib/burmify/libburmify.so"
 
-CONFIG_HOME = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
-SETTINGS = os.path.join(CONFIG_HOME, "burmese-ime", "settings.toml")
+
+def default_paths():
+    """(settings.toml, user data folder). The engine library knows them and
+    moves an older version's ~/.config/burmese-ime and ~/.local/share/burmese-ime
+    there first; without it, use the same locations."""
+    try:
+        lib = ctypes.CDLL(LIB_PATH)
+        for name in ("burmify_settings_path", "burmify_user_data_path"):
+            getattr(lib, name).restype = ctypes.c_void_p
+        lib.burmify_string_free.argtypes = [ctypes.c_void_p]
+
+        def take(ptr):
+            try:
+                return ctypes.string_at(ptr).decode("utf-8") if ptr else None
+            finally:
+                lib.burmify_string_free(ptr)
+
+        settings, user = take(lib.burmify_settings_path()), take(lib.burmify_user_data_path())
+        if settings and user:
+            return settings, os.path.dirname(user)
+    except (OSError, AttributeError):
+        pass
+    config = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+    data = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+    return os.path.join(config, "burmify", "settings.toml"), os.path.join(data, "burmify")
+
+
 # The user's files (core/src/userfiles.rs). The input method owns user.tsv;
 # this window only leaves request files that it picks up on the next focus.
-DATA_HOME = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
-USER_DIR = os.path.join(DATA_HOME, "burmese-ime")
+SETTINGS, USER_DIR = default_paths()
 CUSTOM_HEADER = (
     "# Your own words for Burmify: one word per line, in Unicode Burmese.\n"
     "# They are offered like common words, are never forgotten, and survive\n"
@@ -240,7 +266,7 @@ class SettingsWindow(Adw.ApplicationWindow):
         Gtk.FileLauncher.new(Gio.File.new_for_path(path)).launch(self, None, None)
 
     def export(self):
-        dialog = Gtk.FileDialog(title="Export learned words", initial_name="burmese-phonetic-learned.tsv")
+        dialog = Gtk.FileDialog(title="Export learned words", initial_name="burmify-learned.tsv")
 
         def done(d, result):
             try:
@@ -323,7 +349,7 @@ class SettingsWindow(Adw.ApplicationWindow):
 
 
 def main():
-    app = Adw.Application(application_id="org.freedesktop.IBus.BurmesePhonetic.Setup")
+    app = Adw.Application(application_id="site.burmify.Settings")
     app.connect("activate", lambda a: (a.get_active_window() or SettingsWindow(a)).present())
     return app.run(sys.argv[:1])
 

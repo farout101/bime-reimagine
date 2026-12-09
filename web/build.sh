@@ -2,8 +2,8 @@
 # Build the engine to WebAssembly and embed it into a single, self-contained web/index.html.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-cargo build --release -p burmese-ime-wasm --target wasm32-unknown-unknown
-WASM=target/wasm32-unknown-unknown/release/burmese_ime_wasm.wasm
+cargo build --release -p burmify-wasm --target wasm32-unknown-unknown
+WASM=target/wasm32-unknown-unknown/release/burmify_wasm.wasm
 python3 - "$WASM" web/index.template.html web/site/theme.css web/site/theme.js web/site/logo.png web/site/footer.html LICENSE THIRD_PARTY_NOTICES.txt web/index.html <<'PY'
 import base64, sys
 from html import escape

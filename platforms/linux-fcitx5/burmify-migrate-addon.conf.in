@@ -1,0 +1,8 @@
+[Addon]
+Name=Burmify input method update
+Category=Module
+Version=@BURMIFY_VERSION@
+Library=libburmify-migrate
+Type=SharedLibrary
+OnDemand=False
+Configurable=False

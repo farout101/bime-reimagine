@@ -1,5 +1,5 @@
 [package]
-name = "burmese-ime-cli"
+name = "burmify-cli"
 description = "Terminal front-end for testing the Burmify engine"
 version.workspace = true
 edition.workspace = true
@@ -10,5 +10,5 @@ name = "burmify"
 path = "src/main.rs"
 
 [dependencies]
-burmese-ime-core = { path = "../core" }
+burmify-core = { path = "../core" }
 crossterm = "0.28"

@@ -23,9 +23,9 @@ mkdir -p "$CARGO_TARGET_DIR/macos" dist
 WORK="$(mktemp -d "$CARGO_TARGET_DIR/macos/build.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 STAGE="$WORK/package"
-APP="$STAGE/Burmese Phonetic IME.app"
-EXEC="$APP/Contents/MacOS/burmese-ime"
-OUT="dist/BurmesePhoneticIME-$VERSION-macOS-universal"
+APP="$STAGE/Burmify.app"
+EXEC="$APP/Contents/MacOS/burmify"
+OUT="dist/Burmify-$VERSION-macOS-universal"
 export CARGO_TARGET_DIR MACOSX_DEPLOYMENT_TARGET=11.0
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 install -m644 platforms/macos-imk/Info.plist "$APP/Contents/Info.plist"
@@ -41,14 +41,14 @@ for arch in arm64 x86_64; do
         arm64) target=aarch64-apple-darwin ;;
         x86_64) target=x86_64-apple-darwin ;;
     esac
-    cargo rustc --locked --release -p burmese-ime-ffi --target "$target" --crate-type staticlib
+    cargo rustc --locked --release -p burmify-ffi --target "$target" --crate-type staticlib
     xcrun clang -arch "$arch" -mmacosx-version-min="$MACOSX_DEPLOYMENT_TARGET" -fobjc-arc \
-        -I ffi/include platforms/macos-imk/main.m "$CARGO_TARGET_DIR/$target/release/libburmese_ime.a" \
+        -I ffi/include platforms/macos-imk/main.m "$CARGO_TARGET_DIR/$target/release/libburmify.a" \
         -framework Cocoa -framework Carbon -framework InputMethodKit \
-        -o "$WORK/burmese-ime-$arch"
+        -o "$WORK/burmify-$arch"
 done
 
-xcrun lipo -create "$WORK/burmese-ime-arm64" "$WORK/burmese-ime-x86_64" -output "$EXEC"
+xcrun lipo -create "$WORK/burmify-arm64" "$WORK/burmify-x86_64" -output "$EXEC"
 xcrun lipo "$EXEC" -verify_arch arm64 x86_64
 if [ -n "$app_identity" ]; then
     codesign --force --sign "$app_identity" --options runtime --timestamp "$APP"
@@ -60,11 +60,13 @@ codesign --verify --strict "$APP"
 PAYLOAD="$WORK/payload"
 mkdir -p "$PAYLOAD"
 ditto "$APP" "$PAYLOAD/$(basename "$APP")"
+# The postinstall script removes the "Burmese Phonetic IME.app" of versions before 0.2.0.
 pkgbuild --root "$PAYLOAD" --component-plist packaging/macos/components.plist \
-    --identifier io.github.farout101.bime-reimagine.installer --version "$VERSION" \
+    --scripts packaging/macos/scripts \
+    --identifier site.burmify.pkg --version "$VERSION" \
     --install-location "/Library/Input Methods" "$WORK/input-method.pkg"
 pkgutil --payload-files "$WORK/input-method.pkg" > "$WORK/payload-files.txt"
-grep -F 'Burmese Phonetic IME.app/Contents/MacOS/burmese-ime' "$WORK/payload-files.txt" > /dev/null
+grep -F 'Burmify.app/Contents/MacOS/burmify' "$WORK/payload-files.txt" > /dev/null
 if [ -n "$installer_identity" ]; then
     productbuild --package "$WORK/input-method.pkg" --sign "$installer_identity" "$WORK/installer.pkg"
     pkgutil --check-signature "$WORK/installer.pkg"

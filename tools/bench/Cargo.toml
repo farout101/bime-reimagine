@@ -1,5 +1,5 @@
 [package]
-name = "burmese-ime-bench"
+name = "burmify-bench"
 description = "Measurements for the project website: latency, startup, memory and accuracy"
 version.workspace = true
 edition.workspace = true
@@ -11,4 +11,4 @@ name = "burmify-bench"
 path = "src/main.rs"
 
 [dependencies]
-burmese-ime-core = { path = "../../core" }
+burmify-core = { path = "../../core" }

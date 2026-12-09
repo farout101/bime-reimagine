@@ -4,7 +4,7 @@
 
 use std::cell::RefCell;
 
-use burmese_ime_core::{Engine, Key, KeyResult, Session};
+use burmify_core::{Engine, Key, KeyResult, Session};
 
 struct State {
     engine: Engine,

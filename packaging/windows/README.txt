@@ -1,5 +1,5 @@
 Burmify for Windows
-================
+===================
 
 Type Burmese the way it sounds, in Latin letters, and get Unicode Burmese:
   mingalarpar  ->  မင်္ဂလာပါ
@@ -27,8 +27,10 @@ Settings: Start menu > "Burmify Settings" (Space key, toggle key,
 Burmese digits/punctuation, candidates per page, layout, text size, colours,
 learning). Changes apply from the next word you type.
 
-Learned words are stored in %APPDATA%\BurmeseIME\user.tsv, settings in
-%APPDATA%\BurmeseIME\settings.toml. Everything stays on your computer.
+Learned words are stored in %APPDATA%\Burmify\user.tsv, settings in
+%APPDATA%\Burmify\settings.toml (versions before 0.2.0 used
+%APPDATA%\BurmeseIME; it is moved there on first use). Everything stays on
+your computer.
 
 Full user guide (how to type every sound, settings, troubleshooting):
 https://github.com/farout101/burmify/blob/master/docs/USER_GUIDE.md

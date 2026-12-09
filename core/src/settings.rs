@@ -1,8 +1,10 @@
 //! User settings, shared by every frontend and the settings windows.
 //!
-//! Stored as a small TOML file (`key = value` lines):
-//! * Linux: `$XDG_CONFIG_HOME/burmese-ime/settings.toml` (`~/.config/…`)
-//! * Windows: `%APPDATA%\BurmeseIME\settings.toml`
+//! Stored as a small TOML file (`key = value` lines), `settings.toml` in
+//! [`crate::paths::config_dir`]:
+//! * Linux: `$XDG_CONFIG_HOME/burmify/settings.toml` (`~/.config/…`)
+//! * Windows: `%APPDATA%\Burmify\settings.toml`
+//! * macOS: `~/Library/Application Support/Burmify/settings.toml`
 //!
 //! Unknown keys and bad values are ignored (the default is kept), so files
 //! written by newer or older versions always load.
@@ -68,17 +70,10 @@ impl Default for Settings {
 }
 
 impl Settings {
-    /// Where the settings file lives on this OS, if a home folder is known.
+    /// Where the settings file lives on this OS, if a home folder is known
+    /// (see [`crate::paths`]; an older version's file is moved there first).
     pub fn default_path() -> Option<PathBuf> {
-        if cfg!(windows) {
-            let dir = std::env::var_os("APPDATA")?;
-            return Some(PathBuf::from(dir).join("BurmeseIME").join("settings.toml"));
-        }
-        let config = std::env::var_os("XDG_CONFIG_HOME")
-            .map(PathBuf::from)
-            .filter(|p| p.is_absolute())
-            .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))?;
-        Some(config.join("burmese-ime").join("settings.toml"))
+        crate::paths::config_dir().map(|d| d.join(crate::paths::SETTINGS_FILE))
     }
 
     /// Read the file at `path`; a missing or unreadable file gives the defaults.
@@ -247,7 +242,7 @@ mod tests {
 
     #[test]
     fn save_and_load() {
-        let dir = std::env::temp_dir().join(format!("bime-settings-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("burmify-settings-{}", std::process::id()));
         let path = dir.join("settings.toml");
         let s = Settings {
             page_size: 7,

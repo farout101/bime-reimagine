@@ -18,35 +18,40 @@
              Comments="https://burmify.site" />
 
     <Media Id="1" Cabinet="ime.cab" EmbedCab="yes" />
-    <Icon Id="AppIcon" SourceFile="burmese.ico" />
+    <Icon Id="AppIcon" SourceFile="burmify.ico" />
     <Property Id="ARPPRODUCTICON" Value="AppIcon" />
     <Property Id="ARPURLINFOABOUT" Value="https://burmify.site" />
     <Property Id="ARPHELPLINK" Value="https://github.com/farout101/burmify/issues" />
 
-    <!-- Replace older installs and rebuilds with the same version. -->
+    <!-- Replace older installs and rebuilds with the same version. The
+         UpgradeCode, the text service's CLSID and its keyboard profile GUID
+         (platforms/windows-tsf/src/lib.rs) are the same as in the releases
+         named "Burmese Phonetic IME": an upgrade removes that install (its
+         folder, files and registration) first, and the keyboard keeps its
+         place in the user's list. -->
     <Upgrade Id="E9C5EB2D-BFE1-4E7A-AB6C-F2E7F227E3E6">
       <UpgradeVersion Minimum="0.0.0" Maximum="$(var.Version)" IncludeMinimum="yes" IncludeMaximum="yes" Property="OLDERFOUND" />
     </Upgrade>
 
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="ProgramFiles64Folder">
-        <Directory Id="INSTALLDIR" Name="Burmese Phonetic IME">
-          <Component Id="Ime64" Guid="0C3F5E59-2E6D-4C4B-9C8A-3B1E6D2A7F41" Win64="yes">
-            <File Id="Dll64" Name="burmese_ime_tsf64.dll" Source="burmese_ime_tsf64.dll" KeyPath="yes" />
+        <Directory Id="INSTALLDIR" Name="Burmify">
+          <Component Id="Ime64" Guid="A1C7E3B2-4D5F-4E6A-9B8C-7D2E1F0A3B41" Win64="yes">
+            <File Id="Dll64" Name="burmify_tsf64.dll" Source="burmify_tsf64.dll" KeyPath="yes" />
           </Component>
-          <Component Id="Ime32" Guid="5A8B2C17-9F4E-4D3A-8B6C-1E2F3A4B5C6D" Win64="yes">
-            <File Id="Dll32" Name="burmese_ime_tsf32.dll" Source="burmese_ime_tsf32.dll" KeyPath="yes" />
+          <Component Id="Ime32" Guid="B2D8F4C3-5E6A-4F7B-8C9D-0E1F2A3B4C52" Win64="yes">
+            <File Id="Dll32" Name="burmify_tsf32.dll" Source="burmify_tsf32.dll" KeyPath="yes" />
           </Component>
-          <Component Id="SettingsApp" Guid="3E6A1F0B-58C2-4A9D-9E7B-2C4D6F8A1B3C" Win64="yes">
-            <File Id="SettingsExe" Name="bime-settings.exe" Source="bime-settings.exe" KeyPath="yes">
+          <Component Id="SettingsApp" Guid="C3E9A5D4-6F7B-4A8C-9DAE-1F2A3B4C5D63" Win64="yes">
+            <File Id="SettingsExe" Name="burmify-settings.exe" Source="burmify-settings.exe" KeyPath="yes">
               <Shortcut Id="SettingsShortcut" Directory="ProgramMenuFolder"
                         Name="Burmify Settings" WorkingDirectory="INSTALLDIR"
                         Description="Settings for Burmify, the phonetic Burmese input method"
                         Icon="AppIcon" IconIndex="0" />
             </File>
           </Component>
-          <Component Id="Assets" Guid="7D1E9A42-6C3B-4F8E-A2D5-9B0C1E3F4A5B" Win64="yes">
-            <File Id="IconFile" Name="burmese.ico" Source="burmese.ico" KeyPath="yes" />
+          <Component Id="Assets" Guid="D4FAB6E5-7A8C-4B9D-AEBF-2A3B4C5D6E74" Win64="yes">
+            <File Id="IconFile" Name="burmify.ico" Source="burmify.ico" KeyPath="yes" />
             <File Id="Readme" Name="README.txt" Source="README.txt" />
             <File Id="License" Name="LICENSE.txt" Source="LICENSE.txt" />
             <File Id="Notices" Name="THIRD_PARTY_NOTICES.txt" Source="THIRD_PARTY_NOTICES.txt" />
@@ -69,11 +74,11 @@
          as CustomActionData via the property-setting actions (type 51).
          Deferred actions sit between InstallInitialize (1500) and
          InstallFinalize. -->
-    <Binary Id="Helper64" SourceFile="burmese_ime_tsf64.dll" />
-    <Binary Id="Helper32" SourceFile="burmese_ime_tsf32.dll" />
+    <Binary Id="Helper64" SourceFile="burmify_tsf64.dll" />
+    <Binary Id="Helper32" SourceFile="burmify_tsf32.dll" />
 
-    <CustomAction Id="SetRegister64Data" Property="Register64" Value="[INSTALLDIR]burmese_ime_tsf64.dll" />
-    <CustomAction Id="SetRegister32Data" Property="Register32" Value="[INSTALLDIR]burmese_ime_tsf32.dll" />
+    <CustomAction Id="SetRegister64Data" Property="Register64" Value="[INSTALLDIR]burmify_tsf64.dll" />
+    <CustomAction Id="SetRegister32Data" Property="Register32" Value="[INSTALLDIR]burmify_tsf32.dll" />
     <CustomAction Id="Register64" BinaryKey="Helper64" DllEntry="MsiRegister" Execute="deferred" Impersonate="no" Return="check" />
     <CustomAction Id="Register32" BinaryKey="Helper32" DllEntry="MsiRegister" Execute="deferred" Impersonate="no" Return="check" />
     <CustomAction Id="Unregister64" BinaryKey="Helper64" DllEntry="MsiUnregister" Execute="deferred" Impersonate="no" Return="ignore" />

@@ -13,7 +13,7 @@ use std::cell::RefCell;
 use std::mem::ManuallyDrop;
 use std::rc::Rc;
 
-use burmese_ime_core::Purpose;
+use burmify_core::Purpose;
 use windows::core::{Interface, GUID};
 use windows::Win32::System::Com::CoTaskMemFree;
 use windows::Win32::System::Variant::{VariantClear, VARIANT, VT_I4, VT_UNKNOWN};

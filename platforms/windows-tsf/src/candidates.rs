@@ -4,7 +4,7 @@
 use std::cell::RefCell;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use burmese_ime_core::{Settings, Theme};
+use burmify_core::{Settings, Theme};
 use windows::core::{w, PCWSTR};
 use windows::Win32::Foundation::{COLORREF, HINSTANCE, HWND, LPARAM, LRESULT, RECT, SIZE, WPARAM};
 use windows::Win32::Graphics::Gdi::{
@@ -22,7 +22,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
 };
 
-const CLASS_NAME: PCWSTR = w!("BurmesePhoneticCandidates");
+const CLASS_NAME: PCWSTR = w!("BurmifyCandidates");
 const PAD: i32 = 6;
 const ROW_GAP: i32 = 2;
 /// Space between candidates in the horizontal layout.

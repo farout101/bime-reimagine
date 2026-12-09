@@ -64,23 +64,11 @@ impl UserFiles {
         }
     }
 
-    /// `%APPDATA%\BurmeseIME` on Windows, `~/Library/Application Support/BurmeseIME`
-    /// on macOS, `$XDG_DATA_HOME/burmese-ime` (`~/.local/share/burmese-ime`) elsewhere.
+    /// `%APPDATA%\Burmify` on Windows, `~/Library/Application Support/Burmify`
+    /// on macOS, `$XDG_DATA_HOME/burmify` (`~/.local/share/burmify`) elsewhere
+    /// (see [`crate::paths`]; an older version's folder is moved there first).
     pub fn default_dir() -> Option<PathBuf> {
-        let env = |k: &str| {
-            std::env::var_os(k)
-                .filter(|v| !v.is_empty())
-                .map(PathBuf::from)
-        };
-        if cfg!(windows) {
-            env("APPDATA").map(|d| d.join("BurmeseIME"))
-        } else if cfg!(target_os = "macos") {
-            env("HOME").map(|h| h.join("Library/Application Support/BurmeseIME"))
-        } else {
-            env("XDG_DATA_HOME")
-                .or_else(|| env("HOME").map(|h| h.join(".local/share")))
-                .map(|d| d.join("burmese-ime"))
-        }
+        crate::paths::data_dir()
     }
 
     pub fn dir(&self) -> &Path {
@@ -238,7 +226,7 @@ mod tests {
     use super::*;
 
     fn temp_dir(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("bime-test-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("burmify-test-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir

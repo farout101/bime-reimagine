@@ -30,11 +30,13 @@ for _ in range(50):
 assert bus.is_connected(), "can't connect to ibus-daemon"
 
 names = [e.get_name() for e in bus.list_engines()]
-assert "burmese-phonetic" in names, f"engine not registered; have {names[:10]}…"
+assert "burmify" in names, f"engine not registered; have {names[:10]}…"
+# The engine of versions before 0.2.0 is gone: one Burmify keyboard, no duplicate.
+assert "burmese-phonetic" not in names, "the old burmese-phonetic engine is still registered"
 
 # Select the engine the way desktops do (GNOME sets the global engine). Newer IBus
 # (1.5.35, Fedora) ignores per-context engine requests from ordinary clients.
-assert bus.set_global_engine("burmese-phonetic"), "can't select the engine"
+assert bus.set_global_engine("burmify"), "can't select the engine"
 pump(1500)  # the engine process starts and loads its dictionary
 ic = bus.create_input_context("burmify-smoke")
 ic.set_capabilities(IBus.Capabilite.PREEDIT_TEXT | IBus.Capabilite.FOCUS)
@@ -45,7 +47,7 @@ ic.connect("update-preedit-text", lambda _ic, text, _pos, _vis: preedit.append(t
 ic.focus_in()
 pump(500)
 engine = ic.get_engine()
-assert engine and engine.get_name() == "burmese-phonetic", f"active engine: {engine and engine.get_name()}"
+assert engine and engine.get_name() == "burmify", f"active engine: {engine and engine.get_name()}"
 
 
 def key(keyval):
@@ -94,8 +96,11 @@ check("Esc cancels", "".join(committed), "")
 #    request from the settings window is honoured.
 import os  # noqa: E402
 
-data = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "burmese-ime")
+import upgrade_checks  # noqa: E402
+
+data = upgrade_checks.DATA
 check("learned data saved", os.path.exists(os.path.join(data, "user.tsv")), True)
+upgrade_checks.run(check)
 WORD = "ဇုပ်"  # "zoat": not the first suggestion out of the box
 with open(os.path.join(data, "custom.tsv"), "w", encoding="utf-8") as f:
     f.write(WORD + "\n")

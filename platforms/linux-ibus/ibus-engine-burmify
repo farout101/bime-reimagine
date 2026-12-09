@@ -2,14 +2,14 @@
 # IBus adapter for Burmify.
 #
 # This file only translates IBus events into calls to the Rust engine
-# (libburmese_ime.so, see ffi/include/burmese_ime.h) and draws what it returns.
+# (libburmify.so, see ffi/include/burmify.h) and draws what it returns.
 # All input behaviour lives in the engine.
 #
 #   --ibus   started by ibus-daemon via the component file (normal use)
 #   (none)   development: registers the component itself; then run
-#            `ibus engine burmese-phonetic` to switch to it
+#            `ibus engine burmify` to switch to it
 #
-# Environment: BIME_LIB overrides the library path (for development).
+# Environment: BURMIFY_LIB overrides the library path (for development).
 
 import ctypes
 import os
@@ -20,14 +20,11 @@ import gi
 gi.require_version("IBus", "1.0")
 from gi.repository import GLib, IBus  # noqa: E402
 
-ENGINE_NAME = "burmese-phonetic"
-BUS_NAME = "org.freedesktop.IBus.BurmesePhonetic"
+ENGINE_NAME = "burmify"
+BUS_NAME = "org.freedesktop.IBus.Burmify"
 VERSION = "@VERSION@"
-LIB_PATH = os.environ.get("BIME_LIB", "/usr/lib/ibus-burmese/libburmese_ime.so")
-DATA_HOME = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
-USER_DATA = os.path.join(DATA_HOME, "burmese-ime", "user.tsv")
-CONFIG_HOME = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
-SETTINGS = os.path.join(CONFIG_HOME, "burmese-ime", "settings.toml")  # see ibus-setup-burmese
+# BIME_LIB: the variable's name before 0.2.0.
+LIB_PATH = os.environ.get("BURMIFY_LIB") or os.environ.get("BIME_LIB") or "/usr/lib/burmify/libburmify.so"
 
 KEY_CHAR, KEY_SPACE, KEY_ENTER, KEY_BACKSPACE, KEY_ESCAPE = 0, 1, 2, 3, 4
 KEY_UP, KEY_DOWN, KEY_TAB, KEY_PAGE_UP, KEY_PAGE_DOWN, KEY_TOGGLE = 5, 6, 7, 8, 9, 10
@@ -79,7 +76,7 @@ PASS_MODIFIERS = (
 )
 
 
-# Field purpose (bime_session_set_purpose).
+# Field purpose (burmify_session_set_purpose).
 PURPOSE_NORMAL, PURPOSE_PRIVATE, PURPOSE_PASSWORD = 0, 1, 2
 PASSWORD_PURPOSES = {int(IBus.InputPurpose.PASSWORD), int(IBus.InputPurpose.PIN)}
 # IBUS_INPUT_HINT_PRIVATE (ibus >= 1.5.24): incognito windows, private fields.
@@ -91,26 +88,28 @@ def load_library(path):
     vp, u32, cp = ctypes.c_void_p, ctypes.c_uint32, ctypes.c_char_p
     u32p = ctypes.POINTER(u32)
     sigs = {
-        "bime_engine_new": ([cp], vp),
-        "bime_engine_save": ([vp], ctypes.c_bool),
-        "bime_engine_refresh": ([vp], ctypes.c_bool),
-        "bime_session_set_app": ([vp, cp], None),
-        "bime_session_new": ([], vp),
-        "bime_session_free": ([vp], None),
-        "bime_session_key": ([vp, vp, u32, u32], u32),
-        "bime_session_select": ([vp, vp, u32], u32),
-        "bime_session_reset": ([vp], None),
-        "bime_session_set_purpose": ([vp, u32], None),
-        "bime_session_apply_settings": ([vp, cp], u32),
-        "bime_session_take_commit": ([vp], vp),
-        "bime_session_preedit": ([vp], vp),
-        "bime_session_raw": ([vp], vp),
-        "bime_session_candidate_count": ([vp], u32),
-        "bime_session_candidate": ([vp, u32], vp),
-        "bime_session_selected": ([vp], u32),
-        "bime_session_focus": ([vp, u32p, u32p], u32),
-        "bime_session_page_size": ([vp], u32),
-        "bime_string_free": ([vp], None),
+        "burmify_engine_new": ([cp], vp),
+        "burmify_engine_save": ([vp], ctypes.c_bool),
+        "burmify_engine_refresh": ([vp], ctypes.c_bool),
+        "burmify_session_set_app": ([vp, cp], None),
+        "burmify_session_new": ([], vp),
+        "burmify_session_free": ([vp], None),
+        "burmify_session_key": ([vp, vp, u32, u32], u32),
+        "burmify_session_select": ([vp, vp, u32], u32),
+        "burmify_session_reset": ([vp], None),
+        "burmify_session_set_purpose": ([vp, u32], None),
+        "burmify_session_apply_settings": ([vp, cp], u32),
+        "burmify_session_take_commit": ([vp], vp),
+        "burmify_session_preedit": ([vp], vp),
+        "burmify_session_raw": ([vp], vp),
+        "burmify_session_candidate_count": ([vp], u32),
+        "burmify_session_candidate": ([vp, u32], vp),
+        "burmify_session_selected": ([vp], u32),
+        "burmify_session_focus": ([vp, u32p, u32p], u32),
+        "burmify_session_page_size": ([vp], u32),
+        "burmify_string_free": ([vp], None),
+        "burmify_user_data_path": ([], vp),
+        "burmify_settings_path": ([], vp),
     }
     for name, (args, res) in sigs.items():
         fn = getattr(lib, name)
@@ -119,7 +118,6 @@ def load_library(path):
 
 
 LIB = load_library(LIB_PATH)
-ENGINE = LIB.bime_engine_new(USER_DATA.encode())
 
 
 def take_str(ptr):
@@ -129,15 +127,22 @@ def take_str(ptr):
     try:
         return ctypes.string_at(ptr).decode("utf-8")
     finally:
-        LIB.bime_string_free(ptr)
+        LIB.burmify_string_free(ptr)
+
+
+# ~/.local/share/burmify/user.tsv and ~/.config/burmify/settings.toml (the
+# library moves an older version's burmese-ime folders there first).
+USER_DATA = take_str(LIB.burmify_user_data_path())
+SETTINGS = take_str(LIB.burmify_settings_path()) or ""  # see ibus-setup-burmify
+ENGINE = LIB.burmify_engine_new(USER_DATA.encode() if USER_DATA else None)
 
 
 class BurmeseEngine(IBus.Engine):
-    __gtype_name__ = "BurmesePhoneticEngine"
+    __gtype_name__ = "BurmifyEngine"
 
     def __init__(self, bus, object_path):
         super().__init__(connection=bus.get_connection(), object_path=object_path)
-        self.session = LIB.bime_session_new()
+        self.session = LIB.burmify_session_new()
         self.page_size = 0
         self.table = None
         self.toggle_keys = SHIFT_KEYS
@@ -167,14 +172,14 @@ class BurmeseEngine(IBus.Engine):
         if self.table is not None and mtime == self.settings_mtime:
             return
         self.settings_mtime = mtime
-        bits = LIB.bime_session_apply_settings(self.session, SETTINGS.encode())
+        bits = LIB.burmify_session_apply_settings(self.session, SETTINGS.encode())
         if bits & SETTINGS_TOGGLE_SHIFT:
             self.toggle_keys = SHIFT_KEYS
         elif bits & SETTINGS_TOGGLE_CTRL:
             self.toggle_keys = CTRL_KEYS
         else:
             self.toggle_keys = ()
-        self.page_size = LIB.bime_session_page_size(self.session)
+        self.page_size = LIB.burmify_session_page_size(self.session)
         self.table = IBus.LookupTable.new(self.page_size, 0, True, True)
         horizontal = bits & SETTINGS_HORIZONTAL
         self.table.set_orientation(IBus.Orientation.HORIZONTAL if horizontal else IBus.Orientation.VERTICAL)
@@ -209,7 +214,7 @@ class BurmeseEngine(IBus.Engine):
         ):
             # Ctrl+Delete: forget the highlighted candidate, keep composing.
             self.feed(KEY_DELETE_CANDIDATE, 0)
-            LIB.bime_engine_save(ENGINE)
+            LIB.burmify_engine_save(ENGINE)
             return True
         if composing and keyval in ARROWS and not state & PASS_MODIFIERS:
             plain, shifted = ARROWS[keyval]
@@ -241,8 +246,8 @@ class BurmeseEngine(IBus.Engine):
         return bool(flags & HANDLED)
 
     def feed(self, key, cp, commit_now=True):
-        flags = LIB.bime_session_key(ENGINE, self.session, key, cp)
-        commit = take_str(LIB.bime_session_take_commit(self.session)) if flags & HAS_COMMIT else None
+        flags = LIB.burmify_session_key(ENGINE, self.session, key, cp)
+        commit = take_str(LIB.burmify_session_take_commit(self.session)) if flags & HAS_COMMIT else None
         if commit_now and commit:
             self.commit(commit)
         self.set_english(bool(flags & ENGLISH))
@@ -252,26 +257,26 @@ class BurmeseEngine(IBus.Engine):
     def commit(self, text):
         if text:
             self.commit_text(IBus.Text.new_from_string(text))
-            LIB.bime_engine_save(ENGINE)
+            LIB.burmify_engine_save(ENGINE)
 
     def is_composing(self):
-        return LIB.bime_session_candidate_count(self.session) > 0 or bool(
-            take_str(LIB.bime_session_raw(self.session))
+        return LIB.burmify_session_candidate_count(self.session) > 0 or bool(
+            take_str(LIB.burmify_session_raw(self.session))
         )
 
     # --- drawing -----------------------------------------------------------
 
     def update_ui(self):
-        raw = take_str(LIB.bime_session_raw(self.session)) or ""
+        raw = take_str(LIB.burmify_session_raw(self.session)) or ""
         if not raw:
             self.hide_preedit_text()
             self.hide_lookup_table()
             self.hide_auxiliary_text()
             return
-        preedit = take_str(LIB.bime_session_preedit(self.session)) or raw
+        preedit = take_str(LIB.burmify_session_preedit(self.session)) or raw
         text = IBus.Text.new_from_string(preedit)
         start, end = ctypes.c_uint32(), ctypes.c_uint32()
-        if LIB.bime_session_focus(self.session, ctypes.byref(start), ctypes.byref(end)):
+        if LIB.burmify_session_focus(self.session, ctypes.byref(start), ctypes.byref(end)):
             # Word-by-word editing: the focused word stands out.
             a, b = start.value, end.value
             if a:
@@ -288,12 +293,12 @@ class BurmeseEngine(IBus.Engine):
         self.update_preedit_text_with_mode(text, cursor, True, IBus.PreeditFocusMode.COMMIT)
 
         self.table.clear()
-        for i in range(LIB.bime_session_candidate_count(self.session)):
-            cand = take_str(LIB.bime_session_candidate(self.session, i))
+        for i in range(LIB.burmify_session_candidate_count(self.session)):
+            cand = take_str(LIB.burmify_session_candidate(self.session, i))
             if cand is not None:
                 self.table.append_candidate(IBus.Text.new_from_string(cand))
         if self.table.get_number_of_candidates():
-            self.table.set_cursor_pos(LIB.bime_session_selected(self.session))
+            self.table.set_cursor_pos(LIB.burmify_session_selected(self.session))
             self.update_lookup_table(self.table, True)
         else:
             self.hide_lookup_table()
@@ -310,10 +315,10 @@ class BurmeseEngine(IBus.Engine):
     # --- panel and focus events -------------------------------------------
 
     def do_candidate_clicked(self, index, button, state):
-        page_start = LIB.bime_session_selected(self.session) // self.page_size * self.page_size
-        flags = LIB.bime_session_select(ENGINE, self.session, page_start + index)
+        page_start = LIB.burmify_session_selected(self.session) // self.page_size * self.page_size
+        flags = LIB.burmify_session_select(ENGINE, self.session, page_start + index)
         if flags & HAS_COMMIT:
-            self.commit(take_str(LIB.bime_session_take_commit(self.session)))
+            self.commit(take_str(LIB.burmify_session_take_commit(self.session)))
         self.update_ui()
 
     def do_page_up(self):
@@ -348,13 +353,13 @@ class BurmeseEngine(IBus.Engine):
             new = PURPOSE_NORMAL
         if new != self.purpose:
             self.purpose = new
-            LIB.bime_session_set_purpose(self.session, new)
+            LIB.burmify_session_set_purpose(self.session, new)
             self.update_ui()
 
     def do_focus_in(self):
         self.load_settings()
         # The user's word list, imports / resets from the settings window.
-        LIB.bime_engine_refresh(ENGINE)
+        LIB.burmify_engine_refresh(ENGINE)
         self.register_properties(self.props)
 
     if hasattr(IBus.Engine, "do_focus_in_id"):  # IBus 1.5.27+: also says which app
@@ -362,16 +367,16 @@ class BurmeseEngine(IBus.Engine):
         def do_focus_in_id(self, object_path, client):
             # client looks like "gtk4-im:org.gnome.TextEditor" or "xim"; keep the app part.
             app = (client or "").split(":")[-1].strip()
-            LIB.bime_session_set_app(self.session, app.encode() if app else None)
+            LIB.burmify_session_set_app(self.session, app.encode() if app else None)
             self.do_focus_in()
 
     def do_focus_out(self):
         # The client commits the visible preedit itself (PreeditFocusMode.COMMIT).
-        LIB.bime_session_reset(self.session)
+        LIB.burmify_session_reset(self.session)
         self.update_ui()
 
     def do_reset(self):
-        LIB.bime_session_reset(self.session)
+        LIB.burmify_session_reset(self.session)
         self.update_ui()
 
     def do_disable(self):
@@ -379,9 +384,9 @@ class BurmeseEngine(IBus.Engine):
 
     def do_destroy(self):
         if self.session:
-            LIB.bime_session_free(self.session)
+            LIB.burmify_session_free(self.session)
             self.session = None
-        LIB.bime_engine_save(ENGINE)
+        LIB.burmify_engine_save(ENGINE)
         IBus.Engine.do_destroy(self)
 
 
@@ -396,7 +401,7 @@ class Factory(IBus.Factory):
         if engine_name != ENGINE_NAME:
             return None
         self.count += 1
-        engine = BurmeseEngine(self.bus, f"/org/freedesktop/IBus/Engine/BurmesePhonetic/{self.count}")
+        engine = BurmeseEngine(self.bus, f"/org/freedesktop/IBus/Engine/Burmify/{self.count}")
         self.engines.append(engine)
         return engine
 
@@ -410,7 +415,7 @@ def dev_component():
         author="Burmify contributors",
         homepage="https://github.com/farout101/burmify",
         command_line="",
-        textdomain="ibus-burmese",
+        textdomain="burmify",
     )
     component.add_engine(
         IBus.EngineDesc(
@@ -430,11 +435,11 @@ def dev_component():
 
 def main():
     if ENGINE is None:
-        sys.exit("burmese-ime: could not start the engine library")
+        sys.exit("burmify: could not start the engine library")
     IBus.init()
     bus = IBus.Bus()
     if not bus.is_connected():
-        sys.exit("burmese-ime: cannot connect to ibus-daemon")
+        sys.exit("burmify: cannot connect to ibus-daemon")
     loop = GLib.MainLoop()
     bus.connect("disconnected", lambda *_: loop.quit())
     factory = Factory(bus)  # noqa: F841 (kept alive by the main loop)
@@ -442,7 +447,7 @@ def main():
         bus.request_name(BUS_NAME, 0)
     else:
         bus.register_component(dev_component())
-        print(f"burmese-ime: registered; switch with `ibus engine {ENGINE_NAME}`", flush=True)
+        print(f"burmify: registered; switch with `ibus engine {ENGINE_NAME}`", flush=True)
     loop.run()
 
 

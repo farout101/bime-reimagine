@@ -51,7 +51,7 @@ jobs:
       - run: web/build.sh
       - uses: actions/upload-artifact@v7
         with:
-          name: burmese-ime-web
+          name: burmify-web
           path: web/index.html
           retention-days: 30
 
@@ -62,7 +62,9 @@ jobs:
       - uses: actions/checkout@v7
       - uses: Swatinem/rust-cache@v2
       - run: apt-get update -qq && apt-get install -y -qq python3 >/dev/null
-      - run: python3 -m py_compile platforms/linux-ibus/ibus-engine-burmese
+      - run: |
+          cd platforms/linux-ibus
+          python3 -m py_compile ibus-engine-burmify ibus-setup-burmify burmify-migrate-input-sources
       - run: packaging/linux/build-deb.sh
       - uses: actions/upload-artifact@v7
         with:
@@ -123,6 +125,8 @@ jobs:
 
   # Install the freshly built packages on clean systems and type through IBus
   # (packaging/test/smoke.sh): the releases the user guide promises to support.
+  # "upgrade" installs the latest release first, with a user's learned words,
+  # own words, settings and input source list, and checks they all survive.
   install-test:
     needs: [deb, rpm, fcitx5-deb, fcitx5-rpm]
     runs-on: ubuntu-latest
@@ -131,7 +135,10 @@ jobs:
       matrix:
         image: ["ubuntu:22.04", "ubuntu:24.04", "debian:12", "debian:13", "fedora:42", "fedora:latest"]
         frontend: [ibus, fcitx5]
+        install: [fresh, upgrade]
     container: ${{ matrix.image }}
+    env:
+      UPGRADE_FROM: ${{ matrix.install == 'upgrade' && 'latest' || '' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -181,7 +188,7 @@ jobs:
           # Wine wants a prefix owned by the current user; the runner's temp dir isn't.
           export WINEPREFIX="$(mktemp -d)/wine" XDG_RUNTIME_DIR="$(mktemp -d)"
           WINEDEBUG=-all \
-            /usr/lib/wine/wine64 com-test.exe target/x86_64-pc-windows-gnu/release/burmese_ime_tsf.dll
+            /usr/lib/wine/wine64 com-test.exe target/x86_64-pc-windows-gnu/release/burmify_tsf.dll
       # Free code signing by SignPath, for releases only, once
       # the repository variables SIGNPATH_ORGANIZATION_ID / SIGNPATH_PROJECT_SLUG /
       # SIGNPATH_POLICY_SLUG and the secret SIGNPATH_API_TOKEN are set. Each
@@ -191,7 +198,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != ''
         uses: actions/upload-artifact@v7
         with:
-          path: dist/BurmesePhoneticIME-${{ steps.version.outputs.version }}-x64.msi
+          path: dist/Burmify-${{ steps.version.outputs.version }}-x64.msi
           archive: false
           retention-days: 7
       - name: Sign the installer with SignPath

@@ -8,6 +8,7 @@ arch="$4"
 stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
 mkdir -p "$stage/DEBIAN"
+bash "$(dirname "$0")/deb-copyright.sh" "$stage" "$old" "the $new package"
 cat > "$stage/DEBIAN/control" <<CONTROL
 Package: $old
 Version: $version

@@ -21,8 +21,8 @@ DEB="$(ls burmify-ibus_"$VERSION"_*.deb)"
 RPM="$(ls burmify-ibus-"$VERSION"-*.rpm)"
 FDEB="$(ls burmify-fcitx5_"$VERSION"_*.deb)"
 FRPM="$(ls burmify-fcitx5-"$VERSION"-*.rpm)"
-MAC="BurmesePhoneticIME-$VERSION-macOS-universal.pkg"
-MSI="$(ls BurmesePhoneticIME-"$VERSION"-x64.msi)"
+MAC="Burmify-$VERSION-macOS-universal.pkg"
+MSI="$(ls Burmify-"$VERSION"-x64.msi)"
 TRANSITIONS=(ibus-burmese-phonetic_"${VERSION}"_*.deb fcitx5-burmese-phonetic_"${VERSION}"_*.deb)
 sha256sum "$DEB" "$RPM" "$FDEB" "$FRPM" "$MAC" "$MSI" "${TRANSITIONS[@]}" > SHA256SUMS
 cat SHA256SUMS

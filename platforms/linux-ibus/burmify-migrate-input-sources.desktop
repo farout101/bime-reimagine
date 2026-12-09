@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Burmify input source update
+Comment=Renames the Burmese Phonetic input source of older versions to Burmify
+Exec=/usr/libexec/burmify-migrate-input-sources
+NoDisplay=true
+X-GNOME-AutoRestart=false

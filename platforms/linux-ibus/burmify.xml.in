@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <component>
-  <name>org.freedesktop.IBus.BurmesePhonetic</name>
+  <name>org.freedesktop.IBus.Burmify</name>
   <description>Burmify: phonetic Burmese input method</description>
-  <exec>/usr/libexec/ibus-engine-burmese --ibus</exec>
+  <exec>/usr/libexec/ibus-engine-burmify --ibus</exec>
   <version>@VERSION@</version>
   <author>Burmify contributors</author>
   <license>Apache-2.0</license>
   <homepage>https://burmify.site</homepage>
-  <textdomain>ibus-burmese</textdomain>
+  <textdomain>burmify</textdomain>
   <engines>
     <engine>
-      <name>burmese-phonetic</name>
+      <name>burmify</name>
       <language>my</language>
       <license>Apache-2.0</license>
       <author>Burmify contributors</author>
-      <icon>/usr/share/ibus-burmese/icon.svg</icon>
+      <icon>/usr/share/burmify/icon.svg</icon>
       <layout>us</layout>
       <!-- GNOME shows "<language> (<longname>)": Burmese (Burmify) -->
       <longname>Burmify</longname>
@@ -22,7 +22,7 @@
       <rank>80</rank>
       <symbol>မ</symbol>
       <!-- "Preferences" in GNOME Settings opens this -->
-      <setup>/usr/libexec/ibus-setup-burmese</setup>
+      <setup>/usr/libexec/ibus-setup-burmify</setup>
     </engine>
   </engines>
 </component>

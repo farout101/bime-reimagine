@@ -1,0 +1,57 @@
+#!/usr/bin/python3
+# Runs at every login (/etc/xdg/autostart/burmify-migrate-input-sources.desktop)
+# and exits at once when there is nothing to do.
+#
+# Before 0.2.0 the IBus engine was called "burmese-phonetic"; it is now
+# "burmify". The package replaces the engine, but each user's list of input
+# sources still names the old one, which would show as a broken entry. This
+# renames it in place (same position), and drops a second copy if the user
+# already added the new one.
+import sys
+
+try:
+    import gi
+
+    gi.require_version("Gio", "2.0")
+    from gi.repository import Gio, GLib
+except (ImportError, ValueError):
+    sys.exit(0)
+
+OLD, NEW = "burmese-phonetic", "burmify"
+KEYS = [
+    ("org.gnome.desktop.input-sources", "sources"),  # GNOME's input sources: a(ss)
+    ("org.gnome.desktop.input-sources", "mru-sources"),
+    ("org.freedesktop.ibus.general", "preload-engines"),  # IBus without GNOME: as
+    ("org.freedesktop.ibus.general", "engines-order"),
+]
+
+
+def renamed(item):
+    if isinstance(item, tuple):
+        return (item[0], NEW) if item == ("ibus", OLD) else item
+    return NEW if item == OLD else item
+
+
+def migrate(schema_id, key):
+    source = Gio.SettingsSchemaSource.get_default()
+    schema = source.lookup(schema_id, True) if source else None
+    if schema is None or not schema.has_key(key):
+        return
+    settings = Gio.Settings.new(schema_id)
+    value = settings.get_value(key)
+    items = value.unpack()
+    if not any(renamed(i) != i for i in items):
+        return
+    out = []
+    for item in map(renamed, items):
+        if item not in out:
+            out.append(item)
+    settings.set_value(key, GLib.Variant(value.get_type_string(), out))
+
+
+for schema_id, key in KEYS:
+    try:
+        migrate(schema_id, key)
+    except GLib.Error:
+        pass
+Gio.Settings.sync()

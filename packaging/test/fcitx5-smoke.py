@@ -49,10 +49,10 @@ bus.signal_subscribe(SERVICE, IC, None, path, None, Gio.DBusSignalFlags.NONE, on
 PREEDIT, FORMATTED_PREEDIT, PASSWORD = 1 << 1, 1 << 4, 1 << 3
 call(path, IC, "SetCapability", GLib.Variant("(t)", (PREEDIT | FORMATTED_PREEDIT,)))
 call(path, IC, "FocusIn")
-call("/controller", "org.fcitx.Fcitx.Controller1", "SetCurrentIM", GLib.Variant("(s)", ("burmese-phonetic",)))
+call("/controller", "org.fcitx.Fcitx.Controller1", "SetCurrentIM", GLib.Variant("(s)", ("burmify",)))
 pump(500)
 im = call("/controller", "org.fcitx.Fcitx.Controller1", "CurrentInputMethod", reply="(s)").unpack()[0]
-assert im == "burmese-phonetic", f"current input method: {im!r}"
+assert im == "burmify", f"current input method: {im!r}"
 
 KEYSYMS = {" ": 0x20, ",": 0x2C, "\n": 0xFF0D, "\x1b": 0xFF1B}
 
@@ -97,8 +97,11 @@ check("Esc cancels", "".join(committed), "")
 #    request from the settings window is honoured.
 import os  # noqa: E402
 
-data = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "burmese-ime")
+import upgrade_checks  # noqa: E402
+
+data = upgrade_checks.DATA
 check("learned data saved", os.path.exists(os.path.join(data, "user.tsv")), True)
+upgrade_checks.run(check)
 WORD = "ဇုပ်"  # "zoat": not the first suggestion out of the box
 with open(os.path.join(data, "custom.tsv"), "w", encoding="utf-8") as f:
     f.write(WORD + "\n")

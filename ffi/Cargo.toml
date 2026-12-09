@@ -1,13 +1,13 @@
 [package]
-name = "burmese-ime-ffi"
+name = "burmify-ffi"
 description = "C ABI for the IBus and macOS Burmify adapters"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [lib]
-name = "burmese_ime"
+name = "burmify"
 crate-type = ["cdylib", "staticlib"]
 
 [dependencies]
-burmese-ime-core = { path = "../core" }
+burmify-core = { path = "../core" }
