@@ -40,7 +40,7 @@ jobs:
             | sort > "$RUNNER_TEMP/assets.txt"
           cat "$RUNNER_TEMP/assets.txt"
           echo "key=release-packages-$(sha256sum "$RUNNER_TEMP/assets.txt" | cut -c1-16)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         id: cache
         with:
           path: .release-packages
@@ -79,12 +79,12 @@ jobs:
           echo "built=true" >> "$GITHUB_OUTPUT"
           # The repositories serve the latest release: test it with that release's tests.
           echo "release=$(gh release list --limit 1 --exclude-drafts --exclude-pre-releases --json tagName --jq '.[0].tagName')" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         if: steps.cache.outputs.cache-hit != 'true' && steps.repos.outputs.built == 'true'
         with:
           path: .release-packages
           key: ${{ steps.assets.outputs.key }}
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist/site
 
@@ -101,8 +101,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/configure-pages@v5
-      - uses: actions/deploy-pages@v4
+      - uses: actions/configure-pages@v6
+      - uses: actions/deploy-pages@v5
         id: deployment
 
   # Install from the live repositories exactly as the user guide says, then type
