@@ -167,6 +167,19 @@ struct Reading {
     seq: u64,
 }
 
+/// A change to the learned data that hasn't been saved yet (see
+/// [`Engine::record_changes`]).
+#[derive(Clone, Debug)]
+pub enum Change {
+    Learn {
+        words: Vec<String>,
+        app: Option<String>,
+        input: String,
+        cand: Candidate,
+    },
+    Forget(String),
+}
+
 /// What a conversion knows about its surroundings.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Context<'a> {
@@ -196,6 +209,8 @@ pub struct Engine {
     /// dictionary (word, previous frequency), so a new list can undo it.
     custom: HashSet<String>,
     custom_undo: Vec<(String, Option<f64>)>,
+    /// Learning and forgetting since the last save, when recorded.
+    changes: Option<Vec<Change>>,
     seq: u64,
     /// The learning clock: hours since 1970.
     now: u32,
@@ -250,6 +265,7 @@ impl Engine {
             learned: HashSet::new(),
             custom: HashSet::new(),
             custom_undo: Vec::new(),
+            changes: None,
             seq: 0,
             now: hours_now().unwrap_or(0),
             options: Options::default(),
@@ -469,6 +485,14 @@ impl Engine {
     pub fn learn_with(&mut self, ctx: &Context, input: &str, cand: &Candidate) {
         self.invalidate();
         self.tick();
+        if let Some(log) = self.changes.as_mut() {
+            log.push(Change::Learn {
+                words: ctx.words.to_vec(),
+                app: ctx.app.map(str::to_string),
+                input: input.to_string(),
+                cand: cand.clone(),
+            });
+        }
         let segs: Vec<&Segment> = cand
             .segments
             .iter()
@@ -548,6 +572,9 @@ impl Engine {
     /// back to its normal rank, and no input remembers it as its choice.
     pub fn forget(&mut self, text: &str) {
         self.invalidate();
+        if let Some(log) = self.changes.as_mut() {
+            log.push(Change::Forget(text.to_string()));
+        }
         self.user.remove(text);
         for m in self.apps.values_mut() {
             m.remove(text);
@@ -573,9 +600,53 @@ impl Engine {
         self.apps.clear();
         self.readings.clear();
         self.seq = 0;
+        if let Some(log) = self.changes.as_mut() {
+            log.clear();
+        }
         for w in std::mem::take(&mut self.learned) {
             if !self.custom.contains(&w) {
                 self.dict.remove(&w);
+            }
+        }
+    }
+
+    /// Keep a log of what is learned and forgotten from now on, so that
+    /// another process's save of the same file can be merged with this
+    /// engine's unsaved changes (see [`crate::UserFiles`]). Off by default.
+    pub fn record_changes(&mut self, on: bool) {
+        match (on, &self.changes) {
+            (true, None) => self.changes = Some(Vec::new()),
+            (false, _) => self.changes = None,
+            _ => {}
+        }
+    }
+
+    /// The changes since the last call (or since recording started).
+    pub fn take_changes(&mut self) -> Vec<Change> {
+        self.changes
+            .as_mut()
+            .map(std::mem::take)
+            .unwrap_or_default()
+    }
+
+    /// Apply changes taken from this or another engine on top of the current
+    /// learned data (recorded again if recording is on).
+    pub fn replay(&mut self, changes: Vec<Change>) {
+        for change in changes {
+            match change {
+                Change::Learn {
+                    words,
+                    app,
+                    input,
+                    cand,
+                } => {
+                    let ctx = Context {
+                        words: &words,
+                        app: app.as_deref(),
+                    };
+                    self.learn_with(&ctx, &input, &cand);
+                }
+                Change::Forget(text) => self.forget(&text),
             }
         }
     }

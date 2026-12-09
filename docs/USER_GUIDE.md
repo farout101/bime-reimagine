@@ -644,9 +644,11 @@ release’s `SHA256SUMS`. If you reinstall the same version on Linux, use
 same-version Windows reinstall, remove the existing installer via
 **Installed apps** first.
 
-**Windows learning:** the keyboard reloads saved changes from other apps before
-starting a new word. If two apps save learning from the same earlier state,
-one save can overwrite the other.
+**One learned-words file per user:** every app on Windows (and the input
+method and the `burmify` command on Linux) shares one `user.tsv`. Each save
+merges with what other apps saved in the meantime, so nothing one app learned
+is lost when another saves, and each app picks up the others' words when you
+start a new word.
 
 **Uninstall:**
 

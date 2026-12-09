@@ -45,6 +45,7 @@ The dictionary is derived from myWord by Ye Kyaw Thu
 if [ "$KIND" = deb ]; then
     ARCH="$(dpkg --print-architecture)"
     bash packaging/linux/deb-copyright.sh "$STAGE" "$PKG" libburmify.so
+    bash packaging/linux/changelog.sh deb "$PKG" "$VERSION" | gzip -9n > "$STAGE/$DOC/changelog.gz"
     mkdir -p "$STAGE/DEBIAN" "$WORK/debian"
     # dpkg-shlibdeps wants a debian/control; this minimal one is enough.
     printf 'Source: %s\n\nPackage: %s\nArchitecture: any\n' "$PKG" "$PKG" > "$WORK/debian/control"
@@ -93,6 +94,9 @@ cp -a $ROOT/$STAGE/. %{buildroot}/
 /usr/share/fcitx5/addon/burmify.conf
 /usr/share/fcitx5/addon/burmify-migrate.conf
 /usr/share/fcitx5/inputmethod/burmify.conf
+
+%changelog
+$(bash packaging/linux/changelog.sh rpm "$PKG" "$VERSION")
 SPEC
     rpmbuild --quiet -bb --define "_topdir $TOP" "$TOP/SPECS/$PKG.spec"
     cp "$TOP"/RPMS/*/*.rpm dist/

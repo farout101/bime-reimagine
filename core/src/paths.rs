@@ -98,14 +98,28 @@ fn append(path: &Path, text: &str) -> io::Result<()> {
         all.push('\n');
     }
     all.push_str(text);
-    let tmp = path.with_extension("tmp");
+    let tmp = path.with_extension(format!("{}.tmp", std::process::id()));
     fs::write(&tmp, all)?;
     fs::rename(&tmp, path)
 }
 
+/// Take `from` for this process alone (another process merging the same
+/// folder at the same time then skips it), and return its content.
+fn claim(from: &Path) -> Option<String> {
+    let taken = from.with_extension(format!("{}.claimed", std::process::id()));
+    fs::rename(from, &taken).ok()?;
+    let text = fs::read_to_string(&taken).ok();
+    if text.is_some() {
+        let _ = fs::remove_file(&taken);
+    } else {
+        let _ = fs::rename(&taken, from); // put it back for the next try
+    }
+    text
+}
+
 /// Bring the files of an old folder `old` into `new`. Safe to run again, and
-/// when several processes run it at once: each step moves or deletes a file
-/// only after its content is in place.
+/// when several processes run it at once: each file is moved in one step, or
+/// claimed by one process before its content is merged.
 pub fn migrate_dir(old: &Path, new: &Path) -> io::Result<()> {
     if !old.is_dir() {
         return Ok(());
@@ -134,24 +148,25 @@ pub fn migrate_dir(old: &Path, new: &Path) -> io::Result<()> {
         match name.as_str() {
             // Learned data: combined with what the new folder has.
             USER_FILE | IMPORT_FILE => {
-                if name == USER_FILE && !to.exists() {
-                    fs::rename(&from, &to)?;
-                } else {
-                    append(&new.join(IMPORT_FILE), &fs::read_to_string(&from)?)?;
-                    fs::remove_file(&from)?;
+                if name == USER_FILE && !to.exists() && fs::rename(&from, &to).is_ok() {
+                    continue;
+                }
+                if let Some(text) = claim(&from) {
+                    append(&new.join(IMPORT_FILE), &text)?;
                 }
             }
             CUSTOM_FILE if to.exists() => {
-                let have = custom_words(&fs::read_to_string(&to)?);
-                let extra: String = custom_words(&fs::read_to_string(&from)?)
-                    .into_iter()
-                    .filter(|w| !have.contains(w))
-                    .map(|w| w + "\n")
-                    .collect();
-                if !extra.is_empty() {
-                    append(&to, &extra)?;
+                if let Some(text) = claim(&from) {
+                    let have = custom_words(&fs::read_to_string(&to)?);
+                    let extra: String = custom_words(&text)
+                        .into_iter()
+                        .filter(|w| !have.contains(w))
+                        .map(|w| w + "\n")
+                        .collect();
+                    if !extra.is_empty() {
+                        append(&to, &extra)?;
+                    }
                 }
-                fs::remove_file(&from)?;
             }
             CUSTOM_FILE | SETTINGS_FILE | RESET_FILE => {
                 if to.exists() {

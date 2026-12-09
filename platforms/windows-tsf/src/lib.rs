@@ -89,13 +89,14 @@ pub(crate) fn settings() -> Settings {
 pub(crate) fn save_engine() {
     with_store(|s| {
         if let Some(f) = s.files.as_mut() {
-            f.save(&s.engine);
+            f.save(&mut s.engine);
         }
     });
 }
 
 /// Pick up the user's word list, imports / resets from the settings app, and
-/// words learned in other apps (each app has its own copy of the engine).
+/// words learned in other apps (each app has its own engine; they share one
+/// learned-data file, merged on every save).
 pub(crate) fn refresh_engine() {
     with_store(|s| {
         if let Some(f) = s.files.as_mut() {

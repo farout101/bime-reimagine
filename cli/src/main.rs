@@ -4,30 +4,24 @@
 //!   burmify mingalarpar     convert arguments and exit
 //!   burmify --live          live IME: keystroke-by-keystroke, like a real input method
 
-use std::fs;
 use std::io::{self, BufRead, Write};
-use std::path::PathBuf;
 
-use burmify_core::{Candidate, Engine, Key, Session, Source};
+use burmify_core::{Candidate, Engine, Key, Session, Source, UserFiles};
 use crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers};
 use crossterm::style::{Attribute, Print, SetAttribute};
 use crossterm::terminal::{self, ClearType};
 use crossterm::{cursor, queue};
 
-fn user_data_path() -> Option<PathBuf> {
-    burmify_core::UserFiles::default_dir().map(|d| d.join(burmify_core::userfiles::USER_FILE))
-}
-
-fn save_user_data(engine: &Engine) {
-    let Some(path) = user_data_path() else { return };
-    if let Some(dir) = path.parent() {
-        let _ = fs::create_dir_all(dir);
-    }
-    if let Err(e) = fs::write(&path, engine.user_data()) {
-        eprintln!(
-            "warning: could not save learned words to {}: {e}",
-            path.display()
-        );
+/// Learned words, own words and requests in the user's folder, shared with
+/// the input method (see `UserFiles`: saving merges, never overwrites).
+fn save_user_data(files: &mut Option<UserFiles>, engine: &mut Engine) {
+    if let Some(f) = files.as_mut() {
+        if !f.save(engine) {
+            eprintln!(
+                "warning: could not save learned words to {}",
+                f.dir().display()
+            );
+        }
     }
 }
 
@@ -205,10 +199,9 @@ fn render(out: &mut impl Write, session: &Session, committed: &str) -> io::Resul
 fn main() -> io::Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mut engine = Engine::new();
-    if let Some(path) = user_data_path() {
-        if let Ok(data) = fs::read_to_string(&path) {
-            engine.load_user_data(&data);
-        }
+    let mut files = UserFiles::default_dir().map(UserFiles::new);
+    if let Some(f) = files.as_mut() {
+        f.refresh(&mut engine);
     }
 
     if args.iter().any(|a| a == "--help" || a == "-h") {
@@ -217,7 +210,7 @@ fn main() -> io::Result<()> {
     }
     if args.iter().any(|a| a == "--live") {
         live_mode(&mut engine)?;
-        save_user_data(&engine);
+        save_user_data(&mut files, &mut engine);
         return Ok(());
     }
     if !args.is_empty() {

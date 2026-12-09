@@ -19,6 +19,7 @@ mhar / htarr         → မှာ / ထား
 * **macOS:** an experimental universal `.pkg`.
 
 All files are on the [releases page](https://github.com/farout101/burmify/releases/latest).
+
 > [!WARNING]
 > **Installed Burmese Phonetic IME (before 0.2.0)?** The project is now Burmify and
 > the old package, installer and repository names are no longer published.
@@ -52,8 +53,8 @@ Burmese sound, word-by-word editing, settings and troubleshooting.
 | `,` `.` outside a word | ၊ ။ |
 
 **Settings:** on Linux, GNOME Settings → Keyboard → Burmese (Burmify) → Preferences
-(or "Burmify Settings" in the app list); on Windows, "Burmese (Burmify)
-Settings" in the Start menu. They cover the Space key, the toggle key, Burmese
+(or "Burmify Settings" in the app list); on Windows, "Burmify Settings" in
+the Start menu. They cover the Space key, the toggle key, Burmese
 digits and punctuation, candidates per page, list layout, learning on/off, and on
 Windows the candidate text size and colours. Stored in
 `~/.config/burmify/settings.toml` / `%APPDATA%\Burmify\settings.toml`.
@@ -114,10 +115,10 @@ candidate display, text insertion, and secure-field signals.
 
 ```sh
 cargo test --workspace
-cargo run --release -p burmify-cli -- --live       # live IME in the terminal
-cargo run --release -p burmify-cli -- mingalarpar  # one-shot conversion
-web/build.sh                                           # → web/index.html
-packaging/linux/build-deb.sh                           # → dist/*.deb
+cargo run --release -p burmify-cli -- --live      # live IME in the terminal
+cargo run --release -p burmify-cli -- mingalarpar # one-shot conversion
+web/build.sh                                      # → web/index.html
+packaging/linux/build-deb.sh                      # → dist/*.deb
 ```
 
 Packaging, Windows cross-builds and releases: [`packaging/README.md`](packaging/README.md).
@@ -135,6 +136,9 @@ on Ubuntu, Debian, and Fedora. Desktop apps on Linux, Windows, and macOS still
 need hands-on testing. The [testing checklist](docs/TESTING.md) takes 10–15 minutes and explains how to
 use a virtual machine if you don't have a spare computer. Report problems or
 wrong words with the [issue forms](https://github.com/farout101/burmify/issues/new/choose).
+To contribute code, data or docs, see [CONTRIBUTING.md](CONTRIBUTING.md); report
+security problems privately as [SECURITY.md](SECURITY.md) explains. What changed
+in each version: [CHANGELOG.md](CHANGELOG.md).
 
 ## Acknowledgements
 

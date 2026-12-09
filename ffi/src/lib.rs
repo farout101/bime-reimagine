@@ -160,7 +160,7 @@ pub unsafe extern "C" fn burmify_engine_load_dictionary(
 pub unsafe extern "C" fn burmify_engine_save(e: *mut BurmifyEngine) -> bool {
     let Some(e) = e.as_mut() else { return false };
     guard(false, || match e.files.as_mut() {
-        Some(f) => f.save(&e.engine),
+        Some(f) => f.save(&mut e.engine),
         None => false,
     })
 }

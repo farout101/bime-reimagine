@@ -61,17 +61,19 @@ cp -a $STAGE/. %{buildroot}/
 %license /usr/share/licenses/%{name}/LICENSE
 %license /usr/share/licenses/%{name}/THIRD_PARTY_NOTICES.txt
 
+%pre
+# Only when replacing a version before 0.2.0 (its engine had the old name).
+if [ -f /usr/share/ibus/component/burmese-phonetic.xml ]; then
+    echo "Upgrading from an older version: log out and back in. Your input"
+    echo "source is renamed to the new Burmify one then (learned words are kept)."
+fi
+
 %post
 echo "Burmify installed. Run 'ibus restart' (or log out and in),"
 echo "then add it in Settings > Keyboard > Input Sources > + > Burmese."
-if [ "\$1" -gt 1 ]; then
-    echo "Upgrading: log out and back in. An input source of a version before"
-    echo "0.2.0 is renamed to the new Burmify one then (learned words are kept)."
-fi
 
 %changelog
-* $(LC_ALL=C date -u +"%a %b %d %Y") Burmify contributors - $VERSION-1
-- Release $VERSION
+$(bash packaging/linux/changelog.sh rpm "$PKG" "$VERSION")
 SPEC
 
 rpmbuild --quiet -bb --define "_topdir $TOP" "$TOP/SPECS/$PKG.spec"

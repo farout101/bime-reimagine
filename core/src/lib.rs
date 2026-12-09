@@ -30,7 +30,7 @@ pub mod syllable;
 pub mod userfiles;
 
 pub use dict::Dictionary;
-pub use engine::{Candidate, Context, Engine, Segment, Source};
+pub use engine::{Candidate, Change, Context, Engine, Segment, Source};
 pub use session::{Config, Key, KeyResult, Purpose, Session};
 pub use settings::{Settings, Theme, ToggleKey};
 pub use userfiles::UserFiles;

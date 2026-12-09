@@ -1,6 +1,6 @@
 [package]
 name = "burmify-ffi"
-description = "C ABI for the IBus and macOS Burmify adapters"
+description = "C ABI for the Burmify IBus, Fcitx 5 and macOS adapters"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

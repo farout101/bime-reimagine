@@ -133,7 +133,7 @@
       <dl class="compatibility-list">
         <div><dt>Ubuntu</dt><dd>Most tested beta so far. Ubuntu is the author’s daily system, and the keyboard uses IBus.</dd></div>
         <div><dt>Debian, Fedora &amp; KDE</dt><dd>Release CI installs and tests typing on Ubuntu 22.04/24.04, Debian 12/13, and Fedora 42/latest with IBus and Fcitx 5. Real desktops and apps still need more hands-on testing.</dd></div>
-        <div><dt>Windows</dt><dd>The x64 installer is available, and its COM checks pass under Wine. Typing in Windows apps needs more testing. When two apps save learned choices from the same earlier state, one save can overwrite the other.</dd></div>
+        <div><dt>Windows</dt><dd>The x64 installer is available, and its COM checks pass under Wine. Typing in Windows apps needs more testing. All apps share one learned-words file, and each save merges with the others.</dd></div>
         <div><dt>macOS</dt><dd>The Apple silicon and Intel builds are experimental. Installation and typing still need hands-on testing on a Mac.</dd></div>
       </dl>
     </section>

@@ -3,3 +3,6 @@ contact_links:
   - name: User guide
     url: https://github.com/farout101/burmify/blob/master/docs/USER_GUIDE.md
     about: How to install, every key, and how to type every Burmese sound.
+  - name: Report a security problem
+    url: https://github.com/farout101/burmify/security/advisories/new
+    about: Privately, not as a public issue. See SECURITY.md.

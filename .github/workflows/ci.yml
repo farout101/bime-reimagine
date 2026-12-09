@@ -1,7 +1,7 @@
 # Burmify: CI and releases.
 #   every push / PR : lint, test, web build, and deb + rpm + macOS + msi packages
 #                     (downloadable from the run's "Artifacts", kept 30 days)
-#   tag vX.Y.Z      : + release: a GitHub Release with the four packages
+#   tag vX.Y.Z      : + release: a GitHub Release with every package and SHA256SUMS
 # Cut a release: bump [workspace.package] version in Cargo.toml, commit, then
 #   git tag -a v0.2.0 -m "What changed" && git push origin v0.2.0
 name: CI

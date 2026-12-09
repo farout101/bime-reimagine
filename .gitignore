@@ -11,3 +11,4 @@ __pycache__/
 /maintainer/
 # Site build cache of released packages
 /.release-packages/
+.vscode/

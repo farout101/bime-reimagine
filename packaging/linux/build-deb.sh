@@ -16,6 +16,7 @@ cargo build --release -p burmify-ffi
 rm -rf "$STAGE"
 bash packaging/linux/stage-ibus.sh "$STAGE" "$VERSION"
 bash packaging/linux/deb-copyright.sh "$STAGE" "$PKG" libburmify.so
+bash packaging/linux/changelog.sh deb "$PKG" "$VERSION" | gzip -9n > "$STAGE/usr/share/doc/$PKG/changelog.gz"
 
 INSTALLED_KB=$(du -sk "$STAGE/usr" | cut -f1)
 GLIBC_MIN=$(objdump -T "$STAGE/usr/lib/burmify/libburmify.so" | grep -oE 'GLIBC_[0-9.]+' | sed 's/GLIBC_//' | sort -Vu | tail -1)

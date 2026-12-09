@@ -1,0 +1,22 @@
+# Dependabot: security updates as soon as they're needed, and other updates
+# of the Rust crates and GitHub Actions once a month, grouped into one pull
+# request each so they don't flood the repository.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      rust:
+        patterns: ["*"]
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    open-pull-requests-limit: 5
