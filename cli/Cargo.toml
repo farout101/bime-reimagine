@@ -11,4 +11,4 @@ path = "src/main.rs"
 
 [dependencies]
 burmify-core = { path = "../core" }
-crossterm = "0.28"
+crossterm = "0.29"
