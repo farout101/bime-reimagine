@@ -94,8 +94,6 @@ pub struct Config {
     pub burmese_digits: bool,
     /// Learn from committed candidates.
     pub learn: bool,
-    /// Keep word use and reading memory separately for each app as well.
-    pub app_learning: bool,
 }
 
 impl Default for Config {
@@ -107,7 +105,6 @@ impl Default for Config {
             burmese_punctuation: true,
             burmese_digits: false,
             learn: true,
-            app_learning: false,
         }
     }
 }
@@ -124,7 +121,7 @@ pub struct Session {
     /// next one. Dropped when anything else is typed in between or the session
     /// is reset.
     context: Vec<String>,
-    /// The app this session types into (for per-app learning).
+    /// The app this session types into (to reset context when it changes).
     app: Option<String>,
     /// Word-by-word editing (after ← / →): the input split into parts, each
     /// with its chosen conversion. Empty in normal mode. While set,
@@ -161,7 +158,7 @@ impl Session {
         self.purpose
     }
 
-    /// Tell the session which app it types into (used with per-app learning).
+    /// Tell the session which app it types into (to reset context when it changes).
     pub fn set_app(&mut self, app: Option<&str>) {
         let app = app.map(str::trim).filter(|a| !a.is_empty());
         if app != self.app.as_deref() {
@@ -172,14 +169,7 @@ impl Session {
 
     /// What conversions and learning see around the input.
     fn ctx<'a>(&'a self, words: &'a [String]) -> Context<'a> {
-        Context {
-            words,
-            app: self
-                .config
-                .app_learning
-                .then_some(self.app.as_deref())
-                .flatten(),
-        }
+        Context { words, app: None }
     }
 
     /// Tell the session what kind of field has focus. Switching to a password
@@ -759,6 +749,25 @@ mod tests {
         let r = s.process_key(&mut e, Key::Enter);
         assert_eq!(r.commit.as_deref(), Some("မင်္ဂလာပါ"));
         assert!(!s.is_composing());
+    }
+
+    #[test]
+    fn legacy_app_setting_uses_the_latest_choice_across_apps() {
+        let mut engine = Engine::new();
+        let config = crate::Settings::parse("app_learning = true").config();
+        let mut session = Session::new(config);
+        session.set_app(Some("chat"));
+        type_str(&mut session, &mut engine, "thar");
+        let first = session.select(&mut engine, 2).commit.unwrap();
+
+        session.set_app(Some("editor"));
+        type_str(&mut session, &mut engine, "thar");
+        assert_eq!(session.preedit(), first);
+        let latest = session.select(&mut engine, 1).commit.unwrap();
+
+        session.set_app(Some("chat"));
+        type_str(&mut session, &mut engine, "thar");
+        assert_eq!(session.preedit(), latest);
     }
 
     #[test]

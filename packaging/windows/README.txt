@@ -27,7 +27,8 @@ Settings: Start menu > "Burmify Settings" (Space key, toggle key,
 Burmese digits/punctuation, candidates per page, layout, text size, colours,
 learning). Changes apply from the next word you type.
 
-Learned words are stored in %APPDATA%\Burmify\user.tsv, settings in
+Desktop apps in your Windows account share learned words in
+%APPDATA%\Burmify\user.tsv. Settings are stored in
 %APPDATA%\Burmify\settings.toml (versions before 0.2.0 used
 %APPDATA%\BurmeseIME; it is moved there on first use). Everything stays on
 your computer.

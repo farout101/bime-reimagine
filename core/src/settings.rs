@@ -43,8 +43,6 @@ pub struct Settings {
     pub toggle_key: ToggleKey,
     /// Learn from what is typed (off: nothing is remembered anywhere).
     pub learn: bool,
-    /// Also learn separately for each app (technical vs. chat vocabulary).
-    pub app_learning: bool,
     /// Candidate window text size in points (Windows; GNOME draws its own list).
     pub font_size: u32,
     /// Candidate window colours (Windows).
@@ -62,7 +60,6 @@ impl Default for Settings {
             burmese_digits: c.burmese_digits,
             toggle_key: ToggleKey::Shift,
             learn: c.learn,
-            app_learning: c.app_learning,
             font_size: 14,
             theme: Theme::System,
         }
@@ -127,7 +124,6 @@ impl Settings {
                 }
                 "burmese_digits" => s.burmese_digits = flag.unwrap_or(s.burmese_digits),
                 "learn" => s.learn = flag.unwrap_or(s.learn),
-                "app_learning" => s.app_learning = flag.unwrap_or(s.app_learning),
                 "toggle_key" => match value {
                     "shift" => s.toggle_key = ToggleKey::Shift,
                     "ctrl" => s.toggle_key = ToggleKey::Ctrl,
@@ -161,7 +157,6 @@ impl Settings {
              burmese_digits = {}      # 0-9 -> ၀-၉ outside a word\n\
              toggle_key = \"{}\"       # lone tap that switches Burmese/English: shift | ctrl | none\n\
              learn = {}                # remember the words you choose\n\
-             app_learning = {}        # also learn separately for each app\n\
              font_size = {}            # candidate window text size (Windows)\n\
              theme = \"{}\"           # candidate window colours (Windows): system | light | dark\n",
             self.page_size,
@@ -175,7 +170,6 @@ impl Settings {
                 ToggleKey::None => "none",
             },
             self.learn,
-            self.app_learning,
             self.font_size,
             match self.theme {
                 Theme::System => "system",
@@ -193,7 +187,6 @@ impl Settings {
             burmese_punctuation: self.burmese_punctuation,
             burmese_digits: self.burmese_digits,
             learn: self.learn,
-            app_learning: self.app_learning,
             ..Config::default()
         }
     }
@@ -213,7 +206,6 @@ mod tests {
             burmese_digits: true,
             toggle_key: ToggleKey::Ctrl,
             learn: false,
-            app_learning: true,
             font_size: 20,
             theme: Theme::Dark,
         };

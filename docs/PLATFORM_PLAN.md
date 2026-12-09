@@ -55,7 +55,7 @@ the settings app) shows up in Windows 10 and 11 language settings; test matrix (
 Windows 10 and 11); mouse clicks in the candidate window; underline rendering
 across apps; language-bar mode button; confirm password/private detection in
 Edge, Chrome and Win32 password boxes; ARM64; read ACLs for sandboxed apps;
-enable signing; and prevent overlapping app saves from losing learned choices.
+enable signing; and verify shared learning in two native Windows apps.
 
 ## macOS: InputMethodKit (experimental)
 
@@ -99,8 +99,9 @@ typing where the platform can display them.
 
 ## Rename to Burmify (0.2.0)
 
-Versions before 0.2.0 were "Burmese Phonetic IME". 0.2.0 renames every
-package, installer, file, folder and identifier, and upgrades older installs:
+Versions before 0.2.0 were called "Burmese Phonetic IME". The 0.2.0 release
+renamed the user-facing packages, installers and data folders. Windows keeps
+its installer and keyboard identifiers so older installs can upgrade:
 
 - **User data:** `core/src/paths.rs` moves `burmese-ime` / `BurmeseIME`
   folders to `burmify` / `Burmify` the first time a process asks for them,

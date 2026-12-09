@@ -13,7 +13,7 @@ use crossterm::terminal::{self, ClearType};
 use crossterm::{cursor, queue};
 
 /// Learned words, own words and requests in the user's folder, shared with
-/// the input method (see `UserFiles`: saving merges, never overwrites).
+/// the input method. `UserFiles` merges saved changes under a file lock.
 fn save_user_data(files: &mut Option<UserFiles>, engine: &mut Engine) {
     if let Some(f) = files.as_mut() {
         if !f.save(engine) {

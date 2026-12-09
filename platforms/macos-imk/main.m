@@ -61,7 +61,7 @@ static NSString *takeString(char *utf8) {
     [super activateServer:sender];
     _togglePressedAlone = NO;
     [self loadSettings];
-    // The user's word list, imports / resets from settings, per-app learning.
+    // The user's word list, and pending imports or resets.
     burmify_engine_refresh(engine);
     NSString *app = [sender respondsToSelector:@selector(bundleIdentifier)] ? [sender bundleIdentifier] : nil;
     burmify_session_set_app(_session, app.length ? app.UTF8String : NULL);

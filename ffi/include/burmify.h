@@ -60,13 +60,17 @@ int32_t burmify_engine_load_dictionary(BurmifyEngine *engine, const char *tsv_pa
 bool burmify_engine_save(BurmifyEngine *engine);
 bool burmify_engine_refresh(BurmifyEngine *engine);
 
+/* Queue an import or reset in the current user's shared storage. */
+bool burmify_request_import(const char *text);
+bool burmify_request_reset(void);
+
 BurmifySession *burmify_session_new(void);
 void burmify_session_free(BurmifySession *session);
 uint32_t burmify_session_key(BurmifyEngine *engine, BurmifySession *session, uint32_t key, uint32_t codepoint);
 uint32_t burmify_session_select(BurmifyEngine *engine, BurmifySession *session, uint32_t index);
 void burmify_session_reset(BurmifySession *session);
 void burmify_session_set_purpose(BurmifySession *session, uint32_t purpose);
-/* The app the session types into (program name), for per-app learning. */
+/* The app the session types into (program name), to reset context when the app changes. */
 void burmify_session_set_app(BurmifySession *session, const char *app /* nullable */);
 
 /* Settings file (NULL path: burmify_settings_path()). Returns BURMIFY_SETTINGS_* bits. */

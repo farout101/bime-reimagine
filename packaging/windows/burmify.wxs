@@ -19,6 +19,7 @@
 
     <Media Id="1" Cabinet="ime.cab" EmbedCab="yes" />
     <Icon Id="AppIcon" SourceFile="burmify.ico" />
+    <Icon Id="SettingsIcon" SourceFile="burmify-settings.ico" />
     <Property Id="ARPPRODUCTICON" Value="AppIcon" />
     <Property Id="ARPURLINFOABOUT" Value="https://burmify.site" />
     <Property Id="ARPHELPLINK" Value="https://github.com/farout101/burmify/issues" />
@@ -47,7 +48,7 @@
               <Shortcut Id="SettingsShortcut" Directory="ProgramMenuFolder"
                         Name="Burmify Settings" WorkingDirectory="INSTALLDIR"
                         Description="Settings for Burmify, the phonetic Burmese input method"
-                        Icon="AppIcon" IconIndex="0" />
+                        Icon="SettingsIcon" IconIndex="0" />
             </File>
           </Component>
           <Component Id="Assets" Guid="D4FAB6E5-7A8C-4B9D-AEBF-2A3B4C5D6E74" Win64="yes">

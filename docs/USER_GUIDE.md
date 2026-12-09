@@ -504,8 +504,8 @@ Everything it learns stays in a small file on your computer. See also
 * **Recent words first:** words used in the last few days get an extra push.
 * **New words:** words you spell out yourself (names, new words) are **added to its
   dictionary**.
-* **Per app** (optional, off by default): with **Learn separately for each app**
-  on, it also keeps your choices per app, so chat and work vocabulary don't mix.
+* **Across desktop apps:** choices you teach Burmify are shared across the apps
+  in your OS user account. The web editor keeps its own browser storage.
 
 It also uses the corpus statistics: after မြန်မာ, `pyi` gives ပြည်, and common
 three-word sequences are recognised.
@@ -567,7 +567,6 @@ Apps do not need to be restarted.
 | Candidates per page | 1–9 | 9 |
 | Layout | Vertical or Horizontal list | Vertical |
 | Learn from typing | on / off | on |
-| Learn separately for each app | on / off (also keeps choices per app) | off |
 | Text size (Windows) | 10–32 pt | 14 pt |
 | Colours (Windows) | Same as Windows, Light, Dark | Same as Windows |
 
@@ -644,11 +643,12 @@ release’s `SHA256SUMS`. If you reinstall the same version on Linux, use
 same-version Windows reinstall, remove the existing installer via
 **Installed apps** first.
 
-**One learned-words file per user:** every app on Windows (and the input
-method and the `burmify` command on Linux) shares one `user.tsv`. Each save
-merges with what other apps saved in the meantime, so nothing one app learned
-is lost when another saves, and each app picks up the others' words when you
-start a new word.
+**One learned-words file per OS user:** on Linux, Windows, and macOS, the
+desktop keyboard and the `burmify` command share one `user.tsv`. A save merges
+with changes already on disk. If a save is busy, Burmify keeps the pending
+changes in memory and retries when the keyboard next refreshes or saves.
+Reset applies across the account and preserves your own word list. The web
+editor keeps separate browser data and can exchange it through Export and Import.
 
 **Uninstall:**
 

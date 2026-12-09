@@ -1,7 +1,4 @@
-"""Checks shared by ibus-smoke.py and fcitx5-smoke.py for a user coming from
-Burmese Phonetic IME (smoke.sh with OLD_USER=1): smoke.sh left learned words,
-an own word and settings in the folders that version used, and Burmify must
-have moved them to its own."""
+"""Check user data after either a legacy-folder migration or a package upgrade."""
 
 import os
 
@@ -22,10 +19,11 @@ def read(path):
 
 
 def run(check):
-    if os.environ.get("OLD_USER") != "1":
+    if os.environ.get("OLD_USER") == "1":
+        check("old data folder moved", os.path.exists(os.path.join(DATA_HOME, "burmese-ime")), False)
+        check("old settings folder moved", os.path.exists(os.path.join(CONFIG_HOME, "burmese-ime")), False)
+    elif os.environ.get("CHECK_UPGRADE_DATA") != "1":
         return
-    check("old data folder moved", os.path.exists(os.path.join(DATA_HOME, "burmese-ime")), False)
-    check("old settings folder moved", os.path.exists(os.path.join(CONFIG_HOME, "burmese-ime")), False)
     check("learned words kept", LEARNED_WORD + "\t" in read(os.path.join(DATA, "user.tsv")), True)
     check("own words kept", OWN_WORD in read(os.path.join(DATA, "custom.tsv")), True)
     check("settings kept", "page_size = 7" in read(os.path.join(CONFIG_HOME, "burmify", "settings.toml")), True)

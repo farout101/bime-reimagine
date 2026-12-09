@@ -105,14 +105,6 @@ pub(crate) fn refresh_engine() {
     });
 }
 
-/// The host program's name (e.g. "notepad"), for per-app learning.
-pub(crate) fn app_name() -> Option<String> {
-    std::env::current_exe()
-        .ok()?
-        .file_stem()
-        .map(|s| s.to_string_lossy().to_lowercase())
-}
-
 /// Run `f`, turning a panic into `fallback`. A panic must never unwind into
 /// the host application.
 pub(crate) fn guard<T>(fallback: T, f: impl FnOnce() -> T) -> T {

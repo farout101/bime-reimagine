@@ -24,9 +24,10 @@ If you switch methods, remove the old app copy first and log out.
 Before replacing or removing the app, switch to another input source and log
 out after the change. To uninstall, also remove it from your input sources.
 
-Settings and learning use ~/Library/Application Support/Burmify/ (versions
-before 0.2.0 used ~/Library/Application Support/BurmeseIME/; it is moved on
-first use).
+Desktop apps in your macOS account share learned words in
+~/Library/Application Support/Burmify/user.tsv. The same folder holds settings.
+Burmify moves data from ~/Library/Application Support/BurmeseIME/ on first use
+if you had a version earlier than 0.2.0.
 Website: https://burmify.site
 See the repository's packaging guide for building from source:
 https://github.com/farout101/burmify

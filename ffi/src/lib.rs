@@ -152,6 +152,30 @@ pub unsafe extern "C" fn burmify_engine_load_dictionary(
     })
 }
 
+/// Queue learned data in the current user's shared storage.
+///
+/// # Safety
+/// `text` must be a valid NUL-terminated UTF-8 string.
+#[no_mangle]
+pub unsafe extern "C" fn burmify_request_import(text: *const c_char) -> bool {
+    if text.is_null() {
+        return false;
+    }
+    guard(false, || {
+        let Ok(text) = CStr::from_ptr(text).to_str() else {
+            return false;
+        };
+        UserFiles::default_dir().is_some_and(|dir| UserFiles::new(dir).request_import(text).is_ok())
+    })
+}
+
+#[no_mangle]
+pub extern "C" fn burmify_request_reset() -> bool {
+    guard(false, || {
+        UserFiles::default_dir().is_some_and(|dir| UserFiles::new(dir).request_reset().is_ok())
+    })
+}
+
 /// Write learned words to the user file. Returns true on success.
 ///
 /// # Safety
@@ -311,8 +335,8 @@ pub unsafe extern "C" fn burmify_session_set_purpose(s: *mut BurmifySession, pur
     }
 }
 
-/// The app this session types into (program name, NULL: unknown). Used when
-/// "learn separately for each app" is on.
+/// Set the host app (program name, NULL if unknown). When it changes, the
+/// session clears its preceding-word context.
 ///
 /// # Safety
 /// `s` must be a live session; `app` NULL or a valid NUL-terminated string.

@@ -66,7 +66,6 @@ DEFAULTS = {
     "burmese_digits": False,
     "toggle_key": "shift",
     "learn": True,
-    "app_learning": False,
     "font_size": 14,
     "theme": "system",
 }
@@ -124,6 +123,16 @@ def write_text(path, text):
     os.replace(tmp, path)
 
 
+def learning_request(name, text=None):
+    try:
+        request = getattr(ctypes.CDLL(LIB_PATH), name)
+        request.argtypes = [] if text is None else [ctypes.c_char_p]
+        request.restype = ctypes.c_bool
+        return request() if text is None else request(text.encode("utf-8"))
+    except (OSError, AttributeError):
+        return False
+
+
 def custom_words(text):
     words = (line.split("\t", 1)[0].strip() for line in text.splitlines())
     return [w for w in words if w and not w.startswith("#")]
@@ -131,7 +140,10 @@ def custom_words(text):
 
 def export_text():
     """Learned data plus a +word line per custom word (UserFiles::export)."""
-    out = read_text(user_file("user.tsv"))
+    out = "".join(
+        line for line in read_text(user_file("user.tsv")).splitlines(keepends=True)
+        if not line.startswith(("# applied-request ", "# learning-reset "))
+    )
     if out and not out.endswith("\n"):
         out += "\n"
     return out + "".join(f"+{w}\n" for w in custom_words(read_text(user_file("custom.tsv"))))
@@ -180,21 +192,14 @@ class SettingsWindow(Adw.ApplicationWindow):
 
         learning = Adw.PreferencesGroup(
             title="Learning",
-            description="Learned words stay on this computer. Password fields and "
-            "private windows are never learned from.",
+            description="Learned words stay on this computer and are shared across apps in your "
+            "user account. Burmify skips learning in fields marked private or password.",
         )
         learning.add(
             self.switch(
                 "Learn from typing",
                 "Put the words you choose first next time",
                 "learn",
-            )
-        )
-        learning.add(
-            self.switch(
-                "Learn separately for each app",
-                "Keep chat and work vocabulary apart (on top of what is learned everywhere)",
-                "app_learning",
             )
         )
         page.add(learning)
@@ -286,12 +291,16 @@ class SettingsWindow(Adw.ApplicationWindow):
                 f = d.open_finish(result)
             except GLib.Error:
                 return
-            text = read_text(f.get_path())
-            pending = read_text(user_file("import.tsv"))
-            if pending and not pending.endswith("\n"):
-                pending += "\n"
-            write_text(user_file("import.tsv"), pending + text)
-            self.toast("Imported. The words are added the next time you type.")
+            try:
+                with open(f.get_path(), encoding="utf-8") as source:
+                    text = source.read()
+            except (OSError, UnicodeError):
+                self.toast("Could not read the import file.")
+                return
+            if learning_request("burmify_request_import", text):
+                self.toast("Import queued. The words are added the next time you type.")
+            else:
+                self.toast("Could not queue the import. Try again.")
 
         dialog.open(self, None, done)
 
@@ -308,12 +317,10 @@ class SettingsWindow(Adw.ApplicationWindow):
 
         def chosen(_d, response):
             if response == "reset":
-                try:
-                    os.remove(user_file("import.tsv"))
-                except OSError:
-                    pass
-                write_text(user_file("reset-learning"), "")
-                self.toast("Learning will be reset the next time you type.")
+                if learning_request("burmify_request_reset"):
+                    self.toast("Learning will be reset the next time you type.")
+                else:
+                    self.toast("Could not queue the reset. Try again.")
 
         dialog.connect("response", chosen)
         dialog.present()

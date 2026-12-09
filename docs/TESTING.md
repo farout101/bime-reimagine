@@ -5,12 +5,11 @@ programmer. Tick each box; for anything that fails, open a
 [bug report](https://github.com/farout101/burmify/issues/new/choose) (or a
 "Wrong word" report for wrong suggestions) and say which step failed.
 
-**What CI already checks on every change** (so you don't have to): the IBus and
-Fcitx 5 `.deb` packages install and type correctly on clean Ubuntu 22.04 / 24.04 and
-Debian 12 / 13, and the `.rpm` packages on Fedora 42 and the latest Fedora (`packaging/test/smoke.sh`:
-install, convert `mingalarpar`, commit with Enter, a comma, Space, Esc, password
-fields). It can't check real desktops, real apps, or the settings windows. That
-is what this checklist is for.
+CI installs and types through IBus and Fcitx 5 on Ubuntu, Debian, and Fedora.
+It also tests migration from seeded legacy user data and verifies that Linux
+upgrades from the pinned release keep learned words, custom words, and settings. Windows CI checks
+the TSF DLL under Wine and builds the MSI. macOS CI builds the universal
+installer. The checklist below covers native desktop behavior.
 
 * [Linux (Ubuntu, Debian, Fedora)](#linux), including [KDE Plasma (Fcitx 5)](#kde-plasma-fcitx-5)
 * [Windows 10 / 11](#windows)
@@ -100,6 +99,16 @@ appears next to the text.
 - [ ] **Win + Space** switches to it (the taskbar shows the Burmese keyboard).
 - [ ] Note whether you had to sign out and in before it appeared.
 
+### Upgrade and shared learning
+
+- [ ] Install the previous release, pick a non-default candidate in Notepad,
+      and verify the same spelling offers it first in a separate app.
+- [ ] Install the new MSI over the previous version. Verify that the keyboard
+      stays in the input list and that the learned choice and settings survive.
+- [ ] Check the Burmify Settings shortcut and executable icons after upgrading.
+- [ ] Choose a different candidate in each of two apps. Restart both and check
+      that choices for both spellings were saved.
+
 ### Typing
 
 Do steps 1–10 from the [Linux list](#typing)
@@ -145,6 +154,11 @@ that shows no underline.
       navigate with Space, and use Enter to commit **မင်္ဂလာပါ**.
 - [ ] Try selecting a candidate with the mouse and switching between two apps
       with an unfinished word. Check whether typing in a secure field bypasses conversion.
+- [ ] Learn a candidate in TextEdit, switch to a separate app, and confirm
+      the same spelling offers it first.
+- [ ] In a field that enables Secure Event Input, verify that Burmify passes
+      input through and the typed text does not change learned suggestions.
+
 
 ## Virtual machines
 

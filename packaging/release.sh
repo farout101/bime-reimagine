@@ -58,7 +58,7 @@ $MESSAGE
 
 ## Typing
 
-Type \`mingalarpar\` → မင်္ဂလာပါ. Space / ↓ / ↑ choose, 1–9 or Enter commit, Esc cancel, tap Shift alone to switch Burmese / English. It learns the words you pick.
+Type \`mingalarpar\` → မင်္ဂလာပါ. Space / ↓ / ↑ choose, 1–9 or Enter commit, Esc cancel, tap Shift alone to switch Burmese / English. It learns the words you pick and shares them across desktop apps in your OS user account.
 
 Full user guide: https://github.com/farout101/burmify/blob/master/docs/USER_GUIDE.md
 

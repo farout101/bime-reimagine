@@ -19,7 +19,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
-use crate::userfiles::{custom_words, CUSTOM_FILE, IMPORT_FILE, RESET_FILE, USER_FILE};
+use crate::userfiles::{custom_words, lock, CUSTOM_FILE, IMPORT_FILE, RESET_FILE, USER_FILE};
 
 /// The settings file's name in [`config_dir`].
 pub const SETTINGS_FILE: &str = "settings.toml";
@@ -72,11 +72,14 @@ fn data_dirs() -> Option<(PathBuf, PathBuf)> {
 /// Move the old folders once per process (cheap when there is nothing to move).
 fn migrate_once() {
     static DONE: OnceLock<()> = OnceLock::new();
-    DONE.get_or_init(|| {
-        for (new, old) in [config_dirs(), data_dirs()].into_iter().flatten() {
-            let _ = migrate_dir(&old, &new);
-        }
-    });
+    if DONE.get().is_none()
+        && [config_dirs(), data_dirs()]
+            .into_iter()
+            .flatten()
+            .all(|(new, old)| migrate_dir(&old, &new).is_ok())
+    {
+        let _ = DONE.set(());
+    }
 }
 
 /// The folder for `settings.toml`, after moving an old one into place.
@@ -103,23 +106,8 @@ fn append(path: &Path, text: &str) -> io::Result<()> {
     fs::rename(&tmp, path)
 }
 
-/// Take `from` for this process alone (another process merging the same
-/// folder at the same time then skips it), and return its content.
-fn claim(from: &Path) -> Option<String> {
-    let taken = from.with_extension(format!("{}.claimed", std::process::id()));
-    fs::rename(from, &taken).ok()?;
-    let text = fs::read_to_string(&taken).ok();
-    if text.is_some() {
-        let _ = fs::remove_file(&taken);
-    } else {
-        let _ = fs::rename(&taken, from); // put it back for the next try
-    }
-    text
-}
-
-/// Bring the files of an old folder `old` into `new`. Safe to run again, and
-/// when several processes run it at once: each file is moved in one step, or
-/// claimed by one process before its content is merged.
+/// Bring the files of an old folder into the new folder, under the same
+/// lock used for learning and settings requests when the folders need merging.
 pub fn migrate_dir(old: &Path, new: &Path) -> io::Result<()> {
     if !old.is_dir() {
         return Ok(());
@@ -133,7 +121,10 @@ pub fn migrate_dir(old: &Path, new: &Path) -> io::Result<()> {
         }
         // Another process got there first, or the rename isn't possible: merge.
     }
-    fs::create_dir_all(new)?;
+    let _lock = lock(new)?;
+    if !old.is_dir() {
+        return Ok(());
+    }
     for entry in fs::read_dir(old)? {
         let entry = entry?;
         let from = entry.path();
@@ -151,22 +142,22 @@ pub fn migrate_dir(old: &Path, new: &Path) -> io::Result<()> {
                 if name == USER_FILE && !to.exists() && fs::rename(&from, &to).is_ok() {
                     continue;
                 }
-                if let Some(text) = claim(&from) {
-                    append(&new.join(IMPORT_FILE), &text)?;
-                }
+                let text = fs::read_to_string(&from)?;
+                append(&new.join(IMPORT_FILE), &text)?;
+                fs::remove_file(&from)?;
             }
             CUSTOM_FILE if to.exists() => {
-                if let Some(text) = claim(&from) {
-                    let have = custom_words(&fs::read_to_string(&to)?);
-                    let extra: String = custom_words(&text)
-                        .into_iter()
-                        .filter(|w| !have.contains(w))
-                        .map(|w| w + "\n")
-                        .collect();
-                    if !extra.is_empty() {
-                        append(&to, &extra)?;
-                    }
+                let text = fs::read_to_string(&from)?;
+                let have = custom_words(&fs::read_to_string(&to)?);
+                let extra: String = custom_words(&text)
+                    .into_iter()
+                    .filter(|w| !have.contains(w))
+                    .map(|w| w + "\n")
+                    .collect();
+                if !extra.is_empty() {
+                    append(&to, &extra)?;
                 }
+                fs::remove_file(&from)?;
             }
             CUSTOM_FILE | SETTINGS_FILE | RESET_FILE => {
                 if to.exists() {

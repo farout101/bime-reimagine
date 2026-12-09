@@ -6,8 +6,8 @@
 //! * **recency**: words used in the last few days get an extra bonus;
 //! * **context**: word pairs and triples the user wrote, so a word is preferred
 //!   after the words it usually follows *for this user*;
-//! * **per-app use** (optional): counts kept per application, so technical and
-//!   conversational vocabulary don't compete;
+//! * **legacy app-specific usage**: counts used by engine callers that supply
+//!   an app context. Desktop sessions use the shared vocabulary;
 //! * **reading memory**: the last choice for an exact input (see `engine.rs`).
 //!
 //! Custom words (the user's own word list) live in the dictionary instead and

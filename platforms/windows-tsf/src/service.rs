@@ -117,9 +117,6 @@ impl TextService_Impl {
         let mut st = self.state.0.borrow_mut();
         st.session.set_purpose(purpose);
         st.session.config = settings.config();
-        if st.session.config.app_learning {
-            st.session.set_app(crate::app_name().as_deref());
-        }
         st.toggle = Some(settings.toggle_key);
         st.style = Style::from_settings(&settings);
     }

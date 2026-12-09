@@ -26,7 +26,7 @@ x86_64-w64-mingw32-strip "$STAGE/burmify_tsf64.dll"
 i686-w64-mingw32-strip "$STAGE/burmify_tsf32.dll"
 cp target/x86_64-pc-windows-gnu/release/burmify-settings.exe "$STAGE/"
 x86_64-w64-mingw32-strip "$STAGE/burmify-settings.exe"
-cp packaging/windows/burmify.ico packaging/windows/README.txt packaging/windows/burmify.wxs "$STAGE/"
+cp packaging/windows/burmify.ico packaging/windows/burmify-settings.ico packaging/windows/README.txt packaging/windows/burmify.wxs "$STAGE/"
 cp LICENSE "$STAGE/LICENSE.txt"
 cp THIRD_PARTY_NOTICES.txt "$STAGE/"
 

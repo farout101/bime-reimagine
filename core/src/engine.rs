@@ -185,7 +185,7 @@ pub enum Change {
 pub struct Context<'a> {
     /// Words just before the input, oldest first; the last two rank what follows.
     pub words: &'a [String],
-    /// The app the text goes to, when learning separately per app (else `None`).
+    /// Optional app context for legacy engine callers. Desktop sessions use `None`.
     pub app: Option<&'a str>,
 }
 
@@ -627,6 +627,10 @@ impl Engine {
             .as_mut()
             .map(std::mem::take)
             .unwrap_or_default()
+    }
+
+    pub(crate) fn restore_changes(&mut self, changes: Vec<Change>) {
+        self.changes = Some(changes);
     }
 
     /// Apply changes taken from this or another engine on top of the current

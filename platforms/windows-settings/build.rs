@@ -5,7 +5,7 @@ use std::process::Command;
 
 fn main() {
     println!("cargo:rerun-if-changed=app.manifest");
-    println!("cargo:rerun-if-changed=../../packaging/windows/burmify.ico");
+    println!("cargo:rerun-if-changed=../../packaging/windows/burmify-settings.ico");
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows")
         || std::env::var("CARGO_CFG_TARGET_ENV").as_deref() != Ok("gnu")
     {
@@ -18,7 +18,7 @@ fn main() {
     };
     let dir = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
     let out = PathBuf::from(std::env::var("OUT_DIR").unwrap());
-    let icon = dir.join("../../packaging/windows/burmify.ico");
+    let icon = dir.join("../../packaging/windows/burmify-settings.ico");
     let manifest = dir.join("app.manifest");
     let rc = out.join("app.rc");
     // 24 = RT_MANIFEST, id 1 = the process manifest.

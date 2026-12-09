@@ -65,7 +65,7 @@ The browser editor has its own controls and uses **Ctrl+Space** to switch modes.
 It learns: the candidate you pick for an input comes first next time, words you use
 rank higher everywhere and especially after the words you usually put before them,
 old habits fade (half-life 90 days) and recent words come first. You can keep your
-own word list, export and import what it learned, keep choices per app, and reset.
+own word list, export and import what it learned, share choices across desktop apps, and reset.
 The dictionary has about 44,000 entries; word pairs and three-word sequences from the
 same corpus rank phrases and the next word (`myanmar` then `pyi` → ပြည်). Conversion
 is incremental: each key press reuses the previous search. Learned words stay on your

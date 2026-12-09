@@ -21,9 +21,10 @@
 //! overwrites what another one learned.
 
 use std::fs;
+use std::hash::{DefaultHasher, Hash, Hasher};
 use std::io;
 use std::path::{Path, PathBuf};
-use std::time::{Duration, SystemTime};
+use std::time::SystemTime;
 
 use crate::Engine;
 
@@ -49,47 +50,17 @@ fn stamp(path: &Path) -> Stamp {
 }
 
 const LOCK_FILE: &str = "user.lock";
-/// A lock older than this was left by a process that died: taken over.
-const STALE_LOCK: Duration = Duration::from_secs(10);
-
-/// Holds `user.lock` while one process reads, merges and writes `user.tsv`.
-struct Lock(PathBuf);
-
-impl Lock {
-    /// Wait up to about two seconds for the lock; `None` if it can't be had
-    /// (read-only folder, or a stuck lock): the caller goes on without it.
-    fn take(dir: &Path) -> Option<Lock> {
-        let path = dir.join(LOCK_FILE);
-        for _ in 0..100 {
-            match fs::OpenOptions::new()
-                .write(true)
-                .create_new(true)
-                .open(&path)
-            {
-                Ok(_) => return Some(Lock(path)),
-                Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {
-                    let stale = fs::metadata(&path)
-                        .and_then(|m| m.modified())
-                        .ok()
-                        .and_then(|t| t.elapsed().ok())
-                        .is_some_and(|age| age > STALE_LOCK);
-                    if stale {
-                        let _ = fs::remove_file(&path);
-                    } else {
-                        std::thread::sleep(Duration::from_millis(20));
-                    }
-                }
-                Err(_) => return None,
-            }
-        }
-        None
-    }
-}
-
-impl Drop for Lock {
-    fn drop(&mut self) {
-        let _ = fs::remove_file(&self.0);
-    }
+const RESET_EPOCH: &str = "# learning-reset ";
+// Every process locks the same file. The OS releases the lock on exit.
+pub(crate) fn lock(dir: &Path) -> io::Result<fs::File> {
+    fs::create_dir_all(dir)?;
+    let file = fs::File::options()
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(dir.join(LOCK_FILE))?;
+    file.try_lock().map_err(io::Error::from)?;
+    Ok(file)
 }
 
 /// Write `text` to `path` atomically (temporary file, then rename).
@@ -109,6 +80,8 @@ pub struct UserFiles {
     /// The files as last seen (`None`: not yet looked at).
     user_seen: Option<Stamp>,
     custom_seen: Option<Stamp>,
+    save_pending: bool,
+    reset_epoch: Option<String>,
 }
 
 impl UserFiles {
@@ -117,6 +90,8 @@ impl UserFiles {
             dir: dir.into(),
             user_seen: None,
             custom_seen: None,
+            save_pending: false,
+            reset_epoch: None,
         }
     }
 
@@ -142,31 +117,14 @@ impl UserFiles {
     pub fn refresh(&mut self, engine: &mut Engine) -> bool {
         engine.tick();
         engine.record_changes(true);
-        let mut changed = false;
-        let mut save = false;
+        let mut changed = self.reload_if_changed(engine).unwrap_or(false);
 
-        if self.reload_if_changed(engine) {
-            changed = true;
-        }
-
-        let reset = self.path(RESET_FILE);
-        if reset.exists() {
-            engine.reset_learning();
-            let _ = fs::remove_file(&reset);
-            changed = true;
-            save = true;
-        }
-
-        let import = self.path(IMPORT_FILE);
-        if let Ok(text) = fs::read_to_string(&import) {
-            let (learned, words) = split_export(&text);
-            engine.load_user_data(&learned);
-            if !words.is_empty() {
-                let _ = self.add_custom_words(&words);
+        if self.path(RESET_FILE).exists() || self.path(IMPORT_FILE).exists() {
+            if let Ok(_lock) = lock(&self.dir) {
+                changed |= self.apply_requests(engine).unwrap_or(false);
             }
-            let _ = fs::remove_file(&import);
-            changed = true;
-            save = true;
+        } else if self.save_pending {
+            self.save(engine);
         }
 
         let custom = self.path(CUSTOM_FILE);
@@ -177,52 +135,140 @@ impl UserFiles {
             changed = true;
         }
 
-        if save {
-            self.save(engine);
-        }
         changed
+    }
+
+    fn apply_requests(&mut self, engine: &mut Engine) -> io::Result<bool> {
+        let reset = self.path(RESET_FILE);
+        let import = self.path(IMPORT_FILE);
+        let reset_text = read_optional(&reset)?;
+        let imported = read_optional(&import)?;
+        if reset_text.is_none() && imported.is_none() {
+            return Ok(false);
+        }
+
+        self.reload_if_changed(engine)?;
+        let user = read_optional(&self.path(USER_FILE))?.unwrap_or_default();
+        let reset_marker = request_marker(&reset, reset_text.as_deref());
+        let import_marker = request_marker(&import, imported.as_deref());
+        let was_applied = |marker: &str| user.lines().any(|line| line == marker);
+        let reset_requested = reset_marker.as_deref().is_some_and(|m| !was_applied(m));
+        let import_requested = import_marker.as_deref().is_some_and(|m| !was_applied(m));
+        if reset_requested || import_requested {
+            let (learned, words) = if import_requested {
+                split_export(imported.as_deref().unwrap_or_default())
+            } else {
+                Default::default()
+            };
+            if !words.is_empty() {
+                self.append_custom_words(&words)?;
+            }
+            let previous = engine.user_data();
+            let pending = engine.take_changes();
+            if reset_requested {
+                engine.reset_learning();
+            }
+            engine.load_user_data(&learned);
+            let epoch = reset_marker
+                .as_deref()
+                .filter(|_| reset_requested)
+                .and_then(|m| m.strip_prefix("# applied-request "))
+                .or(self.reset_epoch.as_deref())
+                .map(str::to_owned);
+            let markers = [reset_marker, import_marker];
+            if let Err(err) = self.write_learned(engine, &markers, epoch) {
+                engine.reset_learning();
+                engine.load_user_data(&previous);
+                engine.restore_changes(pending);
+                return Err(err);
+            }
+        }
+        // A crash or cleanup error after saving must not replay these requests.
+        if imported.is_some() {
+            fs::remove_file(import)?;
+        }
+        if reset_text.is_some() {
+            fs::remove_file(reset)?;
+        }
+        Ok(reset_requested || import_requested)
     }
 
     /// If another process saved `user.tsv` since this engine last read or
     /// wrote it, load that and replay this engine's unsaved changes on top.
-    fn reload_if_changed(&mut self, engine: &mut Engine) -> bool {
+    fn reload_if_changed(&mut self, engine: &mut Engine) -> io::Result<bool> {
         let user = self.path(USER_FILE);
         let now = stamp(&user);
         if self.user_seen == Some(now) {
-            return false;
+            return Ok(false);
         }
+        let text = read_optional(&user)?.unwrap_or_default();
         self.user_seen = Some(now);
-        let Ok(text) = fs::read_to_string(&user) else {
-            return false;
-        };
+        let epoch = text.lines().find_map(|line| line.strip_prefix(RESET_EPOCH));
         let unsaved = engine.take_changes();
         engine.reset_learning();
         engine.load_user_data(&text);
-        engine.replay(unsaved);
-        true
+        // Changes queued before a reset in another app must stay forgotten.
+        if epoch == self.reset_epoch.as_deref() {
+            engine.replay(unsaved);
+        }
+        self.reset_epoch = epoch.map(str::to_owned);
+        Ok(true)
     }
 
     /// Write the learned data, merged with what other processes saved
     /// meanwhile. Returns true on success.
     pub fn save(&mut self, engine: &mut Engine) -> bool {
         engine.record_changes(true);
-        let _ = fs::create_dir_all(&self.dir);
-        let _lock = Lock::take(&self.dir);
-        self.reload_if_changed(engine);
-        let user = self.path(USER_FILE);
-        let ok = write_atomic(&user, &engine.user_data()).is_ok();
-        if ok {
-            engine.take_changes();
-            self.user_seen = Some(stamp(&user));
+        self.save_pending = true;
+        let Ok(_lock) = lock(&self.dir) else {
+            return false;
+        };
+        match self.apply_requests(engine) {
+            Ok(true) => true,
+            Ok(false) => {
+                self.reload_if_changed(engine).is_ok()
+                    && self
+                        .write_learned(engine, &[], self.reset_epoch.clone())
+                        .is_ok()
+            }
+            Err(_) => false,
         }
-        ok
+    }
+
+    fn write_learned(
+        &mut self,
+        engine: &mut Engine,
+        markers: &[Option<String>],
+        epoch: Option<String>,
+    ) -> io::Result<()> {
+        let user = self.path(USER_FILE);
+        let mut text = engine.user_data();
+        for marker in markers.iter().flatten() {
+            text.push_str(marker);
+            text.push('\n');
+        }
+        if let Some(epoch) = &epoch {
+            text.push_str(RESET_EPOCH);
+            text.push_str(epoch);
+            text.push('\n');
+        }
+        write_atomic(&user, &text)?;
+        self.reset_epoch = epoch;
+        engine.take_changes();
+        self.user_seen = Some(stamp(&user));
+        self.save_pending = false;
+        Ok(())
     }
 
     /// Everything worth keeping, as one file for another computer or a backup:
     /// the learned data, plus a `+word` line for each custom word.
     pub fn export(&self) -> String {
-        let mut out = fs::read_to_string(self.path(USER_FILE)).unwrap_or_default();
-        if !out.is_empty() && !out.ends_with('\n') {
+        let saved = fs::read_to_string(self.path(USER_FILE)).unwrap_or_default();
+        let mut out = String::new();
+        for line in saved.lines().filter(|line| {
+            !line.starts_with("# applied-request ") && !line.starts_with(RESET_EPOCH)
+        }) {
+            out.push_str(line);
             out.push('\n');
         }
         for word in custom_words(&fs::read_to_string(self.path(CUSTOM_FILE)).unwrap_or_default()) {
@@ -235,9 +281,19 @@ impl UserFiles {
 
     /// Ask the input method to merge an exported file (on its next refresh).
     pub fn request_import(&self, exported: &str) -> io::Result<()> {
+        let _lock = lock(&self.dir)?;
         let path = self.path(IMPORT_FILE);
         // Several imports before the input method runs: merge them all.
-        let mut text = fs::read_to_string(&path).unwrap_or_default();
+        let previous = read_optional(&path)?;
+        let marker = request_marker(&path, previous.as_deref());
+        let mut text = previous.unwrap_or_default();
+        if let Some(marker) = marker {
+            if read_optional(&self.path(USER_FILE))?
+                .is_some_and(|user| user.lines().any(|line| line == marker))
+            {
+                text.clear();
+            }
+        }
         if !text.is_empty() && !text.ends_with('\n') {
             text.push('\n');
         }
@@ -247,15 +303,25 @@ impl UserFiles {
 
     /// Ask the input method to forget everything it learned (custom words stay).
     pub fn request_reset(&self) -> io::Result<()> {
-        let _ = fs::remove_file(self.path(IMPORT_FILE));
-        write_atomic(&self.path(RESET_FILE), "")
+        let _lock = lock(&self.dir)?;
+        write_atomic(&self.path(RESET_FILE), "")?;
+        match fs::remove_file(self.path(IMPORT_FILE)) {
+            Ok(()) => Ok(()),
+            Err(err) if err.kind() == io::ErrorKind::NotFound => Ok(()),
+            Err(err) => Err(err),
+        }
     }
 
     /// Append words to `custom.tsv` (creating it with a header), skipping ones
     /// already listed.
     pub fn add_custom_words(&self, words: &[String]) -> io::Result<()> {
+        let _lock = lock(&self.dir)?;
+        self.append_custom_words(words)
+    }
+
+    fn append_custom_words(&self, words: &[String]) -> io::Result<()> {
         let path = self.path(CUSTOM_FILE);
-        let mut text = fs::read_to_string(&path).unwrap_or_else(|_| CUSTOM_HEADER.to_string());
+        let mut text = read_optional(&path)?.unwrap_or_else(|| CUSTOM_HEADER.to_string());
         let have = custom_words(&text);
         if !text.is_empty() && !text.ends_with('\n') {
             text.push('\n');
@@ -267,6 +333,23 @@ impl UserFiles {
             }
         }
         write_atomic(&path, &text)
+    }
+}
+
+// Store the identity with the learned data in the same atomic replacement.
+fn request_marker(path: &Path, content: Option<&str>) -> Option<String> {
+    let mut key = DefaultHasher::new();
+    path.file_name().hash(&mut key);
+    stamp(path).hash(&mut key);
+    content?.hash(&mut key);
+    Some(format!("# applied-request {:016x}", key.finish()))
+}
+
+fn read_optional(path: &Path) -> io::Result<Option<String>> {
+    match fs::read_to_string(path) {
+        Ok(text) => Ok(Some(text)),
+        Err(err) if err.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(err) => Err(err),
     }
 }
 
@@ -415,26 +498,109 @@ mod tests {
         assert!(fa.save(&mut a));
         let saved = fs::read_to_string(dir.join(USER_FILE)).unwrap();
         assert!(saved.contains(&format!("\n{}\t", tea.text)));
-        assert!(!dir.join(LOCK_FILE).exists(), "lock released");
+        assert!(lock(&dir).is_ok(), "lock released");
 
         let _ = fs::remove_dir_all(&dir);
     }
 
     #[test]
-    fn a_stale_lock_is_taken_over() {
-        let dir = temp_dir("lock");
-        fs::write(dir.join(LOCK_FILE), "").unwrap();
-        let old = SystemTime::now() - STALE_LOCK - Duration::from_secs(5);
-        fs::File::options()
-            .write(true)
-            .open(dir.join(LOCK_FILE))
-            .unwrap()
-            .set_modified(old)
-            .unwrap();
-        let lock = Lock::take(&dir);
-        assert!(lock.is_some());
-        drop(lock);
-        assert!(!dir.join(LOCK_FILE).exists());
-        let _ = fs::remove_dir_all(&dir);
+    fn contended_save_is_retried_on_refresh() {
+        let dir = temp_dir("contended");
+        let mut files = UserFiles::new(&dir);
+        let mut engine = Engine::new();
+        files.refresh(&mut engine);
+        let choice = engine.convert("thar", 9)[2].clone();
+        engine.learn("thar", &choice);
+        let held = lock(&dir).unwrap();
+
+        assert!(!files.save(&mut engine));
+        assert!(!dir.join(USER_FILE).exists());
+
+        drop(held);
+        files.refresh(&mut engine);
+        assert!(files.export().contains(&choice.text));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn failed_requests_remain_pending() {
+        let dir = temp_dir("failed-requests");
+        let mut files = UserFiles::new(&dir);
+        let mut source = Engine::new();
+        let choice = source.convert("thar", 9)[2].clone();
+        source.learn("thar", &choice);
+        files.request_import(&source.user_data()).unwrap();
+
+        let mut engine = Engine::new();
+        let temp = dir
+            .join(USER_FILE)
+            .with_extension(format!("{}.tmp", std::process::id()));
+        fs::create_dir(&temp).unwrap();
+        files.refresh(&mut engine);
+        assert!(dir.join(IMPORT_FILE).exists());
+        assert_ne!(engine.convert("thar", 1)[0].text, choice.text);
+
+        fs::remove_dir(&temp).unwrap();
+        files.refresh(&mut engine);
+        assert!(!dir.join(IMPORT_FILE).exists());
+        assert_eq!(engine.convert("thar", 1)[0].text, choice.text);
+
+        files.request_reset().unwrap();
+        fs::create_dir(&temp).unwrap();
+        files.refresh(&mut engine);
+        assert!(dir.join(RESET_FILE).exists());
+        assert_eq!(engine.convert("thar", 1)[0].text, choice.text);
+
+        fs::remove_dir(&temp).unwrap();
+        files.refresh(&mut engine);
+        assert!(!dir.join(RESET_FILE).exists());
+        assert_ne!(engine.convert("thar", 1)[0].text, choice.text);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_committed_import_is_not_replayed_if_cleanup_was_interrupted() {
+        let dir = temp_dir("import-cleanup");
+        let mut files = UserFiles::new(&dir);
+        let mut source = Engine::new();
+        let choice = source.convert("thar", 9)[2].clone();
+        source.learn("thar", &choice);
+        let data = source.user_data();
+        files.request_import(&data).unwrap();
+        let marker = request_marker(&dir.join(IMPORT_FILE), Some(&data)).unwrap();
+        let committed = format!("{data}{marker}\n");
+        fs::write(dir.join(USER_FILE), &committed).unwrap();
+
+        let mut engine = Engine::new();
+        files.refresh(&mut engine);
+        assert!(!dir.join(IMPORT_FILE).exists());
+        assert_eq!(fs::read_to_string(dir.join(USER_FILE)).unwrap(), committed);
+        assert_eq!(engine.convert("thar", 1)[0].text, choice.text);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn reset_discards_changes_queued_in_another_app() {
+        let dir = temp_dir("sharing-reset");
+        let mut files = UserFiles::new(&dir);
+        let mut other_files = UserFiles::new(&dir);
+        let mut engine = Engine::new();
+        let mut other = Engine::new();
+        files.refresh(&mut engine);
+        other_files.refresh(&mut other);
+        let choice = other.convert("thar", 9)[2].clone();
+        other.learn("thar", &choice);
+        let held = lock(&dir).unwrap();
+        assert!(!other_files.save(&mut other));
+        drop(held);
+
+        files.request_reset().unwrap();
+        assert!(files.refresh(&mut engine));
+        // An ordinary save after the reset still carries the reset epoch.
+        assert!(files.save(&mut engine));
+        other_files.refresh(&mut other);
+        assert_ne!(other.convert("thar", 1)[0].text, choice.text);
+        assert!(!other_files.export().contains(&choice.text));
+        fs::remove_dir_all(dir).unwrap();
     }
 }

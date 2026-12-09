@@ -45,7 +45,6 @@ const ID_LAYOUT: i32 = 106;
 const ID_FONT: i32 = 107;
 const ID_THEME: i32 = 108;
 const ID_LEARN: i32 = 109;
-const ID_APP_LEARN: i32 = 110;
 const ID_WORDS: i32 = 111;
 const ID_EXPORT: i32 = 112;
 const ID_IMPORT: i32 = 113;
@@ -89,8 +88,7 @@ fn form() -> Vec<Kind> {
         Kind::Combo(ID_THEME, "Colours", strings(&["Same as Windows", "Light", "Dark"])),
         Kind::Heading("Learning"),
         Kind::Check(ID_LEARN, "Learn from typing (put words you choose first)"),
-        Kind::Check(ID_APP_LEARN, "Also learn separately for each app"),
-        Kind::Note("Learned words stay on this PC. Password fields and private windows are never learned from."),
+        Kind::Note("Learned words stay on this PC and are shared across apps in your Windows account. Burmify skips learning in fields marked private or password."),
         Kind::Heading("Your words"),
         Kind::Buttons(&[
             (ID_WORDS, "My words…"),
@@ -441,7 +439,6 @@ fn show_settings(hwnd: HWND, s: &Settings) {
         },
     );
     set_check(hwnd, ID_LEARN, s.learn);
-    set_check(hwnd, ID_APP_LEARN, s.app_learning);
 }
 
 fn read_settings(hwnd: HWND) -> Settings {
@@ -464,7 +461,6 @@ fn read_settings(hwnd: HWND) -> Settings {
         _ => Theme::System,
     };
     s.learn = check(hwnd, ID_LEARN);
-    s.app_learning = check(hwnd, ID_APP_LEARN);
     s
 }
 

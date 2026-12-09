@@ -4,11 +4,16 @@ What changed in each version of Burmify. The newest version is first.
 Packages carry the entry of their own version (`/usr/share/doc/burmify-*/changelog.gz`
 on Ubuntu and Debian, `rpm -q --changelog burmify-ibus` on Fedora).
 
-## Unreleased
+## 0.2.1 (2026-12-09)
 
-- All apps share one learned-words file. Each save merges with what other apps
-  saved in the meantime, so on Windows one app no longer overwrites words
-  another app learned. The `burmify` command shares the file too.
+- Learned words are shared across desktop apps in the same OS user account.
+  The old per-app setting is retired. The command-line tool uses the same file.
+- A save waits for a later retry if another process holds the learning file
+  lock. Failed imports and resets remain queued. A reset also discards changes
+  that another app had queued before the reset.
+
+- Windows uses separate icons for the input method and Settings. The website
+  favicon uses the Settings artwork.
 
 ## 0.2.0 (2026-12-09)
 

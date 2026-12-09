@@ -124,8 +124,8 @@ jobs:
 
   # Install the freshly built packages on clean systems and type through IBus
   # (packaging/test/smoke.sh): the releases the user guide promises to support.
-  # "upgrade" installs the latest release first, with a user's learned words,
-  # own words, settings and input source list, and checks they all survive.
+  # "old-user" seeds pre-rename user data. "upgrade" installs the published
+  # baseline package before installing the package under test.
   install-test:
     needs: [deb, rpm, fcitx5-deb, fcitx5-rpm]
     runs-on: ubuntu-latest
@@ -136,10 +136,12 @@ jobs:
         frontend: [ibus, fcitx5]
         # "old-user": the user's files and keyboard list as Burmese Phonetic
         # IME (before 0.2.0) left them; Burmify must move them over.
-        install: [fresh, old-user]
+        install: [fresh, old-user, upgrade]
     container: ${{ matrix.image }}
     env:
       OLD_USER: ${{ matrix.install == 'old-user' && '1' || '' }}
+      PREVIOUS_RELEASE: ${{ matrix.install == 'upgrade' && 'v0.2.0' || '' }}
+      RELEASE_REPOSITORY: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -247,7 +249,7 @@ jobs:
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [lint, test, deb, rpm, fcitx5-deb, fcitx5-rpm, install-test, macos, msi]
+    needs: [lint, test, web, deb, rpm, fcitx5-deb, fcitx5-rpm, install-test, macos, msi]
     runs-on: ubuntu-latest
     permissions:
       contents: write

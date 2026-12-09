@@ -30,12 +30,17 @@ pkg_install() {
     if $APT; then apt-get install -y -qq "$@" >/dev/null; else dnf install -y -q "$@" >/dev/null; fi
 }
 
+seed_user_files() {
+    local folder="$1"
+    mkdir -p "$XDG_DATA_HOME/$folder" "$XDG_CONFIG_HOME/$folder"
+    printf 'ဗမာ\t5\t%s\n' "$(( $(date +%s) / 3600 ))" > "$XDG_DATA_HOME/$folder/user.tsv"
+    printf '# my words\nမောင်\n' > "$XDG_DATA_HOME/$folder/custom.tsv"
+    printf 'page_size = 7\n' > "$XDG_CONFIG_HOME/$folder/settings.toml"
+}
+
 # What Burmese Phonetic IME left behind for a user (see upgrade_checks.py).
 seed_old_user() {
-    mkdir -p "$XDG_DATA_HOME/burmese-ime" "$XDG_CONFIG_HOME/burmese-ime"
-    printf 'ဗမာ\t5\t%s\n' "$(($(date +%s) / 3600))" > "$XDG_DATA_HOME/burmese-ime/user.tsv"
-    printf '# my words\nမောင်\n' > "$XDG_DATA_HOME/burmese-ime/custom.tsv"
-    printf 'page_size = 7\n' > "$XDG_CONFIG_HOME/burmese-ime/settings.toml"
+    seed_user_files burmese-ime
     if [ "$FLAVOR" = ibus ]; then
         if $APT; then pkg_install gsettings-desktop-schemas libglib2.0-bin; else pkg_install gsettings-desktop-schemas glib2; fi
         gsettings set org.gnome.desktop.input-sources sources "[('xkb', 'us'), ('ibus', '$OLD_ENGINE')]"
@@ -43,6 +48,39 @@ seed_old_user() {
 }
 
 [ "${OLD_USER:-}" = 1 ] && seed_old_user
+
+if [ -n "${PREVIOUS_RELEASE:-}" ]; then
+    previous_version="${PREVIOUS_RELEASE#v}"
+    case "$PKG" in
+        *.deb)
+            new_version="$(dpkg-deb -f "$PKG" Version)"
+            previous_asset="${NAME}_${previous_version}_$(dpkg --print-architecture).deb"
+            installed_version() { dpkg-query -W -f='${Version}' "$NAME"; }
+            ;;
+        *.rpm)
+            new_version="$(rpm -qp --qf '%{VERSION}' "$PKG")"
+            previous_asset="${NAME}-${previous_version}-1.$(rpm --eval '%{_arch}').rpm"
+            installed_version() { rpm -q --qf '%{VERSION}' "$NAME"; }
+            ;;
+        *) echo "Upgrade tests need a local package" >&2; exit 1 ;;
+    esac
+
+    # The pinned baseline becomes a real upgrade once the workspace version bumps.
+    if [ "$new_version" != "$previous_version" ]; then
+        pkg_install ca-certificates curl
+        previous="$HOME/$previous_asset"
+        curl -fsSL --retry 3 \
+            "https://github.com/${RELEASE_REPOSITORY:?}/releases/download/$PREVIOUS_RELEASE/$previous_asset" \
+            -o "$previous"
+        pkg_install "$previous"
+        test "$(installed_version)" = "$previous_version"
+        seed_user_files burmify
+        export CHECK_UPGRADE_DATA=1
+        echo "installed upgrade baseline: $NAME $previous_version"
+    else
+        echo "upgrade baseline matches package version; testing a fresh install"
+    fi
+fi
 
 if [[ "$PKG" == http* ]]; then
     pkg_install ca-certificates curl
@@ -68,6 +106,9 @@ else
         *.deb | *.rpm) pkg_install "$PKG" ;;
         *) echo "unknown package type: $PKG" >&2; exit 2 ;;
     esac
+fi
+if [ -n "${new_version:-}" ]; then
+    test "$(installed_version)" = "$new_version"
 fi
 echo "installed: $PKG"
 pkg_install dbus-daemon
