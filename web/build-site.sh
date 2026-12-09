@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 
 web/build.sh
 mkdir -p dist/site
-install -m644 web/site/theme.css web/site/theme.js web/site/nav.js web/site/site.css web/site/site.js web/site/downloads.js web/site/docs.js web/site/logo.png web/site/metrics.json dist/site/
+install -m644 web/site/theme.css web/site/theme.js web/site/nav.js web/site/site.css web/site/site.js web/site/downloads.js web/site/docs.js web/site/logo.png web/site/apple-touch-icon.png web/site/social.png web/site/metrics.json dist/site/
 install -m644 packaging/windows/burmify-settings.ico dist/site/favicon.ico
 python3 - <<'PY'
 import re
@@ -58,8 +58,41 @@ def make_nav(name):
            '      </nav>')
     return nav
 
+site_url = 'https://burmify.site/'
+# Search engines and link previews: the logo as icon, a preview image, and
+# (on the home page) the Organization logo for Google.
+organization = ('<script type="application/ld+json">{"@context":"https://schema.org",'
+                '"@type":"Organization","name":"Burmify","url":"https://burmify.site/",'
+                '"logo":"https://burmify.site/logo.png",'
+                '"sameAs":["https://github.com/farout101/burmify"]}</script>')
+
+def head_tags(name, page):
+    url = site_url + ('' if name == 'index.html' else name)
+    title = re.search(r'<title>(.*?)</title>', page, re.S).group(1).strip()
+    found = re.search(r'<meta name="description" content="([^"]*)"', page)
+    tags = ['<link rel="icon" href="favicon.ico" sizes="any">',
+            '<link rel="icon" type="image/png" sizes="256x256" href="logo.png">',
+            '<link rel="apple-touch-icon" href="apple-touch-icon.png">',
+            f'<link rel="canonical" href="{url}">',
+            '<meta property="og:type" content="website">',
+            '<meta property="og:site_name" content="Burmify">',
+            f'<meta property="og:title" content="{title}">',
+            f'<meta property="og:url" content="{url}">',
+            f'<meta property="og:image" content="{site_url}social.png">',
+            '<meta property="og:image:width" content="1200">',
+            '<meta property="og:image:height" content="630">',
+            '<meta property="og:image:alt" content="The Burmify logo and name">',
+            '<meta name="twitter:card" content="summary_large_image">']
+    if found:
+        tags.insert(7, f'<meta property="og:description" content="{found.group(1)}">')
+    if name == 'index.html':
+        tags.append(organization)
+    return '\n  '.join(tags)
+
 for name in pages:
     page = (source / name).read_text(encoding='utf-8')
+    assert '<link rel="icon" href="favicon.ico">' in page, name
+    page = page.replace('<link rel="icon" href="favicon.ico">', head_tags(name, page), 1)
     page = page.replace('</head>', '<script src="nav.js" defer></script>\n</head>', 1)
     page = page.replace('<!-- Shared site footer -->', footer)
     page = re.sub(r'<nav aria-label="Main navigation">.*?</nav>', lambda _m: make_nav(name), page, count=1, flags=re.S)
@@ -79,7 +112,6 @@ for name in pages:
         page = page.replace(f'{attribute}="{asset}"', f'{attribute}="{asset}?v={version}"')
     (output / name).write_text(page, encoding='utf-8')
 
-site_url = 'https://burmify.site/'
 urls = ''.join(f'  <url><loc>{site_url}{name if name != "index.html" else ""}</loc></url>\n' for name in pages)
 (output / 'sitemap.xml').write_text(
     '<?xml version="1.0" encoding="UTF-8"?>\n'
